@@ -122,8 +122,8 @@
 .ts-tool-label { fill: hsl(var(--foreground)); font-size: calc(12px / var(--ts-k, 1)); /* constant on-screen size; --ts-k = zoom scale */ pointer-events: none; paint-order: stroke; stroke: hsl(var(--background)); stroke-width: calc(3px / var(--ts-k, 1)); stroke-linejoin: round; }
 .ts-labels-off .ts-tool-label { display: none; }
 .ts-dom-label { fill: hsl(var(--muted-foreground)); font-size: 12px; opacity: .8; pointer-events: none; }
-/* Cards over the dotted background. --card-alpha sets how solid they are (0 to 1). */
-.see-through .bg-card:not([role="dialog"]) { background-color: hsl(var(--card) / var(--card-alpha)); }
+/* Cards over the dotted background, half solid by the owner's choice. */
+.see-through .bg-card:not([role="dialog"]) { background-color: hsl(var(--card) / 0.5); }
 .see-through .bg-muted { background-color: hsl(var(--foreground) / 0.05); }
 /* A halo in the page color keeps text readable where dots pass behind it. */
 .see-through { text-shadow: 0 0 1px hsl(var(--background)), 0 0 2px hsl(var(--background)), 0 0 3px hsl(var(--background)), 0 0 3px hsl(var(--background)), 0 0 4px hsl(var(--background)), 0 0 4px hsl(var(--background)), 0 0 5px hsl(var(--background)), 0 0 5px hsl(var(--background)); }

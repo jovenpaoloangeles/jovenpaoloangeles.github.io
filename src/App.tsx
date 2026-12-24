@@ -83,7 +83,6 @@ function App() {
   const tabListRef = useRef<HTMLDivElement>(null);
   const [canScrollRight, setCanScrollRight] = useState(false);
   const { theme, toggleTheme } = useTheme();
-  const [cardAlpha, setCardAlpha] = useState(30); // ponytail: draft-only slider; fix the chosen value in index.css, drop this.
 
   const checkScrollOverflow = useCallback(() => {
     const el = tabListRef.current;
@@ -169,7 +168,7 @@ function App() {
     <>
     <main className="min-h-screen w-full max-w-full overflow-x-hidden bg-background">
       <StippleBackground theme={theme} />
-      <div className="container relative see-through px-4 py-12 mx-auto" style={{ '--card-alpha': cardAlpha / 100 } as React.CSSProperties}>
+      <div className="container relative see-through px-4 py-12 mx-auto">
         <motion.div
           variants={reveal}
           initial="hidden"
@@ -245,10 +244,6 @@ function App() {
         </motion.div>
       </div>
     </main>
-    <label className="fixed bottom-4 left-4 z-50 flex items-center gap-2 rounded-md border border-border bg-card px-3 py-2 text-xs text-foreground shadow">
-      Draft: card fill {cardAlpha}%
-      <input type="range" min="0" max="100" step="5" value={cardAlpha} onChange={(e) => setCardAlpha(Number(e.target.value))} />
-    </label>
     <Suspense fallback={null}>
       <ChatbotWidget />
     </Suspense>

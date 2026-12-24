@@ -39,6 +39,10 @@ TypeScript interfaces for content shapes live in `src/components/types.ts` and `
 
 Originals sit in `public/photography` and `public/creative_coding`, but the site never loads them: `imageVariant()` (`src/lib/images.ts`) maps to `thumbs/` (720px, tiles) and `large/` (2000px, viewer). `FullscreenViewer` is a native `<dialog>`; keep it mounted while closed so focus returns to the tile. Tile captions are hover/focus-only by the owner's choice.
 
+### Dotted Background
+
+`StippleBackground.tsx` draws moving dotted hills on a fixed canvas behind the page; the math is in `src/lib/terrain.ts`. It rests 4 seconds after the last cursor movement and is a still picture under reduced motion. Dots darken near the cursor only outside the cards. Card opacity and the text halo are the `.see-through` rules in `index.css`.
+
 ### Component Structure
 
 - `src/components/ui/` — shadcn-ui primitives (Button, Card, Badge, Input, Accordion, etc.)
