@@ -355,5 +355,54 @@
     "timestamp": "2025-08-07T00:00:00.000Z",
     "type": ["research", "achievement"],
     "tags": ["LLM", "AI", "AI Agents"]
+  },
+  {
+    "title": "Completed Two Specializations",
+    "content": "Finished IBM's RAG and Agentic AI specialization and the University at Buffalo's Blockchain specialization, both with distinction.",
+    "timestamp": "2025-09-30T00:00:00.000Z",
+    "type": ["achievement"],
+    "tags": ["RAG", "AI Agents", "blockchain", "certification"]
+  },
+  {
+    "title": "Senior AI Engineer at DOST-NAIRA",
+    "content": "Joined DOST-NAIRA at DOST-ASTI, working with stakeholders to turn their needs into AI systems.",
+    "timestamp": "2026-10-26T00:00:00.000Z",
+    "type": ["achievement"],
+    "tags": ["AI", "DOST-NAIRA", "DOST-ASTI"]
+  },
+  {
+    "title": "Redesigned acabai.ph",
+    "content": "Redesigned the public website of ACABAI-PH, the DOST flagship program for AI and high-performance computing.",
+    "timestamp": "2026-10-28T00:00:00.000Z",
+    "type": ["achievement"],
+    "tags": ["web design", "ACABAI-PH", "DOST-ASTI"]
+  },
+  {
+    "title": "Facilitated the HERDIN AI Workshop",
+    "content": "Led a two-day, hands-on workshop on prompt engineering, retrieval-augmented generation, and AI for research data.",
+    "timestamp": "2026-11-09T00:00:00.000Z",
+    "type": ["achievement"],
+    "tags": ["workshop", "RAG", "prompt engineering", "HERDIN"]
+  },
+  {
+    "title": "Speaker and Judge at Data Science Bootcamp 2026",
+    "content": "Introduced senior high school students to data science at \"A Data Odyssey\", University of Asia and the Pacific, and judged their hackathon.",
+    "timestamp": "2026-11-14T00:00:00.000Z",
+    "type": ["achievement"],
+    "tags": ["talk", "data science", "hackathon", "education"]
+  },
+  {
+    "title": "Resource Person for AI 402",
+    "content": "Taught Module 5, on AI deployment, security, and governance, for the Development Academy of the Philippines' AI training for the public sector.",
+    "timestamp": "2026-11-25T00:00:00.000Z",
+    "type": ["achievement"],
+    "tags": ["talk", "AI deployment", "AI security", "AI governance"]
+  },
+  {
+    "title": "Launched \"Find the Peak\"",
+    "content": "Published a short interactive lesson and game in the Research tab of this site. It explains Bayesian optimization, the method behind my PhD research.",
+    "timestamp": "2026-12-24T00:00:00.000Z",
+    "type": ["research", "achievement"],
+    "tags": ["Bayesian optimization", "Gaussian process", "interactive", "PhD"]
   }
 ]
