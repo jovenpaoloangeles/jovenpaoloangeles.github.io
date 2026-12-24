@@ -416,7 +416,19 @@ Deno.test("upstream 500 is sanitized: generic body, status preserved", async () 
   );
 });
 
-Deno.test("rate limit key uses the LAST x-forwarded-for entry", async () => {
+Deno.test("rate limit key is cf-connecting-ip, whatever x-forwarded-for says", async () => {
+  const handler = makeHandler({ rateMax: 1 });
+  await withFetch(
+    async () => geminiOkResponse("ok"),
+    async () => {
+      const from = (hop: string) => ({ "cf-connecting-ip": "5.5.5.5", "x-forwarded-for": `1.1.1.1, ${hop}` });
+      assertEquals((await handler(post({ message: "a" }, from("7.7.7.1")))).status, 200);
+      assertEquals((await handler(post({ message: "b" }, from("7.7.7.2")))).status, 429);
+    },
+  );
+});
+
+Deno.test("without cf-connecting-ip, rate limit key uses the LAST x-forwarded-for entry", async () => {
   const handler = makeHandler({ rateMax: 2 });
   const spoofed = { "x-forwarded-for": "1.1.1.1, 9.9.9.9" };
 

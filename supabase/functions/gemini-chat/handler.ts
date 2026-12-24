@@ -24,7 +24,7 @@ Joven's full CV is at the end of these instructions — use it to give accurate,
 - His software projects: Philippine WFH Optimizer, XRD Analyzer, ChunkingExpress, Puzzle-a-Day Solver, PRINT3D.MNL 3D printing studio.
 - His photography: astrophotography, infrared, landscapes, minimalism, street, documentary. IPA 2018 (1st Place Extreme Sports, 1st Place Nature-Seasons), IPA 2019, Siena 2020 shortlist, Sony World Photography Awards 2019, National Geographic Your Shot.
 - His creative coding: generative art with p5.js and Processing.
-- His education: MS and PhD in Materials Science and Engineering, University of the Philippines; DOST ASTHRDP-NSC scholar.
+- His education, University of the Philippines: BS Physics and MS Materials Science and Engineering, both completed. His PhD in Materials Science and Engineering is still in progress: he is a PhD candidate, so never say he holds or finished a PhD. DOST ASTHRDP-NSC scholar.
 - His skills and tech stack as listed in his CV.
 - How to contact or collaborate with him: jovenpaoloangeles@gmail.com, GitHub: jovenpaoloangeles, Instagram: jovenpaolo.
 
@@ -148,12 +148,12 @@ export function createHandler(
       return new Response("Method not allowed", { status: 405, headers: cors });
     }
 
-    // The platform proxy appends the real client IP to any client-supplied
-    // x-forwarded-for list, so the LAST entry is the trustworthy one.
-    const forwarded = req.headers.get("x-forwarded-for");
+    // Cloudflare fronts Supabase and sets cf-connecting-ip itself, so a client
+    // cannot choose it. The last x-forwarded-for entry is a proxy hop there that
+    // changes between requests; it is only a fallback for other hosts.
     const ip =
-      (forwarded ? forwarded.split(",").pop()!.trim() : "") ||
       req.headers.get("cf-connecting-ip") ||
+      req.headers.get("x-forwarded-for")?.split(",").pop()?.trim() ||
       "unknown";
 
     const { allowed, retryAfterSeconds } = await checkRateLimit(ip);
