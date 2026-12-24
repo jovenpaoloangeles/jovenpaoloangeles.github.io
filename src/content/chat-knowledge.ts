@@ -37,8 +37,11 @@ export function buildKnowledge(aboutTsx: string): string {
       `- "${b.title}", ${b.publisher} ${b.year}, role: ${b.roles.join(', ')}. ${b.description} ${b.url}`)),
     section('Certifications', research.certifications.map((c) =>
       `- ${c.title}${c.courses ? `, ${c.details}: ${c.courses.map((x) => `${x.name} (${x.date})`).join('; ')}` : ''}`)),
-    section('Projects', PROJECTS.map((p) =>
-      `- ${p.title}: ${p.description} ${p.meta.map((m) => `${m.label}: ${m.value}`).join('. ')}. ${p.url}`)),
+    section('Projects', [
+      ...PROJECTS.map((p) =>
+        `- ${p.title}: ${p.description} ${p.meta.map((m) => `${m.label}: ${m.value}`).join('. ')}. ${p.url}`),
+      '- Find the Peak: a small game at the top of the Projects tab. The visitor has 6 guesses to find the highest point of a hidden curve, then sees how a Bayesian optimization algorithm spent its 6 guesses on the same curve. The curves are simulated; it is a toy, not his research data.',
+    ]),
     section('Academic awards', AWARDS.academic.map((a) =>
       `- ${a.title}, ${a.organization}. ${a.description}. ${a.period ?? a.periods?.join('; ')}`)),
     section('Photography awards (exact results)', AWARDS.photography.international.map((a) =>
