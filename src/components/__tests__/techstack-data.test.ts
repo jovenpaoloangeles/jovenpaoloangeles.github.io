@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import {
   TECHSTACK_DOMAINS, TECHSTACK_TOOLS, TECHSTACK_TECH_LINKS, TECHSTACK_CENTER,
@@ -22,7 +23,7 @@ describe('techstack data', () => {
     for (const t of TECHSTACK_TOOLS) {
       expect(['sig', 'sup', 'chip']).toContain(t.level);
       expect(Array.isArray(t.icon)).toBe(true);
-      expect(['local', 'cdn', 'lobe', 'mono']).toContain(t.icon[0]);
+      expect(['local', 'mono']).toContain(t.icon[0]);
     }
   });
 
@@ -58,14 +59,14 @@ describe('techstack data', () => {
     expect(n.has('pytorch')).toBe(true); // python—pytorch is a tech link
   });
 
-  it('iconSrc resolves local, cdn, lobe, and mono', () => {
+  it('every icon file exists in public/', () => {
+    const missing = TECHSTACK_TOOLS.map(iconSrc).filter((src) => src && !existsSync(`public${src}`));
+    expect(missing).toEqual([]);
+  });
+
+  it('iconSrc resolves local and mono', () => {
     const py = TECHSTACK_TOOLS.find(t => t.id === 'python')!;
     expect(iconSrc(py)).toBe('/icons/python.svg');
-    const np = TECHSTACK_TOOLS.find(t => t.id === 'numpy')!;
-    expect(iconSrc(np)).toContain('devicon');
-    const cl = TECHSTACK_TOOLS.find(t => t.id === 'claude')!;
-    expect(iconSrc(cl)).toContain('lobehub');
-    expect(iconSrc(cl)).toContain('claude-color.svg');
     const gp = TECHSTACK_TOOLS.find(t => t.id === 'gpytorch')!;
     expect(iconSrc(gp)).toBe(''); // mono has no src
   });

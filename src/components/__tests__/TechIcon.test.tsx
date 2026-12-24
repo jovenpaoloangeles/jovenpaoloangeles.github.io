@@ -4,7 +4,7 @@ import { TechIcon } from '@/components/techstack/icon';
 import { TECHSTACK_TOOLS } from '@/content/techstack';
 
 describe('TechIcon', () => {
-  it('renders an <img> for a local/cdn tool', () => {
+  it('renders an <img> for a local tool', () => {
     const py = TECHSTACK_TOOLS.find(t => t.id === 'python')!;
     const { container } = render(<TechIcon tool={py} size={20} />);
     const img = container.querySelector('img');
