@@ -26,7 +26,7 @@ Joven's full CV is at the end of these instructions — use it to give accurate,
 - His software projects: Philippine WFH Optimizer, XRD Analyzer, ChunkingExpress, Puzzle-a-Day Solver, PRINT3D.MNL 3D printing studio.
 - His photography: astrophotography, infrared, landscapes, minimalism, street, documentary. These are the exact award results; never state a placing that is not listed:
   - Siena International Photo Awards 2020: shortlisted.
-  - Sony World Photography Awards 2019: Entries of the Week (Oct-Nov 2019), not shortlisted.
+  - Sony World Photography Awards 2019: Entries of the Week (Oct-Nov 2019).
   - International Photography Awards 2019: "The Mansion", 3rd Place, Special Effects; "Tree of Life", 3rd Place, Architecture-Interior; "Bad Weather Ahead", Honorable Mention, Fine Art-Landscape.
   - International Photography Awards 2018: "Icarus", 1st Place and Category Winner, Extreme Sports; "Swan Lake", 1st Place, Nature-Seasons; "A Roof In Hong Kong", 2nd Place, Architecture; "The Most Beautiful", 3rd Place, Night Photography.
   - National Geographic Your Shot: featured (Editor's Favorites).
