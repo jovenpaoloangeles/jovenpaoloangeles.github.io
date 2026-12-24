@@ -43,6 +43,10 @@ Originals sit in `public/photography` and `public/creative_coding`, but the site
 
 `StippleBackground.tsx` draws moving dotted hills on a fixed canvas behind the page; the math is in `src/lib/terrain.ts`. It rests 4 seconds after the last cursor movement and is a still picture under reduced motion. Dots darken near the cursor only outside the cards. Card opacity and the text halo are the `.see-through` rules in `index.css`.
 
+### Find the Peak Game
+
+The first card in the Projects tab opens `PeakGame.tsx`, loaded only on Play. The curve, Gaussian process and expected improvement are pure functions in `src/lib/peak-game.ts`. The algorithm gets a `test(setting)` function, never the curve, and its kernel settings are fixed; keep both true so the contest stays fair.
+
 ### Component Structure
 
 - `src/components/ui/` — shadcn-ui primitives (Button, Card, Badge, Input, Accordion, etc.)
@@ -77,6 +81,7 @@ Multi-step UI state is modelled as a single discriminated union, never as parall
 - `ViewerState` in `FullscreenViewer.tsx` — `null` (closed) or `{ title, images, index }`
 - `AsyncState<T>` / `useAsync` in `src/hooks/useAsync.ts` — `loading → success(data) | error` for content loaders
 - `TABS` in `App.tsx` — tab states (with their `Panel`) and transitions, typed as `TabValue`
+- `Game` in `PeakGame.tsx` — `guessing → stepping ⇄ autoplay → guessing`
 - `Gesture` and the selection machine in `TechStackGraph.tsx` — see the TechStack Graph section
 
 ### Styling
