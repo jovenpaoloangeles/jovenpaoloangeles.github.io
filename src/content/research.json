@@ -4,13 +4,11 @@
       "title": "Senior AI Engineer, DOST-NAIRA",
       "dateRange": "October 2026 - Present",
       "keyAchievements": "Work with stakeholders to turn their needs into AI systems they can use.",
-      "techniques": "Natural Language Processing (NLP), Computer Vision, Predictive Analytics, Vector Search, Knowledge Graphs",
+      "techniques": "Natural Language Processing (NLP), Predictive Analytics, System One Models, Time Series Models",
       "details": [
-        "Work with stakeholders to understand their problems and shape AI solutions that fit.",
-        "Design and optimize AI models for NLP, computer vision, and predictive analytics.",
-        "Develop vector search and knowledge graph-based retrieval systems for AI applications.",
+        "Design and optimize AI models for NLP and predictive analytics.",
         "Build AI pipelines from data ingestion to monitoring, and deploy them to cloud and on-premises infrastructure with software engineering and DevOps teams.",
-        "Benchmark models and monitor them for drift, bias, and loss of performance."
+        "Benchmark System One (fast decision) models and time series models, and monitor models for drift, bias, and loss of performance."
       ]
     },
     {
