@@ -5,7 +5,7 @@ import { createHandler, type HandlerConfig } from "./handler.ts";
 
 const BASE_CONFIG: HandlerConfig = {
   apiKey: "test-api-key",
-  fileSearchStore: "",
+  cv: "TEST CV: thesis on widgets",
   geminiUrl: "https://test.gemini.api/generateContent",
   rateMax: 3,
   rateWindowMs: 60_000,
@@ -296,44 +296,22 @@ Deno.test("history is capped at 20 most recent messages", async () => {
   assertEquals(contents.length, 21);
 });
 
-// ── RAG / fileSearch tool ─────────────────────────────────────────────────────
+// ── CV ────────────────────────────────────────────────────────────────────────
 
-Deno.test("fileSearch tool is included when store is configured", async () => {
-  const handler = makeHandler({ fileSearchStore: "fileSearchStores/test-store" });
-  let capturedBody: Record<string, unknown> = {};
-
+Deno.test("the CV is sent in the system instruction, with no external tools", async () => {
+  const handler = makeHandler();
+  let captured: { system_instruction?: { parts: { text: string }[] }; tools?: unknown } = {};
   await withFetch(
     async (_url, init) => {
-      capturedBody = JSON.parse((init as RequestInit).body as string);
+      captured = JSON.parse((init as RequestInit).body as string);
       return geminiOkResponse("ok");
     },
     async () => {
-      await handler(post({ message: "What is Joven's PhD about?" }));
+      await handler(post({ message: "Hi" }));
     },
   );
-
-  const tools = capturedBody.tools as Array<{
-    fileSearch: { fileSearchStoreNames: string[] };
-  }>;
-  assertEquals(tools?.length, 1);
-  assertEquals(tools[0].fileSearch.fileSearchStoreNames[0], "fileSearchStores/test-store");
-});
-
-Deno.test("fileSearch tool is omitted when store is not configured", async () => {
-  const handler = makeHandler({ fileSearchStore: "" });
-  let capturedBody: Record<string, unknown> = {};
-
-  await withFetch(
-    async (_url, init) => {
-      capturedBody = JSON.parse((init as RequestInit).body as string);
-      return geminiOkResponse("ok");
-    },
-    async () => {
-      await handler(post({ message: "hello" }));
-    },
-  );
-
-  assertEquals(capturedBody.tools, undefined);
+  assertStringIncludes(captured.system_instruction!.parts[0].text, "TEST CV: thesis on widgets");
+  assertEquals(captured.tools, undefined);
 });
 
 // ── Gemini request shape ──────────────────────────────────────────────────────
@@ -463,67 +441,41 @@ Deno.test("rate limit key uses the LAST x-forwarded-for entry", async () => {
   );
 });
 
-// ── KV-backed rate limit (plan 012) ───────────────────────────────────────────
+// ── Shared rate limit ─────────────────────────────────────────────────────────
 
-// Deno 2.9 supports an in-memory KV store via the ":memory:" session path
-// (requires --unstable-kv, enabled in deno.json's test task).
-async function makeKv(): Promise<Deno.Kv> {
-  return await Deno.openKv(":memory:");
-}
-
-Deno.test("KV store limits: rateMax allowed then rejected with numeric Retry-After", async () => {
-  const kv = await makeKv();
-  try {
-    const handler = makeHandler({ rateMax: 2, kv });
-    const ip = { "x-forwarded-for": "10.9.8.7" };
-
-    await withFetch(
-      async () => geminiOkResponse("ok"),
-      async () => {
-        const r1 = await handler(post({ message: "a" }, ip));
-        assertEquals(r1.status, 200);
-        const r2 = await handler(post({ message: "b" }, ip));
-        assertEquals(r2.status, 200);
-
-        const r3 = await handler(post({ message: "c" }, ip));
-        assertEquals(r3.status, 429);
-        const retryAfter = Number(r3.headers.get("Retry-After"));
-        assertEquals(Number.isFinite(retryAfter), true);
-        assertEquals(retryAfter > 0, true);
-        const body = await r3.json();
-        assertStringIncludes(body.error, "Too many requests");
-      },
-    );
-  } finally {
-    kv.close();
-  }
+Deno.test("takeHit decides: 0 allows, seconds block with Retry-After", async () => {
+  const answers = [0, 120];
+  const ips: string[] = [];
+  const handler = makeHandler({
+    rateMax: 1,
+    takeHit: (ip) => { ips.push(ip); return Promise.resolve(answers.shift()!); },
+  });
+  await withFetch(
+    async () => geminiOkResponse("ok"),
+    async () => {
+      const ip = { "x-forwarded-for": "10.9.8.7" };
+      assertEquals((await handler(post({ message: "a" }, ip))).status, 200);
+      const blocked = await handler(post({ message: "b" }, ip));
+      assertEquals(blocked.status, 429);
+      assertEquals(blocked.headers.get("Retry-After"), "120");
+      assertStringIncludes((await blocked.json()).error, "2 minute");
+    },
+  );
+  assertEquals(ips, ["10.9.8.7", "10.9.8.7"]);
 });
 
-Deno.test("KV budget is shared across handlers using the same kv", async () => {
-  const kv = await makeKv();
-  try {
-    const handlerA = makeHandler({ rateMax: 3, kv });
-    const handlerB = makeHandler({ rateMax: 3, kv });
-    const ip = { "x-forwarded-for": "10.9.8.8" };
-
-    await withFetch(
-      async () => geminiOkResponse("ok"),
-      async () => {
-        // 3 allowed across the PAIR (2 from A, 1 from B), not 3 each
-        const r1 = await handlerA(post({ message: "a" }, ip));
-        assertEquals(r1.status, 200);
-        const r2 = await handlerA(post({ message: "b" }, ip));
-        assertEquals(r2.status, 200);
-        const r3 = await handlerB(post({ message: "c" }, ip));
-        assertEquals(r3.status, 200);
-
-        const r4 = await handlerB(post({ message: "d" }, ip));
-        assertEquals(r4.status, 429);
-      },
-    );
-  } finally {
-    kv.close();
-  }
+Deno.test("a failing takeHit falls back to the in-memory limit", async () => {
+  const handler = makeHandler({
+    rateMax: 1,
+    takeHit: () => Promise.reject(new Error("db down")),
+  });
+  await withFetch(
+    async () => geminiOkResponse("ok"),
+    async () => {
+      assertEquals((await handler(post({ message: "a" }))).status, 200);
+      assertEquals((await handler(post({ message: "b" }))).status, 429);
+    },
+  );
 });
 
 Deno.test("origin not in allowedOrigins gets no CORS reflection", async () => {

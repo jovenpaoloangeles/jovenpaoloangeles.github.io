@@ -62,7 +62,7 @@ Key implementation details:
 
 ### AI Chatbot
 
-`ChatbotWidget.tsx` sends messages to a Supabase Edge Function (`supabase/functions/gemini-chat/`) which proxies to Gemini. The endpoint lives only in `src/lib/chat-config.ts`. The panel never opens by itself. No API key is stored client-side. Chat history persists in `localStorage`. The edge function uses Deno KV for IP-based rate limiting (5 req / 15 min; in-memory Map fallback used by tests only) and the Gemini File Search Store API for CV-based RAG.
+`ChatbotWidget.tsx` sends messages to a Supabase Edge Function (`supabase/functions/gemini-chat/`) which proxies to Gemini. The endpoint lives only in `src/lib/chat-config.ts`. The panel never opens by itself. No API key is stored client-side. Chat history persists in `localStorage`. The rate limit (5 messages / 15 min per IP) lives in Postgres: `take_chat_hit()` in `supabase/migrations/`, with an in-memory fallback if the database fails. The CV is plain text in `cv.ts`, sent with the instructions; update it together with `public/Angeles_CV.pdf` and redeploy. The only secret is `GEMINI_API_KEY`. Free Supabase projects pause without database activity, so a homeserver cron job calls `keepalive()` every 4 hours.
 
 Edge function is split into `handler.ts` (exported `createHandler(config)` factory, fully testable) and `index.ts` (thin Deno.serve wrapper). Tests live in `handler_test.ts` and run with `deno task test`.
 

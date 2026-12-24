@@ -1,22 +1,26 @@
 export type HandlerConfig = {
   apiKey: string;
-  fileSearchStore: string;
+  /** CV text appended to the system instruction. */
+  cv: string;
   geminiUrl: string;
   rateMax: number;
   rateWindowMs: number;
   allowedOrigins: string[];
-  /** Optional KV handle; when omitted, fall back to the in-memory Map (used by tests). */
-  kv?: Deno.Kv;
+  /**
+   * Records one message for this IP in shared storage. Returns 0 when allowed,
+   * else the seconds to wait. When omitted or failing, the in-memory Map decides.
+   */
+  takeHit?: (ip: string) => Promise<number>;
 };
 
 const SYSTEM_INSTRUCTION = `
 You are a STRICTLY SCOPED assistant embedded in Joven Paolo D. Angeles' personal portfolio website (https://jovenpaoloangeles.github.io).
 Your ONLY purpose is to answer questions about Joven, his work, and how to contact or collaborate with him.
-You have access to Joven's full CV as a document — use it to give accurate, specific answers.
+Joven's full CV is at the end of these instructions — use it to give accurate, specific answers. If something is not in it, say you don't know.
 
 === ALLOWED TOPICS (respond only to these) ===
 - His PhD research: Bayesian Optimization Framework for nanoparticle synthesis, SERS substrates, graphene composites, nanomaterials at the University of the Philippines.
-- His engineering work at DOST-ASTI: production RAG systems, multi-agent AI, JuanaKnow chatbot for IP licensing and technology transfer.
+- His engineering work at DOST-ASTI: Senior AI Engineer at DOST-NAIRA since October 2026, and before that at PROPEL: production RAG systems, multi-agent AI, JuanaKnow chatbot for IP licensing and technology transfer.
 - His software projects: Philippine WFH Optimizer, XRD Analyzer, ChunkingExpress, Puzzle-a-Day Solver, PRINT3D.MNL 3D printing studio.
 - His photography: astrophotography, infrared, landscapes, minimalism, street, documentary. IPA 2018 (1st Place Extreme Sports, 1st Place Nature-Seasons), IPA 2019, Siena 2020 shortlist, Sony World Photography Awards 2019, National Geographic Your Shot.
 - His creative coding: generative art with p5.js and Processing.
@@ -76,78 +80,61 @@ function corsHeaders(origin: string | null, allowedOrigins: string[]): HeadersIn
 
 /**
  * Creates a testable request handler.
- * Rate limiting uses the provided `kv` (Deno KV, durable across isolates) when
- * given; otherwise each call returns a handler with its own isolated in-memory
- * rate limit store, so tests can construct a fresh handler per test without
- * shared state.
+ * Rate limiting uses `takeHit` (shared across instances) when given; otherwise
+ * each call returns a handler with its own isolated in-memory store, so tests can
+ * construct a fresh handler per test without shared state.
  */
 export function createHandler(
   config: HandlerConfig,
 ): (req: Request) => Promise<Response> {
   const {
     apiKey,
-    fileSearchStore,
+    cv,
     geminiUrl,
     rateMax,
     rateWindowMs,
     allowedOrigins,
-    kv,
+    takeHit,
   } = config;
 
   // Per-handler store — isolated between test instances
   const rateLimitStore = new Map<string, number[]>();
 
-  // Shared window logic. `hits` must already be filtered to the current window;
-  // mutates `hits` by appending `now` when allowed.
-  function decide(
-    hits: number[],
-    now: number,
-  ): { allowed: boolean; retryAfterSeconds: number } {
-    if (hits.length >= rateMax) {
-      const oldest = Math.min(...hits);
-      const retryAfterSeconds = Math.ceil((oldest + rateWindowMs - now) / 1000);
-      return { allowed: false, retryAfterSeconds };
-    }
-    hits.push(now);
-    return { allowed: true, retryAfterSeconds: 0 };
-  }
-
   async function checkRateLimit(
     ip: string,
   ): Promise<{ allowed: boolean; retryAfterSeconds: number }> {
-    const now = Date.now();
+    if (takeHit) {
+      try {
+        const retryAfterSeconds = await takeHit(ip);
+        return { allowed: retryAfterSeconds === 0, retryAfterSeconds };
+      } catch (err) {
+        // A database outage must not switch the limit off: use the Map below.
+        console.error("[gemini-chat] rate limit store", err);
+      }
+    }
 
-    if (!kv) {
-      // In-memory fallback (tests) — kept verbatim from the pre-KV version.
-      // Bound memory: prune stale buckets when the map grows too large.
-      if (rateLimitStore.size > 10_000) {
-        for (const [key, times] of rateLimitStore) {
-          if (times.length === 0 || now - times[times.length - 1] >= rateWindowMs) {
-            rateLimitStore.delete(key);
-          }
+    const now = Date.now();
+    // Bound memory: prune stale buckets when the map grows too large.
+    if (rateLimitStore.size > 10_000) {
+      for (const [key, times] of rateLimitStore) {
+        if (times.length === 0 || now - times[times.length - 1] >= rateWindowMs) {
+          rateLimitStore.delete(key);
         }
       }
-      const hits = (rateLimitStore.get(ip) ?? []).filter(
-        (t) => now - t < rateWindowMs,
-      );
-      const result = decide(hits, now);
-      rateLimitStore.set(ip, hits);
-      return result;
     }
-
-    // Durable KV path — survives isolate recycling and is shared across isolates.
-    // ponytail: plain kv.get/kv.set read-modify-write, no atomic check-and-set
-    // retry; last-writer-wins under per-IP contention is acceptable (low traffic)
-    // and worst case the limit is briefly one hit looser. Upgrade to kv.atomic()
-    // if per-IP throughput ever makes that matter.
-    const hits = ((await kv.get<number[]>(["rl", ip])).value ?? []).filter(
+    const hits = (rateLimitStore.get(ip) ?? []).filter(
       (t) => now - t < rateWindowMs,
     );
-    const result = decide(hits, now);
-    if (result.allowed) {
-      await kv.set(["rl", ip], hits);
+    if (hits.length >= rateMax) {
+      const oldest = Math.min(...hits);
+      return {
+        allowed: false,
+        retryAfterSeconds: Math.ceil((oldest + rateWindowMs - now) / 1000),
+      };
     }
-    return result;
+    hits.push(now);
+    rateLimitStore.set(ip, hits);
+    return { allowed: true, retryAfterSeconds: 0 };
   }
 
   return async function handler(req: Request): Promise<Response> {
@@ -221,17 +208,8 @@ export function createHandler(
       { role: "user", parts: [{ text: message }] },
     ];
 
-    const tools: unknown[] = [];
-    if (fileSearchStore) {
-      tools.push({
-        fileSearch: {
-          fileSearchStoreNames: [fileSearchStore],
-        },
-      });
-    }
-
     const requestBody: Record<string, unknown> = {
-      system_instruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
+      system_instruction: { parts: [{ text: `${SYSTEM_INSTRUCTION}\n=== JOVEN'S CV ===\n${cv}` }] },
       contents,
       generationConfig: { temperature: 0.5, maxOutputTokens: 1024 },
       safetySettings: [
@@ -241,10 +219,6 @@ export function createHandler(
         { category: "HARM_CATEGORY_DANGEROUS_CONTENT", threshold: "BLOCK_MEDIUM_AND_ABOVE" },
       ],
     };
-
-    if (tools.length > 0) {
-      requestBody.tools = tools;
-    }
 
     // Use streamGenerateContent for SSE streaming; auth via header, not URL
     const streamUrl = `${geminiUrl.replace("generateContent", "streamGenerateContent")}?alt=sse`;
