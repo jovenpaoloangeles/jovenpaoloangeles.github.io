@@ -40,7 +40,7 @@ export function buildKnowledge(aboutTsx: string): string {
     section('Projects', [
       ...PROJECTS.map((p) =>
         `- ${p.title}: ${p.description} ${p.meta.map((m) => `${m.label}: ${m.value}`).join('. ')}. ${p.url}`),
-      '- Find the Peak: a short lesson and a small game at the top of the Projects tab. The lesson uses a made-up search for buried gold to show Bayesian updating, Gaussian processes and expected improvement in four steps. In the game the visitor has 6 guesses to find the highest point of a hidden curve, then sees how a Bayesian optimization algorithm spent its 6 guesses on the same curve. The curves are simulated; it is a toy, not his research data.',
+      '- Find the Peak: a short lesson and a small game in the Research tab, under "Try the Idea Behind My Research". The lesson uses a made-up search for buried gold to show Bayesian updating, Gaussian processes and expected improvement in four steps. In the game the visitor has 6 guesses to find the highest point of a hidden curve, then sees how a Bayesian optimization algorithm spent its 6 guesses on the same curve. The curves are simulated; it is a toy, not his research data.',
     ]),
     section('Academic awards', AWARDS.academic.map((a) =>
       `- ${a.title}, ${a.organization}. ${a.description}. ${a.period ?? a.periods?.join('; ')}`)),
