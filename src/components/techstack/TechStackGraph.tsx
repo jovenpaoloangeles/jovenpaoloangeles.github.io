@@ -607,7 +607,7 @@ export function TechStackGraph() {
       </p>
       <div
         ref={wrapRef}
-        className="relative h-[clamp(460px,72vh,720px)] w-full overflow-hidden rounded-lg border border-border bg-muted/30"
+        className="relative h-[clamp(460px,72vh,720px)] w-full overflow-hidden rounded-lg border border-border bg-background/80"
       >
         <svg ref={svgRef} className="block h-full w-full" role="group" aria-label="Tech stack knowledge graph — Tab through nodes, Enter for details, Escape to close" />
         <span className="pointer-events-none absolute bottom-2 left-3 font-mono text-xs text-muted-foreground">

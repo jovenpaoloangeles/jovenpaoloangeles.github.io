@@ -83,7 +83,7 @@ function App() {
   const tabListRef = useRef<HTMLDivElement>(null);
   const [canScrollRight, setCanScrollRight] = useState(false);
   const { theme, toggleTheme } = useTheme();
-  const [cardAlpha, setCardAlpha] = useState(10); // ponytail: draft-only slider; fix the chosen value in index.css, drop this.
+  const [cardAlpha, setCardAlpha] = useState(30); // ponytail: draft-only slider; fix the chosen value in index.css, drop this.
 
   const checkScrollOverflow = useCallback(() => {
     const el = tabListRef.current;

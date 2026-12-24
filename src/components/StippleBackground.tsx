@@ -15,8 +15,8 @@ export function StippleBackground({ theme }: { theme: string }) {
     const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx) return;
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const pointer = { x: 0, y: 0, strength: 0 };
-    let target = { x: 0, y: 0, on: false };
+    const pointer = { x: 0, y: 0, strength: 0, glow: 0 };
+    let target = { x: 0, y: 0, on: false, glow: 0 };
     let raf = 0;
     let last = 0;
     let time = 0;
@@ -48,6 +48,7 @@ export function StippleBackground({ theme }: { theme: string }) {
         pointer.x += (target.x - pointer.x) * 0.25;
         pointer.y += (target.y - pointer.y) * 0.25;
         pointer.strength += ((target.on && now < restAt ? 1 : 0) - pointer.strength) * 0.12;
+        pointer.glow += (target.glow - pointer.glow) * 0.25;
         draw();
       }
       if (!still && (now < restAt || pointer.strength > 0.01)) raf = requestAnimationFrame(frame);
@@ -58,7 +59,9 @@ export function StippleBackground({ theme }: { theme: string }) {
     const onMove = (e: PointerEvent) => {
       if (still) return;
       if (!target.on || pointer.strength < 0.02) Object.assign(pointer, { x: e.clientX, y: e.clientY });
-      target = { x: e.clientX, y: e.clientY, on: true };
+      // Over the content dots only ripple; darkening them there fights the text.
+      const overContent = (e.target as Element).closest('.bg-card') !== null;
+      target = { x: e.clientX, y: e.clientY, on: true, glow: overContent ? 0 : 1 };
       restAt = performance.now() + REST_MS;
       wake();
     };
