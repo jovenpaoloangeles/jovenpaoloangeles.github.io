@@ -3,6 +3,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, waitFor, act, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ChatbotWidget } from '../ChatbotWidget';
+import { CHAT_ENDPOINT } from '@/lib/chat-config';
 
 // ── Mock react-markdown to render content as plain text in jsdom ─────────────
 vi.mock('react-markdown', () => ({
@@ -32,7 +33,7 @@ vi.mock('framer-motion', () => {
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 const STORAGE_KEY = 'portfolio_chat_history';
-const EDGE_URL = 'https://pseeqvnoppfsbmptzznj.supabase.co/functions/v1/gemini-chat';
+const EDGE_URL = CHAT_ENDPOINT;
 
 // ── fetch mock factories ──────────────────────────────────────────────────────
 
@@ -560,91 +561,16 @@ describe('ChatbotWidget', () => {
     });
   });
 
-  // ── Auto-open (discoverability) ─────────────────────────────────────────────
-  describe('auto-open', () => {
-    beforeEach(() => {
-      vi.useFakeTimers();
+  it('never opens by itself', () => {
+    vi.useFakeTimers();
+    try {
       localStorage.clear();
       sessionStorage.clear();
-    });
-
-    afterEach(() => {
+      render(<ChatbotWidget />);
+      act(() => { vi.advanceTimersByTime(60_000); });
+      expect(screen.queryByPlaceholderText(/type your message/i)).not.toBeInTheDocument();
+    } finally {
       vi.useRealTimers();
-    });
-
-    it('auto-opens the chat panel after 3 seconds for a first-time visitor', () => {
-      render(<ChatbotWidget />);
-      expect(screen.queryByPlaceholderText(/type your message/i)).not.toBeInTheDocument();
-
-      act(() => {
-        vi.advanceTimersByTime(3000);
-      });
-
-      expect(screen.getByPlaceholderText(/type your message/i)).toBeInTheDocument();
-    });
-
-    it('keeps the chat closed for returning visitors who already have history', () => {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify([
-          {
-            id: 'a',
-            role: 'user',
-            content: 'Previous question',
-            timestamp: new Date().toISOString(),
-          },
-        ]),
-      );
-
-      render(<ChatbotWidget />);
-
-      act(() => {
-        vi.advanceTimersByTime(3000);
-      });
-
-      expect(screen.queryByPlaceholderText(/type your message/i)).not.toBeInTheDocument();
-    });
-
-    it('does not auto-open again later in the same session after showing once', () => {
-      const { unmount } = render(<ChatbotWidget />);
-      act(() => {
-        vi.advanceTimersByTime(3000);
-      });
-      expect(screen.getByPlaceholderText(/type your message/i)).toBeInTheDocument();
-
-      unmount();
-      render(<ChatbotWidget />);
-      act(() => {
-        vi.advanceTimersByTime(3000);
-      });
-
-      // Second mount must not auto-open again (session already saw the prompt).
-      expect(screen.queryByPlaceholderText(/type your message/i)).not.toBeInTheDocument();
-    });
-
-    it('does not re-open after the user has already interacted with it', () => {
-      render(<ChatbotWidget />);
-      // User opens then closes manually before the 3s timer fires.
-      fireEvent.click(screen.getByRole('button', { name: /open chat/i }));
-      const closeButtons = screen.getAllByRole('button', { name: /close chat/i });
-      fireEvent.click(closeButtons[closeButtons.length - 1]);
-
-      act(() => {
-        vi.advanceTimersByTime(3000);
-      });
-
-      expect(screen.queryByPlaceholderText(/type your message/i)).not.toBeInTheDocument();
-    });
-
-    it('does not steal focus when auto-opened', () => {
-      render(<ChatbotWidget />);
-      act(() => {
-        vi.advanceTimersByTime(3000);
-      });
-
-      const input = screen.getByPlaceholderText(/type your message/i);
-      // Auto-open should reveal the chat without yanking focus from the page.
-      expect(input).not.toHaveFocus();
-    });
+    }
   });
 });

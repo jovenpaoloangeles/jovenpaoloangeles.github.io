@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MessageCircle, X, Send, Loader2, Trash2 } from 'lucide-react';
+import { CHAT_ENDPOINT } from '@/lib/chat-config';
 
 // Markdown pipeline is deferred to its own chunk so visitors who never open
 // chat never download react-markdown + remark-gfm.
@@ -32,10 +33,6 @@ interface Message {
 }
 
 const CHAT_HISTORY_KEY = 'portfolio_chat_history';
-const AUTO_OPEN_KEY = 'portfolio_chat_auto_opened';
-const AUTO_OPEN_DELAY = 3000; // ms before auto-opening to aid discoverability
-const EDGE_FUNCTION_URL =
-  'https://pseeqvnoppfsbmptzznj.supabase.co/functions/v1/gemini-chat';
 
 // Client-side mirror of the edge function's sanitizeHistory: history restored
 // from localStorage is untrusted input, so filter hard. Keeps user history when
@@ -104,10 +101,6 @@ export function ChatbotWidget() {
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const autoOpenTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // Set briefly when the panel opens via auto-open so the focus effect can skip
-  // stealing focus from whatever the user was reading.
-  const autoOpenedRef = useRef(false);
 
   useEffect(() => {
     if (status.kind === 'streaming') return;
@@ -121,64 +114,20 @@ export function ChatbotWidget() {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
-  // Focus input when chat opens — but not when it auto-opened, so we don't yank
-  // focus from the page the user is reading.
+  // Focus input when chat opens
   useEffect(() => {
     if (!isOpen) return;
-    if (autoOpenedRef.current) {
-      autoOpenedRef.current = false;
-      return;
-    }
     const t = setTimeout(() => inputRef.current?.focus(), 100);
     return () => clearTimeout(t);
   }, [isOpen]);
 
-  // Auto-open once per browser session so first-time visitors discover the chat.
-  // Skip returning visitors who already have history, and never re-trigger after
-  // the user has interacted with it.
-  useEffect(() => {
-    const hasHistory = messages.length > 0;
-    const alreadyShown =
-      typeof window !== 'undefined' && sessionStorage.getItem(AUTO_OPEN_KEY) === '1';
-    if (hasHistory || alreadyShown) return;
-
-    autoOpenTimerRef.current = setTimeout(() => {
-      setIsOpen(true);
-      autoOpenedRef.current = true;
-      sessionStorage.setItem(AUTO_OPEN_KEY, '1');
-    }, AUTO_OPEN_DELAY);
-
-    return () => {
-      if (autoOpenTimerRef.current) {
-        clearTimeout(autoOpenTimerRef.current);
-        autoOpenTimerRef.current = null;
-      }
-    };
-    // Run once on mount; the initial `messages` snapshot is captured here.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // Any manual interaction cancels a pending auto-open and records that the user
-  // is already aware of the chatbot (so we don't auto-open again this session).
-  const markUserAware = useCallback(() => {
-    if (autoOpenTimerRef.current) {
-      clearTimeout(autoOpenTimerRef.current);
-      autoOpenTimerRef.current = null;
-    }
-    if (typeof window !== 'undefined') {
-      sessionStorage.setItem(AUTO_OPEN_KEY, '1');
-    }
-  }, []);
-
   const toggleChat = useCallback(() => {
-    markUserAware();
     setIsOpen((prev) => !prev);
-  }, [markUserAware]);
+  }, []);
 
   const closeChat = useCallback(() => {
-    markUserAware();
     setIsOpen(false);
-  }, [markUserAware]);
+  }, []);
 
   const handleClearHistory = useCallback(() => {
     if (busy) return;
@@ -223,7 +172,7 @@ export function ChatbotWidget() {
     };
 
     try {
-      const res = await fetch(EDGE_FUNCTION_URL, {
+      const res = await fetch(CHAT_ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: userMessage.content, history }),
@@ -463,7 +412,7 @@ export function ChatbotWidget() {
                           </Suspense>
                         )}
                         <p
-                          className={`mt-1 text-[10px] ${
+                          className={`mt-1 text-xs ${
                             message.role === 'user' ? 'text-primary-foreground/70' : 'text-muted-foreground'
                           }`}
                         >
@@ -514,7 +463,7 @@ export function ChatbotWidget() {
                   <Send className="h-4 w-4" />
                 </button>
               </div>
-              <p className="mt-2 text-right text-[10px] text-muted-foreground">Press Enter to send</p>
+              <p className="mt-2 text-right text-xs text-muted-foreground">Press Enter to send</p>
             </div>
           </motion.div>
         )}
