@@ -39,8 +39,6 @@ export interface ChartProps {
   /** Shown as a strip below: what each setting is expected to gain. */
   gain?: number[];
   markers: { setting: number; text: string }[];
-  /** Turns a setting into its axis label. */
-  format?: (setting: number) => string;
   onPick?: (setting: number) => void;
 }
 
@@ -62,7 +60,7 @@ function PossibleCurve({ ys }: { ys: number[] }) {
 
 const stretched = { viewBox: '0 0 100 100', preserveAspectRatio: 'none', width: '100%', height: '100%' };
 
-export function PeakChart({ label, you, algorithm = [], curves, belief, truth, gain, markers, format = String, onPick }: ChartProps) {
+export function PeakChart({ label, you, algorithm = [], curves, belief, truth, gain, markers, onPick }: ChartProps) {
   const pick = (e: MouseEvent<SVGSVGElement>) => {
     const box = e.currentTarget.getBoundingClientRect();
     onPick?.(Math.min(100, Math.max(0, Math.round((100 * (e.clientX - box.left)) / box.width))));
@@ -79,7 +77,7 @@ export function PeakChart({ label, you, algorithm = [], curves, belief, truth, g
           <g key={v} className="fill-muted-foreground">
             <line x2="100%" y1={`${100 - v}%`} y2={`${100 - v}%`} className="stroke-muted-foreground" strokeOpacity="0.3" />
             <text x="-10" y={`${100 - v}%`} dy="4" textAnchor="end">{v}</text>
-            <text x={`${v}%`} y="100%" dy="20" textAnchor="middle">{format(v)}</text>
+            <text x={`${v}%`} y="100%" dy="20" textAnchor="middle">{v}</text>
           </g>
         ))}
         <svg {...stretched} className="fill-none stroke-foreground">

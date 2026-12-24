@@ -96,37 +96,37 @@ describe('PeakGame', () => {
 });
 
 describe('PeakLesson', () => {
-  const bake = async (setting: number) => {
-    fireEvent.change(screen.getByRole('slider', { name: 'Oven time' }), { target: { value: String(setting) } });
-    await userEvent.click(screen.getByRole('button', { name: 'Bake and taste' }));
+  const dig = async (setting: number) => {
+    fireEvent.change(screen.getByRole('slider', { name: 'Distance' }), { target: { value: String(setting) } });
+    await userEvent.click(screen.getByRole('button', { name: 'Dig here' }));
   };
 
   it('goes from prior to next bake, answers the questions, and hands over to the game', async () => {
     const { container } = render(<PeakGame />);
     const live = container.querySelector('[aria-live]')!;
-    await bake(10);
+    await dig(10);
     expect(screen.getByRole('heading', { name: /Step 2/ })).toBeInTheDocument();
-    expect(live).toHaveTextContent('2 minutes tasted 23. Move to another time and bake 2 more.');
+    expect(live).toHaveTextContent('You found 23 grams at 10 metres. Move to another spot and dig 2 more.');
     expect(screen.queryByRole('button', { name: 'Next step' })).toBeNull();
-    await bake(50);
-    await bake(60);
+    await dig(50);
+    await dig(60);
     await userEvent.click(screen.getByRole('button', { name: 'Next step' }));
     expect(screen.getByRole('heading', { name: /Step 3/ })).toHaveFocus();
 
     const check = screen.getByRole('button', { name: 'Check my pick' });
     await userEvent.click(check); // still at 60, a tested time
-    expect(live).toHaveTextContent('Not quite. At 12 minutes the band is 0 points each way.');
-    fireEvent.change(screen.getByRole('slider', { name: 'Oven time' }), { target: { value: '100' } });
+    expect(live).toHaveTextContent('Not quite. At 60 metres the band is 0 grams each way.');
+    fireEvent.change(screen.getByRole('slider', { name: 'Distance' }), { target: { value: '100' } });
     await userEvent.click(check);
-    expect(live).toHaveTextContent('Yes. At 20 minutes the band is 30 points each way.');
+    expect(live).toHaveTextContent('Yes. At 100 metres the band is 30 grams each way.');
 
     await userEvent.click(screen.getByRole('button', { name: 'Next step' }));
     expect(screen.queryByText(/^Expected gain/)).toBeNull(); // no hint before the visitor picks
     await userEvent.click(screen.getByRole('button', { name: 'Check my pick' }));
-    expect(live).toHaveTextContent(/The algorithm would bake at [\d.]+ minutes/);
+    expect(live).toHaveTextContent(/The algorithm would dig at \d+ metres/);
     expect(screen.getByText(/^Expected gain/)).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Bake its pick' }));
-    expect(screen.getByRole('slider', { name: 'Oven time' })).toHaveFocus();
+    await userEvent.click(screen.getByRole('button', { name: 'Dig at its pick' }));
+    expect(screen.getByRole('slider', { name: 'Distance' })).toHaveFocus();
     expect(live).toHaveTextContent('Where next?');
 
     await userEvent.click(screen.getByRole('button', { name: 'Check my pick' }));
