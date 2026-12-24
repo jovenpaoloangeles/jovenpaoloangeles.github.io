@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Sun, Moon } from 'lucide-react';
+import { StippleBackground } from './components/StippleBackground';
 import { Header } from './components/Header';
 import { useTheme } from './hooks/useTheme';
 import { reveal } from '@/lib/motion';
@@ -61,6 +62,9 @@ const TABS = [
   { value: 'photography', label: 'Photography', Panel: Photography },
   { value: 'awards', label: 'Awards', Panel: Awards },
 ] as const;
+
+// ponytail: draft-only switch (?bg=b) to compare two looks; keep the winner, drop this.
+const SEE_THROUGH = new URLSearchParams(window.location.search).get('bg') === 'b';
 
 type TabValue = (typeof TABS)[number]['value'];
 const DEFAULT_TAB: TabValue = 'about';
@@ -166,7 +170,8 @@ function App() {
   return (
     <>
     <main className="min-h-screen w-full max-w-full overflow-x-hidden bg-background">
-      <div className="container px-4 py-12 mx-auto">
+      <StippleBackground theme={theme} />
+      <div className={`container relative ${SEE_THROUGH ? 'see-through' : ''} px-4 py-12 mx-auto`}>
         <motion.div
           variants={reveal}
           initial="hidden"
