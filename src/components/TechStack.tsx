@@ -30,7 +30,7 @@ export function TechStack() {
             aria-pressed={view === 'graph'}
             onClick={() => setView('graph')}
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-[calc(var(--radius)-2px)] px-2.5 py-1.5 text-xs font-medium transition-colors',
+              'inline-flex items-center gap-1.5 rounded-[calc(var(--radius)-2px)] px-2.5 py-2.5 text-xs font-medium transition-colors',
               view === 'graph' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
             )}
           >
@@ -42,7 +42,7 @@ export function TechStack() {
             aria-pressed={view === 'list'}
             onClick={() => setView('list')}
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-[calc(var(--radius)-2px)] px-2.5 py-1.5 text-xs font-medium transition-colors',
+              'inline-flex items-center gap-1.5 rounded-[calc(var(--radius)-2px)] px-2.5 py-2.5 text-xs font-medium transition-colors',
               view === 'list' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
             )}
           >
