@@ -15,6 +15,8 @@ npm run preview   # Preview production build locally
 npm run lint      # Run ESLint
 npm test          # Run Vitest frontend tests (ChatbotWidget, FullscreenViewer, TechStack family, content pipeline, RecentActivities, Awards, useTheme, and utils suites)
 npm run test:edge # Run Deno edge function tests (requires Deno installed)
+npm run verify    # Everything CI runs, in CI order; run before pushing
+npm run thumbs:generate # After adding gallery images: builds public/thumbs and public/large
 ```
 
 Deployment is automatic via GitHub Actions on push to `main` (see `.github/workflows/deploy.yml`).
@@ -32,6 +34,10 @@ Content is split between:
 - **Component-level data** — Simpler sections (Projects, Photography) define their data inline within their component files. TechStack data lives in `src/content/techstack/` (`data.ts`, `icons.ts`, `links.ts` with an `index.ts` barrel); `TechStack.tsx` only composes views.
 
 TypeScript interfaces for content shapes live in `src/components/types.ts` and `src/lib/content.ts`.
+
+### Gallery Images
+
+Originals sit in `public/photography` and `public/creative_coding`, but the site never loads them: `imageVariant()` (`src/lib/images.ts`) maps to `thumbs/` (720px, tiles) and `large/` (2000px, viewer). `FullscreenViewer` is a native `<dialog>`; keep it mounted while closed so focus returns to the tile. Tile captions are hover/focus-only by the owner's choice.
 
 ### Component Structure
 
@@ -56,7 +62,7 @@ Key implementation details:
 
 ### AI Chatbot
 
-`ChatbotWidget.tsx` sends messages to a Supabase Edge Function (`supabase/functions/gemini-chat/`) which proxies to Gemini. No API key is stored client-side. Chat history persists in `localStorage`. The edge function uses Deno KV for IP-based rate limiting (5 req / 15 min; in-memory Map fallback used by tests only) and the Gemini File Search Store API for CV-based RAG.
+`ChatbotWidget.tsx` sends messages to a Supabase Edge Function (`supabase/functions/gemini-chat/`) which proxies to Gemini. The endpoint lives only in `src/lib/chat-config.ts`. The panel never opens by itself. No API key is stored client-side. Chat history persists in `localStorage`. The edge function uses Deno KV for IP-based rate limiting (5 req / 15 min; in-memory Map fallback used by tests only) and the Gemini File Search Store API for CV-based RAG.
 
 Edge function is split into `handler.ts` (exported `createHandler(config)` factory, fully testable) and `index.ts` (thin Deno.serve wrapper). Tests live in `handler_test.ts` and run with `deno task test`.
 
@@ -64,7 +70,7 @@ Edge function is split into `handler.ts` (exported `createHandler(config)` facto
 
 Multi-step UI state is modelled as a single discriminated union, never as parallel booleans/nullables. Each one has a diagram comment at its definition:
 - `ChatStatus` in `ChatbotWidget.tsx` — `idle → sending → streaming → idle | error`
-- `ViewerState` in `FullscreenViewer.tsx` — `null` (closed) or `{ images, index }`
+- `ViewerState` in `FullscreenViewer.tsx` — `null` (closed) or `{ title, images, index }`
 - `AsyncState<T>` / `useAsync` in `src/hooks/useAsync.ts` — `loading → success(data) | error` for content loaders
 - `TABS` in `App.tsx` — tab states (with their `Panel`) and transitions, typed as `TabValue`
 - `Gesture` and the selection machine in `TechStackGraph.tsx` — see the TechStack Graph section
@@ -76,6 +82,10 @@ Multi-step UI state is modelled as a single discriminated union, never as parall
 - Path alias `@` maps to `./src` (configured in both `vite.config.ts` and `tsconfig.app.json`)
 - shadcn-style ui primitives are styled with Tailwind classes composed via `cn()`
 
+### Tech Stack Icons
+
+All icons are local files in `public/icons/` (`local()`), with `mono()` text as the fallback. A test fails if a referenced file is missing.
+
 ### SEO
 
-`index.html` contains Schema.org `Person` structured data and Open Graph meta tags. There is also hidden static HTML content (crawlable by search engines but not visible to users) and `public/robots.txt` + `public/sitemap.xml`.
+`index.html` contains Schema.org `Person` structured data and Open Graph meta tags. A `<noscript>` block summarises the site for readers without JavaScript; there is also `public/robots.txt` + `public/sitemap.xml`.
