@@ -13,12 +13,10 @@ Ph.D. in Materials Science and Engineering  University of the Philippines
 August 2021 to Present
 • Thesis: Bayesian Optimization Framework for Accelerated Nanoparticle Synthesis (Adviser: Marienette Vega, Ph.D.)
 • Focus: Nanoparticle Synthesis, Machine Learning, Computational Material Science, Bayesian Optimization, Explainable AI
-• Running GWA: 1.0313
 M.Sc. in Materials Science and Engineering  University of the Philippines
 August 2018 to July 2020
 • Thesis: Correlation of the Extinction Spectra and SERS Enhancement Factor of Gold Nanostar-Graphene Substrates (Adviser: Marienette Vega, Ph.D.)
 • Focus: Computational Material Science, Finite Element Modelling, Discrete Dipole Approximation, Plasmonics, SERS
-• GWA: 1.2900
 B.Sc. in Physics  University of the Philippines
 June 2011 to June 2015
 • Thesis: Fabrication of Triboelectric Nanogenerators (Adviser: Ian Jasper Agulo, Ph.D.)
