@@ -54,10 +54,6 @@ export function ProfileCarousel() {
           </div>
         );
       })}
-
-      <p className="sr-only" aria-live="polite">
-        {profileImages[currentImageIndex].alt}
-      </p>
     </div>
   );
 }
