@@ -129,3 +129,11 @@
 .see-through { text-shadow: 0 0 1px hsl(var(--background)), 0 0 2px hsl(var(--background)), 0 0 3px hsl(var(--background)), 0 0 3px hsl(var(--background)), 0 0 4px hsl(var(--background)), 0 0 4px hsl(var(--background)), 0 0 5px hsl(var(--background)), 0 0 5px hsl(var(--background)); }
 /* Not where text sits on a solid or dark surface: there the halo only blurs it. */
 .see-through :is(.bg-primary, .text-white, dialog, [role="dialog"]) { text-shadow: none; }
+
+/* Chat "thinking" dots: a small version of the background's wave. */
+.chat-dot { opacity: .45; animation: chat-wave 1.4s ease-in-out infinite; }
+@keyframes chat-wave {
+  0%, 100% { transform: translateY(2.5px); opacity: .25; }
+  50% { transform: translateY(-4px); opacity: .95; }
+}
+@media (prefers-reduced-motion: reduce) { .chat-dot { animation: none; } }

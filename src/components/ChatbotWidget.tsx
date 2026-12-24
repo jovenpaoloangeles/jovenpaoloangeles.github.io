@@ -8,11 +8,14 @@ import {
   type ComponentProps,
 } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { MessageCircle, X, Send, Loader2, Trash2, Mail, Square, RotateCcw } from 'lucide-react';
+import { MessageCircle, X, Send, Trash2, Mail, Square, RotateCcw } from 'lucide-react';
 import { CHAT_ENDPOINT } from '@/lib/chat-config';
 import { splitReply } from '@/lib/chat-reply';
 import { CHAT_ANSWERS, instantAnswer } from '@/content/chat-answers';
+import { followUps } from '@/lib/chat-followups';
+import { countMessage, messagesLeft } from '@/lib/chat-allowance';
 import { ChatContactForm } from './ChatContactForm';
+import { ChatThinking } from './ChatThinking';
 
 // Markdown pipeline is deferred to its own chunk so visitors who never open
 // chat never download react-markdown + remark-gfm.
@@ -38,6 +41,10 @@ interface Message {
 }
 
 const CHAT_HISTORY_KEY = 'portfolio_chat_history';
+
+const HINT_KEY = 'portfolio_chat_hint_seen';
+const HINT_DELAY_MS = 4000;
+const HINT_SHOWN_MS = 10_000;
 
 // Client-side mirror of the edge function's sanitizeHistory: history restored
 // from localStorage is untrusted input, so filter hard. Keeps user history when
@@ -95,6 +102,9 @@ type ChatStatus =
 /** An error where asking again right away cannot help. */
 class LimitError extends Error {}
 
+const chipClass =
+  'rounded-full border border-border bg-muted px-3 py-1.5 text-xs text-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+
 const FALLBACK_REPLY = 'Sorry, I could not generate a response.';
 
 export function ChatbotWidget() {
@@ -113,7 +123,7 @@ export function ChatbotWidget() {
   const requestRef = useRef<AbortController | null>(null);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     if (status.kind === 'streaming') return;
@@ -122,10 +132,33 @@ export function ChatbotWidget() {
     }
   }, [messages, status.kind]);
 
-  // Scroll to bottom when messages change
+  // Scroll to bottom when messages change, and when follow-ups appear below them
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages]);
+  }, [messages, status.kind]);
+
+  // One hint per visitor, and none for someone who already used the chat.
+  const [showHint, setShowHint] = useState(false);
+  useEffect(() => {
+    if (localStorage.getItem(HINT_KEY) || localStorage.getItem(CHAT_HISTORY_KEY)?.includes('"role"')) return;
+    const show = setTimeout(() => {
+      setShowHint(true);
+      localStorage.setItem(HINT_KEY, '1');
+    }, HINT_DELAY_MS);
+    const hide = setTimeout(() => setShowHint(false), HINT_DELAY_MS + HINT_SHOWN_MS);
+    return () => {
+      clearTimeout(show);
+      clearTimeout(hide);
+    };
+  }, []);
+
+  // The box grows with its text, up to its max-height.
+  useEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    if (el.scrollHeight) el.style.height = `${el.scrollHeight + 2}px`; // + borders
+  }, [input, isOpen, contactDraft]);
 
   // Focus input when chat opens
   useEffect(() => {
@@ -136,6 +169,8 @@ export function ChatbotWidget() {
 
   const toggleChat = useCallback(() => {
     setIsOpen((prev) => !prev);
+    setShowHint(false);
+    localStorage.setItem(HINT_KEY, '1');
   }, []);
 
   const closeChat = useCallback(() => {
@@ -173,6 +208,7 @@ export function ChatbotWidget() {
 
     setMessages([...prior, userMessage]);
     setStatus({ kind: 'sending' });
+    countMessage();
     const request = (requestRef.current = new AbortController());
 
     // Build history in Gemini format (role: 'user' | 'model')
@@ -277,6 +313,13 @@ export function ChatbotWidget() {
   const canRetry =
     lastQuestion !== -1 &&
     (status.kind === 'error' ? status.canRetry : status.kind === 'idle' && lastQuestion === messages.length - 1);
+  const lastMessage = messages[messages.length - 1];
+  const left = messagesLeft();
+  const nextQuestions =
+    status.kind === 'idle' && lastMessage?.role === 'assistant'
+      ? followUps(lastMessage.content, messages.filter((m) => m.role === 'user').map((m) => m.content))
+          .filter((q) => left > 0 || instantAnswer(q))
+      : [];
   const handleRetry = () => void ask(messages[lastQuestion].content, messages.slice(0, lastQuestion));
 
   const handleKeyDown = useCallback(
@@ -291,6 +334,16 @@ export function ChatbotWidget() {
 
   return (
     <>
+      {showHint && !isOpen && (
+        <button
+          type="button"
+          onClick={toggleChat}
+          className="fixed bottom-9 right-24 z-50 rounded-full border border-border bg-card px-4 py-2 text-sm text-foreground shadow-lg hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          Ask me about Joven
+        </button>
+      )}
+
       {/* Floating Chat Button */}
       <motion.button
         onClick={toggleChat}
@@ -332,7 +385,7 @@ export function ChatbotWidget() {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: 100 }}
             transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-            className="fixed bottom-24 right-6 z-50 flex h-[500px] w-[350px] flex-col overflow-hidden rounded-lg border border-border bg-card shadow-xl sm:w-[400px] lg:bottom-6 lg:right-24 lg:h-[600px] lg:w-[25vw] lg:min-w-[350px] lg:max-w-[450px]"
+            className="fixed bottom-24 right-6 z-50 flex h-[500px] w-[350px] flex-col overflow-hidden rounded-lg border border-border bg-card/85 shadow-xl backdrop-blur-md sm:w-[400px] lg:bottom-6 lg:right-24 lg:h-[600px] lg:w-[25vw] lg:min-w-[350px] lg:max-w-[450px]"
           >
             {/* Header */}
             <div className="flex items-center justify-between border-b border-border bg-muted/50 px-4 py-3">
@@ -391,7 +444,7 @@ export function ChatbotWidget() {
                         key={question}
                         type="button"
                         onClick={() => void ask(question, messages)}
-                        className="rounded-full border border-border bg-muted px-3 py-1.5 text-xs text-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className={chipClass}
                       >
                         {question}
                       </button>
@@ -507,10 +560,16 @@ export function ChatbotWidget() {
                   ))}
                   {status.kind === 'sending' && (
                     <div className="flex justify-start">
-                      <div className="flex items-center gap-2 rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground">
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                        <span>Thinking…</span>
-                      </div>
+                      <ChatThinking />
+                    </div>
+                  )}
+                  {nextQuestions.length > 0 && (
+                    <div className="flex flex-wrap gap-2" role="group" aria-label="Follow-up questions">
+                      {nextQuestions.map((question) => (
+                        <button key={question} type="button" onClick={() => void ask(question, messages)} className={chipClass}>
+                          {question}
+                        </button>
+                      ))}
                     </div>
                   )}
                   <div ref={messagesEndRef} />
@@ -537,16 +596,18 @@ export function ChatbotWidget() {
 
             {/* Input */}
             <div className="border-t border-border p-4">
-              <div className="flex gap-2">
-                <input
+              <div className="flex items-end gap-2">
+                <textarea
                   ref={inputRef}
-                  type="text"
+                  rows={1}
+                  maxLength={MAX_CONTENT_LENGTH}
+                  aria-label="Your message"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={handleKeyDown}
                   placeholder="Type your message…"
                   disabled={busy}
-                  className="flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50"
+                  className="max-h-32 min-h-10 flex-1 resize-none rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50"
                 />
                 {busy ? (
                   <button
@@ -568,6 +629,13 @@ export function ChatbotWidget() {
                 )}
               </div>
               <p className="mt-2 text-xs text-muted-foreground">Questions I can’t answer are saved for Joven to see.</p>
+              {left <= 2 && (
+                <p role="status" className="mt-1 text-xs font-medium text-foreground">
+                  {left === 0
+                    ? 'No messages left for now. The suggested questions still work.'
+                    : `${left} ${left === 1 ? 'message' : 'messages'} left for now.`}
+                </p>
+              )}
             </div>
             </>
             )}
