@@ -41,8 +41,9 @@ const ChatbotWidget = lazy(() =>
 );
 
 function TabFallback() {
+  // Full height, so a link from the chat can scroll the tab to the top while it loads.
   return (
-    <div className="flex items-center justify-center py-12">
+    <div className="flex min-h-screen items-start justify-center py-12">
       <div className="h-5 w-5 animate-spin rounded-full border-2 border-muted-foreground border-t-transparent" />
     </div>
   );
