@@ -127,4 +127,5 @@
 .see-through .bg-muted { background-color: hsl(var(--foreground) / 0.05); }
 /* A halo in the page color keeps text readable where dots pass behind it. */
 .see-through { text-shadow: 0 0 1px hsl(var(--background)), 0 0 2px hsl(var(--background)), 0 0 3px hsl(var(--background)), 0 0 3px hsl(var(--background)), 0 0 4px hsl(var(--background)), 0 0 4px hsl(var(--background)), 0 0 5px hsl(var(--background)), 0 0 5px hsl(var(--background)); }
-.see-through .bg-primary { text-shadow: none; }
+/* Not where text sits on a solid or dark surface: there the halo only blurs it. */
+.see-through :is(.bg-primary, .text-white, dialog, [role="dialog"]) { text-shadow: none; }
