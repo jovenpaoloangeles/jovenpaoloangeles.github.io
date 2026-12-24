@@ -3,9 +3,9 @@ import type { Activity } from '@/components/types';
 export interface ResearchExperience {
   title: string;
   dateRange: string;
-  keyAchievements: string;
-  techniques: string;
-  details: string[];
+  keyAchievements?: string;
+  techniques?: string;
+  details?: string[];
 }
 
 export interface ResearchConference {

@@ -1,14 +1,18 @@
 {
   "experiences": [
     {
-      "title": "Senior AI Engineer",
-      "dateRange": "August 2025 - Present",
-      "keyAchievements": "Spearhead the development of JuanaKnow, a chatbot of Department of Science and Technology for IP licensing, startup funding, and technology transfer.",
+      "title": "Senior AI Engineer, DOST-NAIRA",
+      "dateRange": "October 2026 - Present"
+    },
+    {
+      "title": "Senior AI Engineer, PROPEL",
+      "dateRange": "August 2025 - October 2026",
+      "keyAchievements": "Spearheaded the development of JuanaKnow, a chatbot of Department of Science and Technology for IP licensing, startup funding, and technology transfer.",
       "techniques": "Agentic Retrieval-Augmented Generation (RAG), Large Language Models (LLM), Deep Research Agents, Multi-Agent AI Agent Architecture",
       "details": [
-        "Spearhead the development of Retrieval-Augmented Generation (RAG) pipelines, mainly Agentic RAG and Deep Research Agents, to support commercialization of government-funded R&D outputs.",
-        "Lead multi-agent AI agent architecture, integrating Agno, Ollama, and Postgres for scalable knowledge management across DOST councils.",
-        "Coordinate with cross-functional teams and stakeholders to deliver AI-powered platforms for IP licensing, startup funding, and technology transfer."
+        "Spearheaded the development of Retrieval-Augmented Generation (RAG) pipelines, mainly Agentic RAG and Deep Research Agents, to support commercialization of government-funded R&D outputs.",
+        "Led multi-agent AI agent architecture, integrating Agno, Ollama, and Postgres for scalable knowledge management across DOST councils.",
+        "Coordinated with cross-functional teams and stakeholders to deliver AI-powered platforms for IP licensing, startup funding, and technology transfer."
       ]
     },
     {
@@ -309,7 +313,7 @@
     },
     {
       "title": "Data Science Specialization",
-      "details": "John Hopkins University",
+      "details": "Johns Hopkins University",
       "courses": [
         { "name": "The Data Scientist's Toolbox", "license": "ZB7NJL28UL73", "date": "Oct 2017" },
         { "name": "R Programming", "license": "8JNWC386HTF9", "date": "Oct 2017" },
