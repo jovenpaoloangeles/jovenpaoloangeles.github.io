@@ -385,7 +385,7 @@ export function ChatbotWidget() {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: 100 }}
             transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-            className="fixed bottom-24 right-6 z-50 flex h-[500px] w-[350px] flex-col overflow-hidden rounded-lg border border-border bg-card/85 shadow-xl backdrop-blur-md sm:w-[400px] lg:bottom-6 lg:right-24 lg:h-[600px] lg:w-[25vw] lg:min-w-[350px] lg:max-w-[450px]"
+            className="fixed bottom-24 right-6 z-50 flex h-[500px] w-[350px] flex-col overflow-hidden rounded-lg border border-border bg-card shadow-xl sm:w-[400px] lg:bottom-6 lg:right-24 lg:h-[600px] lg:w-[25vw] lg:min-w-[350px] lg:max-w-[450px]"
           >
             {/* Header */}
             <div className="flex items-center justify-between border-b border-border bg-muted/50 px-4 py-3">
