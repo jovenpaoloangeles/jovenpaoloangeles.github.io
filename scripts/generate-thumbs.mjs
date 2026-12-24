@@ -3,9 +3,11 @@ import path from 'node:path';
 import sharp from 'sharp';
 
 const ROOTS = ['public/photography', 'public/creative_coding'];
-const OUT = 'public/thumbs';
-const MAX_WIDTH = 720;
-const QUALITY = 70;
+// thumbs: gallery tiles. large: the fullscreen viewer. The site never loads the originals.
+const VARIANTS = [
+  { out: 'public/thumbs', resize: { width: 720 }, quality: 70 },
+  { out: 'public/large', resize: { width: 2000, height: 2000, fit: 'inside' }, quality: 80 },
+];
 const EXTS = new Set(['.webp', '.jpg', '.jpeg', '.png']);
 const CHECK = process.argv.includes('--check');
 
@@ -28,30 +30,33 @@ if (CHECK) {
   const urls = [...text.matchAll(/["'](\/(?:photography|creative_coding)\/[^"']+\.(?:webp|jpg|jpeg|png))["']/gi)].map((m) => m[1]);
   const missing = [];
   for (const url of new Set(urls)) {
-    const thumb = path.join(OUT, url.slice(1));
-    try { await fs.access(thumb); } catch { missing.push(url); }
+    for (const { out } of VARIANTS) {
+      const file = path.join(out, url.slice(1));
+      try { await fs.access(file); } catch { missing.push(file); }
+    }
   }
   if (missing.length) {
-    console.error(`MISSING THUMBS (${missing.length}):`);
+    console.error(`MISSING IMAGES (${missing.length}):`);
     for (const m of missing) console.error(`  ${m}`);
     process.exit(1);
   }
-  console.log(`all ${new Set(urls).size} referenced images have thumbs (${sources.length} originals scanned)`);
+  console.log(`all ${new Set(urls).size} referenced images have thumbs and large copies (${sources.length} originals scanned)`);
   process.exit(0);
 }
 
 let made = 0, skipped = 0;
-for (const src of sources) {
-  const rel = path.relative('public', src);
-  const dest = path.join(OUT, rel);
-  await fs.mkdir(path.dirname(dest), { recursive: true });
-  try {
-    const st = await fs.stat(dest);
-    const ss = await fs.stat(src);
-    if (st.mtimeMs >= ss.mtimeMs) { skipped++; continue; }
-  } catch { /* thumb missing — generate */ }
-  await sharp(src).resize({ width: MAX_WIDTH, withoutEnlargement: true })
-    .webp({ quality: QUALITY }).toFile(dest);
-  made++;
+for (const { out, resize, quality } of VARIANTS) {
+  for (const src of sources) {
+    const dest = path.join(out, path.relative('public', src));
+    await fs.mkdir(path.dirname(dest), { recursive: true });
+    try {
+      const st = await fs.stat(dest);
+      const ss = await fs.stat(src);
+      if (st.mtimeMs >= ss.mtimeMs) { skipped++; continue; }
+    } catch { /* missing: generate */ }
+    await sharp(src).resize({ ...resize, withoutEnlargement: true })
+      .webp({ quality }).toFile(dest);
+    made++;
+  }
 }
-console.log(`thumbnails: ${made} generated, ${skipped} skipped, ${sources.length} total`);
+console.log(`images: ${made} generated, ${skipped} skipped, from ${sources.length} originals`);

@@ -1,12 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { imageVariant } from '@/lib/images';
 
 interface CarouselProps {
   images: string[];
-}
-
-function thumbUrl(src: string): string {
-  // originals live under public/<root>/...; thumbs mirror the tree under public/thumbs/...
-  return src.startsWith('/') ? src.replace(/^\/(photography|creative_coding)\//, '/thumbs/$1/') : src;
 }
 
 const Carousel: React.FC<CarouselProps> = ({ images }) => {
@@ -44,29 +40,6 @@ const Carousel: React.FC<CarouselProps> = ({ images }) => {
     };
   }, [images.length]);
 
-  // Lazy loading images
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const img = entry.target as HTMLImageElement;
-            if (img.dataset.src) {
-              img.src = img.dataset.src;
-              observer.unobserve(img);
-            }
-          }
-        });
-      },
-      { rootMargin: '50px 0px' }
-    );
-
-    const images = carouselRef.current?.querySelectorAll('img[data-src]') || [];
-    images.forEach((img) => observer.observe(img));
-
-    return () => observer.disconnect();
-  }, [currentImageIndex]);
-
   return (
     <div ref={carouselRef} className="relative w-full h-full overflow-hidden">
       {images.map((image, index) => (
@@ -77,9 +50,8 @@ const Carousel: React.FC<CarouselProps> = ({ images }) => {
           }`}
         >
           <img
-            data-src={image}
-            src={thumbUrl(image)} // thumb variant; originals only in FullscreenViewer
-            alt={`Slide ${index + 1}`}
+            src={imageVariant(image, 'thumbs')}
+            alt="" // decorative here: the tile's button and heading name the gallery
             className="w-full h-full object-cover"
             loading="lazy"
             width="800"

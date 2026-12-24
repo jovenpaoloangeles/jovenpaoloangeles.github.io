@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Camera } from 'lucide-react';
-import Carousel from './Carousel';
+import { GalleryTile } from './GalleryTile';
 import { FullscreenViewer, type ViewerState } from './FullscreenViewer';
 import { reveal } from '@/lib/motion';
 
@@ -136,22 +136,12 @@ export function Photography() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
         {categories.map((category, categoryIndex) => (
-          <motion.div
-            key={categoryIndex}
-            variants={reveal}
-            custom={categoryIndex}
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: true, margin: '-12%' }}
-            className="group relative overflow-hidden rounded-xl bg-muted aspect-[4/3] cursor-pointer"
-            onClick={() => setViewer({ images: category.images, index: 0 })}
-          >
-            <Carousel images={category.images} />
-            <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-6 text-white">
-              <h3 className="text-lg font-semibold text-white mb-1">{category.title}</h3>
-              <p className="text-sm text-gray-300 opacity-0 group-hover:opacity-100 transition-opacity duration-300">{category.description}</p>
-            </div>
-          </motion.div>
+          <GalleryTile
+            key={category.title}
+            {...category}
+            index={categoryIndex}
+            onOpen={() => setViewer({ title: category.title, images: category.images, index: 0 })}
+          />
         ))}
       </div>
 

@@ -1,0 +1,36 @@
+import { motion } from 'framer-motion';
+import Carousel from './Carousel';
+import { reveal } from '@/lib/motion';
+
+interface GalleryTileProps {
+  title: string;
+  description: string;
+  images: string[];
+  index: number;
+  onOpen: () => void;
+}
+
+export function GalleryTile({ title, description, images, index, onOpen }: GalleryTileProps) {
+  return (
+    <motion.div
+      variants={reveal}
+      custom={index}
+      initial="hidden"
+      whileInView="show"
+      viewport={{ once: true, margin: '-12%' }}
+      className="group relative overflow-hidden rounded-xl bg-muted aspect-[4/3]"
+    >
+      <Carousel images={images} />
+      <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-6 text-white">
+        <h3 className="text-lg font-semibold text-white mb-1">{title}</h3>
+        <p className="text-sm text-gray-300 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-300">{description}</p>
+      </div>
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-label={`Open the ${title} gallery, ${images.length} images`}
+        className="absolute inset-0 rounded-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-white"
+      />
+    </motion.div>
+  );
+}

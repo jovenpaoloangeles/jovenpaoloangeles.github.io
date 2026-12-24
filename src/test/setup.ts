@@ -42,3 +42,8 @@ class ResizeObserverStub {
   disconnect() {}
 }
 (globalThis as unknown as { ResizeObserver: typeof ResizeObserverStub }).ResizeObserver = ResizeObserverStub;
+
+// ── <dialog> polyfill ─────────────────────────────────────────────────────────
+// jsdom does not implement showModal/close; toggling `open` is enough for tests.
+HTMLDialogElement.prototype.showModal ??= function () { this.open = true; };
+HTMLDialogElement.prototype.close ??= function () { this.open = false; };

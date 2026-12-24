@@ -15,12 +15,18 @@ describe('FullscreenViewer', () => {
 
   it('wraps navigation and closes on Escape', () => {
     const onChange = vi.fn();
-    render(<FullscreenViewer state={{ images, index: 0 }} onChange={onChange} />);
+    render(<FullscreenViewer state={{ title: 'Street', images, index: 0 }} onChange={onChange} />);
     fireEvent.keyDown(window, { key: 'ArrowLeft' });
-    expect(onChange).toHaveBeenLastCalledWith({ images, index: 2 });
+    expect(onChange).toHaveBeenLastCalledWith({ title: 'Street', images, index: 2 });
     fireEvent.click(screen.getByRole('button', { name: /next image/i }));
-    expect(onChange).toHaveBeenLastCalledWith({ images, index: 1 });
-    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(onChange).toHaveBeenLastCalledWith({ title: 'Street', images, index: 1 });
+    // The browser turns Escape into the dialog's close event; jsdom does not.
+    fireEvent(screen.getByRole('dialog', { name: 'Street gallery' }), new Event('close'));
     expect(onChange).toHaveBeenLastCalledWith(null);
+  });
+
+  it('loads the resized copy, not the original', () => {
+    render(<FullscreenViewer state={{ title: 'Street', images: ['/photography/Street/x.webp'], index: 0 }} onChange={vi.fn()} />);
+    expect(screen.getByRole('img', { name: 'Street, image 1 of 1' })).toHaveAttribute('src', '/large/photography/Street/x.webp');
   });
 });
