@@ -25,7 +25,7 @@ export function buildKnowledge(aboutTsx: string): string {
   return [
     section('About', aboutText(aboutTsx)),
     section('Work and research experience', research.experiences.map((e) =>
-      [`- ${e.title} (${e.dateRange})`, e.keyAchievements, e.techniques && `Techniques: ${e.techniques}`, ...(e.details ?? [])]
+      [`- ${e.title} (${e.dateRange})`, e.keyAchievements ?? (e.details ? '' : 'The website does not describe his duties in this role yet'), e.techniques && `Techniques: ${e.techniques}`, ...(e.details ?? [])]
         .filter(Boolean).join(' | '))),
     section('Peer-reviewed publications', pubs.peerReviewed.map((p) =>
       `- "${p.title}", ${p.authors}, ${p.journal} ${p.volume}(${p.issue}) ${p.pages}, ${p.month} ${p.year}, ${p.doi}`)),
@@ -51,6 +51,6 @@ export function buildKnowledge(aboutTsx: string): string {
     section('Activity timeline, newest first', [...activities]
       .sort((a, b) => b.timestamp.localeCompare(a.timestamp))
       .map((a) => `- ${a.timestamp.slice(0, 7)}: ${a.title}. ${a.content}`)),
-    section('Cards you can show', CHAT_CARDS.map((c) => `- ${c.id}: ${c.title}`)),
+    section('Cards you can show', CHAT_CARDS.map((c) => `- [[card:${c.id}]] ${c.title}`)),
   ].join('\n\n');
 }

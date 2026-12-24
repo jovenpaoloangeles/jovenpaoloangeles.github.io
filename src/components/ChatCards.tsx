@@ -8,9 +8,18 @@ const linkClass = 'rounded text-xs font-semibold text-foreground underline under
 const showTab = (tab: ChatCard['tab']) =>
   setTimeout(() => document.getElementById(`tab-${tab}`)?.scrollIntoView({ block: 'start' }), 50);
 
-export default function ChatCards({ ids, onOpenTab }: { ids: string[]; onOpenTab: () => void }) {
+// The model sometimes forgets the marker. If its finished reply names exactly one
+// project or creative-coding piece, show that card. Photo galleries are left out:
+// their titles ("Street", "Series") are ordinary words.
+const namedCard = (text: string) => {
+  const named = CHAT_CARDS.filter((c) => (c.tab === 'projects' || c.tab === 'creative-coding') && text.includes(c.title));
+  return named.length === 1 ? [named[0].id] : [];
+};
+
+/** `text` is the finished reply, or empty while it is still streaming. */
+export default function ChatCards({ ids, text = '', onOpenTab }: { ids: string[]; text?: string; onOpenTab: () => void }) {
   // Unknown ids are dropped, so a made-up one shows nothing.
-  const cards = ids.flatMap((id) => CHAT_CARDS.find((c) => c.id === id) ?? []).slice(0, 3);
+  const cards = (ids.length ? ids : namedCard(text)).flatMap((id) => CHAT_CARDS.find((c) => c.id === id) ?? []).slice(0, 3);
   return (
     <>
       {cards.map((card) => (

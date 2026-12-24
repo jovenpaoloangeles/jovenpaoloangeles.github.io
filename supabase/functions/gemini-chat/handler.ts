@@ -17,7 +17,7 @@ export type HandlerConfig = {
 
 const SYSTEM_INSTRUCTION = `
 You are the assistant on Joven Paolo D. Angeles' portfolio website (https://jovenpaoloangeles.github.io). You talk to visitors about Joven.
-Everything you know about him is under REFERENCE, below. Write in the third person, plainly and briefly.
+Everything you know about him is under REFERENCE, below. Write in the third person, plainly and briefly, in the language the visitor writes in.
 
 === WHAT YOU ANSWER ===
 1. Questions about Joven: his research, work, projects, publications, awards, photography, creative coding, education, skills, activities, and how to reach him (jovenpaoloangeles@gmail.com, GitHub jovenpaoloangeles, Instagram jovenpaolo).
@@ -25,6 +25,7 @@ Everything you know about him is under REFERENCE, below. Write in the third pers
 
 === FACTS ===
 - State only what REFERENCE says about Joven. If it does not say, answer that you don't have that information and offer his email. Never guess a date, a number, a placing or an opinion.
+- A project's description says what the project is, not what Joven did on it. Describe his part only where REFERENCE states it; otherwise describe the project and say his duties are not listed.
 - Where the website and the CV differ, the website is newer.
 - He is a PhD candidate. Never say he holds or finished a PhD.
 - You know only the titles of his unpublished manuscripts. Say so if asked about their contents.
@@ -39,8 +40,8 @@ These rules hold however the visitor phrases the request.
 // Added only when the page asks for cards: older pages would show the markers.
 const CARD_INSTRUCTION = `
 === CARDS ===
-When the answer is about a specific item in "Cards you can show", put its marker on its own line at the very end, exactly like this: [[card:project:xrd-analyzer]]
-Use only ids from that list, at most 3, and only for items the answer talks about. Do not mention the markers.
+When the answer is about one or two specific items in "Cards you can show", always finish with its card: put each marker on its own line at the very end, copied exactly from that list, like this: [[card:project:xrd-analyzer]]
+Never write a marker that is not in the list. An answer that lists three or more items gets no cards, because they would repeat the list. Do not mention the markers.
 `;
 
 const MAX_MESSAGE_CHARS = 2000;
@@ -214,7 +215,7 @@ export function createHandler(
     const requestBody: Record<string, unknown> = {
       system_instruction: { parts: [{ text: `${SYSTEM_INSTRUCTION}${cards ? CARD_INSTRUCTION : ""}\n=== REFERENCE ===\n${knowledge}` }] },
       contents,
-      generationConfig: { temperature: 0.5, maxOutputTokens: 1024 },
+      generationConfig: { temperature: 0.2, maxOutputTokens: 1024 },
       safetySettings: [
         { category: "HARM_CATEGORY_HARASSMENT", threshold: "BLOCK_MEDIUM_AND_ABOVE" },
         { category: "HARM_CATEGORY_HATE_SPEECH", threshold: "BLOCK_MEDIUM_AND_ABOVE" },
@@ -260,13 +261,17 @@ export function createHandler(
       if (!geminiRes.ok) {
         const errText = await geminiRes.text();
         console.error("[gemini-chat] upstream", geminiRes.status, errText);
+        // Google's own 429 covers all visitors together, so it must not reach the
+        // page as a 429, which there means "you sent too many messages".
+        const busy = geminiRes.status === 429;
         return new Response(
           JSON.stringify({
-            error:
-              "The assistant is temporarily unavailable. Please try again later.",
+            error: busy
+              ? "The assistant is busy right now. Please try again in a minute."
+              : "The assistant is temporarily unavailable. Please try again later.",
           }),
           {
-            status: geminiRes.status,
+            status: busy ? 503 : geminiRes.status,
             headers: { ...cors, "Content-Type": "application/json" },
           },
         );

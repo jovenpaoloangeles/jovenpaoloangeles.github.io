@@ -469,6 +469,17 @@ Deno.test("card instructions are sent only when the page asks for them", async (
   assertEquals(seen.map((t) => t.includes("[[card:")), [false, true]);
 });
 
+Deno.test("Google's own rate limit is reported as busy, not as the visitor's 429", async () => {
+  await withFetch(
+    async () => new Response("quota", { status: 429 }),
+    async () => {
+      const res = await makeHandler()(post({ message: "a" }));
+      assertEquals(res.status, 503);
+      assertStringIncludes((await res.json()).error, "in a minute");
+    },
+  );
+});
+
 // ── Retry ─────────────────────────────────────────────────────────────────────
 
 Deno.test("retries once when Gemini is overloaded", async () => {

@@ -16,6 +16,10 @@ describe('splitReply', () => {
     for (let i = 3; i <= full.length; i++) expect(splitReply(full.slice(0, i)).text).toBe('Hi');
   });
 
+  it('accepts a marker without the card: part', () => {
+    expect(splitReply('Hi [[project:itanong]]')).toEqual({ text: 'Hi', cardIds: ['project:itanong'] });
+  });
+
   it('leaves links alone', () => {
     expect(splitReply('See [the site](https://a.b) now').text).toBe('See [the site](https://a.b) now');
   });
@@ -26,6 +30,19 @@ describe('ChatCards', () => {
     const ids = CHAT_CARDS.map((c) => c.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const id of ids) expect(splitReply(`[[card:${id}]]`).cardIds).toEqual([id]);
+  });
+
+  it('falls back to the one card a reply names when the marker is missing', () => {
+    const shown = (text: string, ids: string[] = []) => {
+      const { unmount } = render(<ChatCards ids={ids} text={text} onOpenTab={() => {}} />);
+      const names = screen.queryAllByRole('article').map((a) => a.getAttribute('aria-label'));
+      unmount();
+      return names;
+    };
+    expect(shown('FloraWeave is generative art.')).toEqual(['FloraWeave']);
+    expect(shown('He made FloraWeave and SigilCraft.')).toEqual([]);
+    expect(shown('Street food in a Series of photos.')).toEqual([]);
+    expect(shown('FloraWeave, like SigilCraft', ['gallery:sigilcraft'])).toEqual(['SigilCraft']);
   });
 
   it('draws the card from site content and ignores unknown ids', async () => {

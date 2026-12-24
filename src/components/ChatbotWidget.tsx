@@ -417,7 +417,11 @@ export function ChatbotWidget() {
                             >
                               {splitReply(message.content).text}
                             </LazyReactMarkdown>
-                            <LazyChatCards ids={splitReply(message.content).cardIds} onOpenTab={handleOpenTab} />
+                            <LazyChatCards
+                              ids={splitReply(message.content).cardIds}
+                              text={busy && message === messages[messages.length - 1] ? '' : message.content}
+                              onOpenTab={handleOpenTab}
+                            />
                           </Suspense>
                         )}
                         <p
