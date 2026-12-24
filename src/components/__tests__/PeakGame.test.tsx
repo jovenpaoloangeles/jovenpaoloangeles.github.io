@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Projects } from '../Projects';
+import { GameCard } from '../GameCard';
 import { PeakGame } from '../PeakGame';
 import { makeCurve } from '@/lib/peak-game';
 
@@ -136,9 +136,8 @@ describe('PeakLesson', () => {
   });
 });
 
-it('opens inside the first project card, keeping focus and the game when closed', async () => {
-  render(<Projects />);
-  expect(screen.getAllByRole('heading', { level: 3 })[0]).toHaveTextContent('Find the Peak');
+it('opens inside its card, keeping focus and the game when closed', async () => {
+  render(<GameCard />);
   await userEvent.click(screen.getByRole('button', { name: 'Learn and play' }));
   await userEvent.click(await screen.findByRole('button', { name: 'Skip to the game' }));
   const close = screen.getByRole('button', { name: 'Close' });

@@ -45,7 +45,7 @@ Originals sit in `public/photography` and `public/creative_coding`, but the site
 
 ### Find the Peak Game
 
-The first card in the Projects tab opens `PeakGame.tsx` (loaded only when opened): a four-step lesson (`PeakLesson.tsx`) and the race, both drawn by `PeakChart.tsx`. The curve, Gaussian process and expected improvement are pure functions in `src/lib/peak-game.ts`. The algorithm gets a `test(setting)` function, never the curve, and its kernel settings are fixed; keep both true so the contest stays fair.
+`GameCard.tsx`, in the Research tab, opens `PeakGame.tsx` (loaded only when opened): a four-step lesson (`PeakLesson.tsx`) and the race, both drawn by `PeakChart.tsx`. The curve, Gaussian process and expected improvement are pure functions in `src/lib/peak-game.ts`. The algorithm gets a `test(setting)` function, never the curve, and its kernel settings are fixed; keep both true so the contest stays fair.
 
 ### Component Structure
 

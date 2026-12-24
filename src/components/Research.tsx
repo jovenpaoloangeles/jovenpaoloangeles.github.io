@@ -9,6 +9,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Card } from './ui/card';
+import { GameCard } from './GameCard';
 import {
   loadResearchContent,
   type ResearchBook,
@@ -247,7 +248,7 @@ export function Research() {
       viewport={{ once: true, margin: '-12%' }}
       className="space-y-6"
     >
-      <Accordion type="multiple" defaultValue={['experience']} className="w-full space-y-4">
+      <Accordion type="multiple" defaultValue={['experience', 'try-it']} className="w-full space-y-4">
         <AccordionItem value="experience">
           <AccordionTrigger className="text-[length:var(--step-h2)] font-display tracking-tight leading-[1.05] text-foreground py-4">
             Research Experience
@@ -258,6 +259,15 @@ export function Research() {
                 <ExperienceCard key={index} experience={experience} />
               ))}
             </div>
+          </AccordionContent>
+        </AccordionItem>
+
+        <AccordionItem value="try-it">
+          <AccordionTrigger className="text-[length:var(--step-h2)] font-display tracking-tight leading-[1.05] text-foreground py-4 text-left">
+            Try the Idea Behind My Research
+          </AccordionTrigger>
+          <AccordionContent className="pt-2">
+            <GameCard />
           </AccordionContent>
         </AccordionItem>
 
