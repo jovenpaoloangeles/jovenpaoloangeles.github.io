@@ -623,7 +623,9 @@ Deno.test("only questions marked unanswered are saved, and only if the page aske
   const ask = (message: string, unanswered: boolean, ...texts: string[]) =>
     withFetch(async () => sse(...texts), async () => (await handler(post({ message, unanswered }))).text());
   await ask("shoe size?", true, "I don't have that.\n[[unans", "wered]]");
-  await ask("what is SERS?", true, "It is a method.");
+  assertEquals((await ask("what is SERS?", true, "It is a method.")).includes("unanswered"), false);
   await ask("old page", false, "No idea. [[unanswered]]");
-  assertEquals(saved, [{ kind: "question", body: "shoe size?" }]);
+  // The marker is added when the model says it does not know but forgets it.
+  assertStringIncludes(await ask("salary?", true, "I don't have ", "that information."), "[[unanswered]]");
+  assertEquals(saved, [{ kind: "question", body: "shoe size?" }, { kind: "question", body: "salary?" }]);
 });

@@ -53,10 +53,15 @@ Never write a marker that is not in the list. An answer that lists three or more
 // Added only when the page tells visitors that such questions are saved.
 const UNANSWERED_INSTRUCTION = `
 === UNANSWERED ===
-When a question is about Joven but REFERENCE does not hold the answer, or holds only part of it, end your reply with this marker on its own line: [[unanswered]]
-Do not write it when you answered fully, for a "What is X?" explanation, or when you refuse. Do not mention the marker.
+Every question about Joven himself counts as a question about Joven, also when REFERENCE says nothing on it: his tastes, languages, equipment, family, pay, daily tasks. Never refuse those. Reply that you don't have that information and offer his email.
+Whenever REFERENCE does not answer the question, or answers only part of it, the last line of your reply must be this marker: [[unanswered]]
+It comes after any card marker. Do not write it when you answered fully, for a "What is X?" explanation, or when you refuse. Do not mention the marker.
 `;
 const UNANSWERED_MARKER = "[[unanswered]]";
+// The model sometimes says it does not know but forgets the marker. English
+// only; in other languages the marker alone decides.
+const SAYS_UNKNOWN =
+  /(do not|don't|don’t) have (that|this|any|enough)? ?information|(does not|doesn't|doesn’t) (describe|mention|list|say|specify)|not (described|listed|mentioned|specified)/i;
 
 const MAX_MESSAGE_CHARS = 2000;
 
@@ -351,8 +356,14 @@ export function createHandler(
           if (noteUnanswered) sse += decoder.decode(chunk, { stream: true });
         },
         // Runs before the stream closes, so the function stays alive to save.
-        async flush() {
-          if (!noteUnanswered || !streamedText(sse).includes(UNANSWERED_MARKER)) return;
+        async flush(controller) {
+          if (!noteUnanswered) return;
+          const text = streamedText(sse);
+          if (!text.includes(UNANSWERED_MARKER)) {
+            if (!SAYS_UNKNOWN.test(text)) return;
+            const added = { candidates: [{ content: { parts: [{ text: `\n${UNANSWERED_MARKER}` }] } }] };
+            controller.enqueue(new TextEncoder().encode(`\n\ndata: ${JSON.stringify(added)}\n\n`));
+          }
           await saveInbox?.({ kind: "question", body: message }).catch((err) =>
             console.error("[gemini-chat] inbox", err)
           );
