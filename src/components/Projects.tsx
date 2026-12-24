@@ -7,8 +7,8 @@ const PeakGame = lazy(() => import('./PeakGame').then((m) => ({ default: m.PeakG
 })));
 
 const GameCard: React.FC = () => {
-  // unopened ──Play──▶ open ◀──Close / Play──▶ closed
-  // The game downloads on the first Play and stays mounted when closed, so the tally survives.
+  // unopened ──Learn and play──▶ open ◀──Close / Learn and play──▶ closed
+  // The game downloads on the first opening and stays mounted when closed, so the tally survives.
   const [game, setGame] = useState<'unopened' | 'open' | 'closed'>('unopened');
   return (
     <section aria-labelledby="project-find-the-peak" className="bg-card rounded-xl shadow p-6 text-foreground">
@@ -23,7 +23,7 @@ const GameCard: React.FC = () => {
           <div>
             <h3 id="project-find-the-peak" className="font-bold text-xl sm:text-2xl text-foreground leading-snug">Find the Peak</h3>
             <p className="mt-2 text-base text-muted-foreground leading-relaxed">
-              A small game. Find the highest point of a hidden curve in 6 guesses, then see how an algorithm did on the same curve.
+              A short lesson and a game. See how an algorithm finds the best setting with only a few tests, then try to beat it.
             </p>
           </div>
           <dl className="flex flex-wrap gap-x-4 gap-y-1">
@@ -41,7 +41,7 @@ const GameCard: React.FC = () => {
             onClick={() => setGame(game === 'open' ? 'closed' : 'open')}
             className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           >
-            {game === 'open' ? 'Close game' : 'Play'}
+            {game === 'open' ? 'Close' : 'Learn and play'}
           </button>
         </div>
       </div>

@@ -7,8 +7,11 @@ interface Prediction { mean: number[]; sd: number[] }
 /** What the algorithm knew after each guess, and its choice for the next one. */
 export interface AlgorithmStep extends Prediction {
   guesses: Guess[];
-  next: { setting: number; why: 'explore' | 'refine' } | null;
+  /** Expected improvement at every setting. */
+  gain: number[];
+  next: NextTest | null;
 }
+export interface NextTest { setting: number; why: 'explore' | 'refine' }
 
 const SETTINGS = Array.from({ length: 101 }, (_, i) => i);
 
@@ -58,13 +61,13 @@ export function winner(you: Guess[], algorithm: Guess[]): Winner {
 // around 35 give or take 30, and settings about 10 apart score alike.
 const PRIOR_MEAN = 35;
 const PRIOR_SD = 30;
-const LENGTH = 10;
+export const LENGTH = 10;
 const JITTER = 1e-6;
 
-const kernel = (a: number, b: number) => Math.exp(-((a - b) ** 2) / (2 * LENGTH ** 2));
+const kernel = (a: number, b: number, length: number) => Math.exp(-((a - b) ** 2) / (2 * length ** 2));
 
 /** Gaussian process: predicted score and uncertainty at every setting, from the guesses alone. */
-export function predict(guesses: Guess[]): Prediction {
+export function predict(guesses: Guess[], length = LENGTH): Prediction {
   // Cholesky factor, K = L Lᵀ.
   const L: number[][] = [];
   /** Solves L v = b. */
@@ -74,18 +77,39 @@ export function predict(guesses: Guess[]): Prediction {
     return v;
   };
   guesses.forEach((g, i) => {
-    const row = solve(guesses.slice(0, i).map((other) => kernel(g.setting, other.setting)));
+    const row = solve(guesses.slice(0, i).map((other) => kernel(g.setting, other.setting, length)));
     L.push([...row, Math.sqrt(1 + JITTER - row.reduce((s, v) => s + v * v, 0))]);
   });
   const residual = solve(guesses.map((g) => (g.score - PRIOR_MEAN) / PRIOR_SD));
   const mean: number[] = [];
   const sd: number[] = [];
   for (const x of SETTINGS) {
-    const v = solve(guesses.map((g) => kernel(x, g.setting)));
+    const v = solve(guesses.map((g) => kernel(x, g.setting, length)));
     mean.push(PRIOR_MEAN + PRIOR_SD * v.reduce((s, vi, i) => s + vi * residual[i], 0));
     sd.push(PRIOR_SD * Math.sqrt(Math.max(0, 1 - v.reduce((s, vi) => s + vi * vi, 0))));
   }
   return { mean, sd };
+}
+
+/**
+ * Random curves that fit the guesses, drawn from the same Gaussian process as
+ * `predict`. The random numbers are fixed, so each curve bends to meet a new
+ * guess instead of jumping to an unrelated shape.
+ */
+export function possibleCurves(guesses: Guess[], length = LENGTH, count = 20): number[][] {
+  const rnd = random(4);
+  return Array.from({ length: count }, () => {
+    // A sum of random waves is a draw from the prior (random Fourier features).
+    const waves = Array.from({ length: 60 }, () => ({
+      speed: Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI * rnd()),
+      phase: 2 * Math.PI * rnd(),
+    }));
+    const prior = SETTINGS.map((x) =>
+      PRIOR_SD * Math.sqrt(2 / waves.length) * waves.reduce((s, w) => s + Math.cos((w.speed * x) / length + w.phase), 0));
+    // Then add the predicted size of its misses, so it meets every guess (Matheron's rule).
+    const { mean } = predict(guesses.map((g) => ({ ...g, score: g.score - prior[g.setting] })), length);
+    return prior.map((y, x) => y + mean[x]);
+  });
 }
 
 const density = (z: number) => Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI);
@@ -103,6 +127,16 @@ export function expectedImprovement(mean: number, sd: number, best: number): num
   return (mean - best) * cumulative(z) + sd * density(z);
 }
 
+/** Expected improvement at every setting, and the untested setting with the most. */
+export function chooseNext(guesses: Guess[], { mean, sd }: Prediction): { gain: number[]; next: NextTest } {
+  const best = bestOf(guesses);
+  const tested = new Set(guesses.map((g) => g.setting));
+  const gain = SETTINGS.map((x) => (tested.has(x) ? 0 : expectedImprovement(mean[x], sd[x], best.score)));
+  const most = Math.max(...gain);
+  const setting = SETTINGS.find((x) => !tested.has(x) && gain[x] === most)!;
+  return { gain, next: { setting, why: Math.abs(setting - best.setting) <= LENGTH ? 'refine' : 'explore' } };
+}
+
 /** Plays a whole game. `test` is its only access to the curve, one call per guess. */
 export function runAlgorithm(test: (setting: number) => number): AlgorithmStep[] {
   const steps: AlgorithmStep[] = [];
@@ -110,13 +144,10 @@ export function runAlgorithm(test: (setting: number) => number): AlgorithmStep[]
   let setting = 50; // always starts in the middle
   while (guesses.length < GUESSES) {
     guesses = [...guesses, { setting, score: test(setting) }];
-    const { mean, sd } = predict(guesses);
-    const best = bestOf(guesses);
-    const tested = new Set(guesses.map((g) => g.setting));
-    const gain = SETTINGS.map((x) => (tested.has(x) ? -1 : expectedImprovement(mean[x], sd[x], best.score)));
-    setting = gain.indexOf(Math.max(...gain));
-    const why = Math.abs(setting - best.setting) <= LENGTH ? 'refine' : 'explore';
-    steps.push({ guesses, mean, sd, next: guesses.length < GUESSES ? { setting, why } : null });
+    const belief = predict(guesses);
+    const { gain, next } = chooseNext(guesses, belief);
+    setting = next.setting;
+    steps.push({ guesses, ...belief, gain, next: guesses.length < GUESSES ? next : null });
   }
   return steps;
 }

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { GUESSES, expectedImprovement, localPeaks, makeCurve, predict, runAlgorithm, winner } from './peak-game';
+import { GUESSES, expectedImprovement, localPeaks, makeCurve, possibleCurves, predict, runAlgorithm, winner } from './peak-game';
 
 const seeds = Array.from({ length: 200 }, (_, i) => i);
 
@@ -33,6 +33,30 @@ describe('predict', () => {
       expect(sd[g.setting]).toBeLessThan(0.1);
     }
     expect(sd[100]).toBeGreaterThan(25);
+  });
+});
+
+describe('possibleCurves', () => {
+  const guesses = [{ setting: 20, score: 80 }, { setting: 50, score: 10 }, { setting: 53, score: 22 }];
+
+  it('all pass through the guesses', () => {
+    for (const curve of possibleCurves(guesses)) {
+      for (const g of guesses) expect(Math.abs(curve[g.setting] - g.score)).toBeLessThan(0.5);
+    }
+  });
+
+  it('average and spread out as `predict` says, at any smoothness', () => {
+    for (const [known, length] of [[[], 10], [guesses, 10], [guesses, 18]] as const) {
+      const curves = possibleCurves([...known], length, 2000);
+      const { mean, sd } = predict([...known], length);
+      for (const x of [0, 30, 45, 60, 95]) {
+        const ys = curves.map((c) => c[x]);
+        const average = ys.reduce((a, b) => a + b) / ys.length;
+        const spread = Math.sqrt(ys.reduce((s, y) => s + (y - average) ** 2, 0) / ys.length);
+        expect(Math.abs(average - mean[x])).toBeLessThan(2.5);
+        expect(Math.abs(spread - sd[x])).toBeLessThan(2);
+      }
+    }
   });
 });
 

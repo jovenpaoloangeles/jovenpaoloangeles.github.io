@@ -45,7 +45,7 @@ Originals sit in `public/photography` and `public/creative_coding`, but the site
 
 ### Find the Peak Game
 
-The first card in the Projects tab opens `PeakGame.tsx`, loaded only on Play. The curve, Gaussian process and expected improvement are pure functions in `src/lib/peak-game.ts`. The algorithm gets a `test(setting)` function, never the curve, and its kernel settings are fixed; keep both true so the contest stays fair.
+The first card in the Projects tab opens `PeakGame.tsx` (loaded only when opened): a four-step lesson (`PeakLesson.tsx`) and the race, both drawn by `PeakChart.tsx`. The curve, Gaussian process and expected improvement are pure functions in `src/lib/peak-game.ts`. The algorithm gets a `test(setting)` function, never the curve, and its kernel settings are fixed; keep both true so the contest stays fair.
 
 ### Component Structure
 
@@ -82,6 +82,7 @@ Multi-step UI state is modelled as a single discriminated union, never as parall
 - `AsyncState<T>` / `useAsync` in `src/hooks/useAsync.ts` — `loading → success(data) | error` for content loaders
 - `TABS` in `App.tsx` — tab states (with their `Panel`) and transitions, typed as `TabValue`
 - `Game` in `PeakGame.tsx` — `guessing → stepping ⇄ autoplay → guessing`
+- `Lesson` in `PeakLesson.tsx` — `prior → update ⇄ band ⇄ next`
 - `Gesture` and the selection machine in `TechStackGraph.tsx` — see the TechStack Graph section
 
 ### Styling
