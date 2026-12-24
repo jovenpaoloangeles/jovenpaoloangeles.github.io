@@ -63,9 +63,6 @@ const TABS = [
   { value: 'awards', label: 'Awards', Panel: Awards },
 ] as const;
 
-// ponytail: draft-only switch (?bg=b) to compare two looks; keep the winner, drop this.
-const SEE_THROUGH = new URLSearchParams(window.location.search).get('bg') === 'b';
-
 type TabValue = (typeof TABS)[number]['value'];
 const DEFAULT_TAB: TabValue = 'about';
 
@@ -86,6 +83,7 @@ function App() {
   const tabListRef = useRef<HTMLDivElement>(null);
   const [canScrollRight, setCanScrollRight] = useState(false);
   const { theme, toggleTheme } = useTheme();
+  const [cardAlpha, setCardAlpha] = useState(10); // ponytail: draft-only slider; fix the chosen value in index.css, drop this.
 
   const checkScrollOverflow = useCallback(() => {
     const el = tabListRef.current;
@@ -171,7 +169,7 @@ function App() {
     <>
     <main className="min-h-screen w-full max-w-full overflow-x-hidden bg-background">
       <StippleBackground theme={theme} />
-      <div className={`container relative ${SEE_THROUGH ? 'see-through' : ''} px-4 py-12 mx-auto`}>
+      <div className="container relative see-through px-4 py-12 mx-auto" style={{ '--card-alpha': cardAlpha / 100 } as React.CSSProperties}>
         <motion.div
           variants={reveal}
           initial="hidden"
@@ -220,7 +218,7 @@ function App() {
                     {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
                   </button>
                   {canScrollRight && (
-                    <div className="pointer-events-none absolute right-0 top-0 h-full w-8 bg-gradient-to-l from-card to-transparent" />
+                    <div className="pointer-events-none absolute right-0 top-0 h-full w-8 bg-gradient-to-l from-background to-transparent" />
                   )}
                 </div>
               </div>
@@ -247,6 +245,10 @@ function App() {
         </motion.div>
       </div>
     </main>
+    <label className="fixed bottom-4 left-4 z-50 flex items-center gap-2 rounded-md border border-border bg-card px-3 py-2 text-xs text-foreground shadow">
+      Draft: card fill {cardAlpha}%
+      <input type="range" min="0" max="100" step="5" value={cardAlpha} onChange={(e) => setCardAlpha(Number(e.target.value))} />
+    </label>
     <Suspense fallback={null}>
       <ChatbotWidget />
     </Suspense>
