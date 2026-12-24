@@ -6,6 +6,8 @@ export type HandlerConfig = {
   rateMax: number;
   rateWindowMs: number;
   allowedOrigins: string[];
+  /** How long to wait for Gemini to start replying, per attempt. */
+  replyTimeoutMs?: number;
   /**
    * Records one message for this IP in shared storage. Returns 0 when allowed,
    * else the seconds to wait. When omitted or failing, the in-memory Map decides.
@@ -22,7 +24,13 @@ Joven's full CV is at the end of these instructions — use it to give accurate,
 - His PhD research: Bayesian Optimization Framework for nanoparticle synthesis, SERS substrates, graphene composites, nanomaterials at the University of the Philippines.
 - His engineering work at DOST-ASTI: Senior AI Engineer at DOST-NAIRA since October 2026, and before that at PROPEL: production RAG systems, multi-agent AI, JuanaKnow chatbot for IP licensing and technology transfer.
 - His software projects: Philippine WFH Optimizer, XRD Analyzer, ChunkingExpress, Puzzle-a-Day Solver, PRINT3D.MNL 3D printing studio.
-- His photography: astrophotography, infrared, landscapes, minimalism, street, documentary. IPA 2018 (1st Place Extreme Sports, 1st Place Nature-Seasons), IPA 2019, Siena 2020 shortlist, Sony World Photography Awards 2019, National Geographic Your Shot.
+- His photography: astrophotography, infrared, landscapes, minimalism, street, documentary. These are the exact award results; never state a placing that is not listed:
+  - Siena International Photo Awards 2020: shortlisted.
+  - Sony World Photography Awards 2019: Entries of the Week (Oct-Nov 2019), not shortlisted.
+  - International Photography Awards 2019: "The Mansion", 3rd Place, Special Effects; "Tree of Life", 3rd Place, Architecture-Interior; "Bad Weather Ahead", Honorable Mention, Fine Art-Landscape.
+  - International Photography Awards 2018: "Icarus", 1st Place and Category Winner, Extreme Sports; "Swan Lake", 1st Place, Nature-Seasons; "A Roof In Hong Kong", 2nd Place, Architecture; "The Most Beautiful", 3rd Place, Night Photography.
+  - National Geographic Your Shot: featured (Editor's Favorites).
+  - Exhibited at the Singapore International Photography Festival 2019.
 - His creative coding: generative art with p5.js and Processing.
 - His education, University of the Philippines: BS Physics and MS Materials Science and Engineering, both completed. His PhD in Materials Science and Engineering is still in progress: he is a PhD candidate, so never say he holds or finished a PhD. DOST ASTHRDP-NSC scholar.
 - His skills and tech stack as listed in his CV.
@@ -94,6 +102,7 @@ export function createHandler(
     rateMax,
     rateWindowMs,
     allowedOrigins,
+    replyTimeoutMs = 10_000,
     takeHit,
   } = config;
 
@@ -224,15 +233,35 @@ export function createHandler(
     const streamUrl = `${geminiUrl.replace("generateContent", "streamGenerateContent")}?alt=sse`;
 
     try {
-      const geminiRes = await fetch(streamUrl, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": apiKey,
-        },
-        body: JSON.stringify(requestBody),
-        signal: req.signal, // cancel upstream generation on client disconnect
+      const askGemini = async () => {
+        // The timer covers the wait for a reply to start, not the streaming.
+        const stalled = new AbortController();
+        const timer = setTimeout(() => stalled.abort(), replyTimeoutMs);
+        try {
+          return await fetch(streamUrl, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-goog-api-key": apiKey,
+            },
+            body: JSON.stringify(requestBody),
+            // cancel upstream generation on client disconnect
+            signal: AbortSignal.any([req.signal, stalled.signal]),
+          });
+        } finally {
+          clearTimeout(timer);
+        }
+      };
+
+      // One retry when Gemini is overloaded (5xx) or stalls.
+      let geminiRes = await askGemini().catch((err) => {
+        if (req.signal.aborted) throw err;
+        return null;
       });
+      if (!geminiRes || geminiRes.status >= 500) {
+        await geminiRes?.body?.cancel();
+        geminiRes = await askGemini();
+      }
 
       if (!geminiRes.ok) {
         const errText = await geminiRes.text();

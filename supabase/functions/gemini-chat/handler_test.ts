@@ -453,6 +453,37 @@ Deno.test("without cf-connecting-ip, rate limit key uses the LAST x-forwarded-fo
   );
 });
 
+// ── Retry ─────────────────────────────────────────────────────────────────────
+
+Deno.test("retries once when Gemini is overloaded", async () => {
+  let calls = 0;
+  await withFetch(
+    async () => ++calls === 1 ? new Response("busy", { status: 503 }) : geminiOkResponse("ok"),
+    async () => {
+      assertEquals((await makeHandler()(post({ message: "a" }))).status, 200);
+    },
+  );
+  assertEquals(calls, 2);
+});
+
+Deno.test("a stalled Gemini is retried once, then reported as an error", async () => {
+  let calls = 0;
+  await withFetch(
+    (_url, init) => {
+      calls++;
+      return new Promise((_, reject) =>
+        init!.signal!.addEventListener("abort", () => reject(new Error("aborted")))
+      );
+    },
+    async () => {
+      const res = await makeHandler({ replyTimeoutMs: 20 })(post({ message: "a" }));
+      assertEquals(res.status, 500);
+      assertStringIncludes((await res.json()).error, "temporarily unavailable");
+    },
+  );
+  assertEquals(calls, 2);
+});
+
 // ── Shared rate limit ─────────────────────────────────────────────────────────
 
 Deno.test("takeHit decides: 0 allows, seconds block with Retry-After", async () => {

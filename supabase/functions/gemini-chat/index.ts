@@ -4,7 +4,7 @@ import { createHandler } from "./handler.ts";
 
 const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY") ?? "";
 const GEMINI_URL =
-  "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite-preview:generateContent";
+  "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
 
 // Comma-separated allowlist. Local dev opts in by setting ALLOWED_ORIGINS to
 // its dev-server origins (e.g. the vite dev/preview ports on 127.0.0.1).
