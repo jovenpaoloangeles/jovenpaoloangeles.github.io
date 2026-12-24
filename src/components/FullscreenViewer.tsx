@@ -49,7 +49,7 @@ export function FullscreenViewer({ state, onChange }: FullscreenViewerProps) {
       aria-label={state ? `${state.title} gallery` : undefined}
       onClose={() => onChange(null)}
       onClick={(e) => e.target === e.currentTarget && onChange(null)}
-      className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none items-center justify-center bg-black/80 p-0 backdrop:bg-transparent open:flex"
+      className="fixed inset-0 !m-0 h-dvh max-h-none w-screen max-w-none items-center justify-center bg-black/80 p-0 backdrop:bg-transparent open:flex"
     >
       {state && (
         <>
