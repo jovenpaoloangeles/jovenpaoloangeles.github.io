@@ -13,7 +13,13 @@ export type HandlerConfig = {
    * else the seconds to wait. When omitted or failing, the in-memory Map decides.
    */
   takeHit?: (ip: string) => Promise<number>;
+  /** Stores a visitor's message or an unanswered question. False when full. */
+  saveInbox?: (entry: InboxEntry) => Promise<boolean>;
 };
+
+export type InboxEntry =
+  | { kind: "message"; name: string; email: string; body: string }
+  | { kind: "question"; body: string };
 
 const SYSTEM_INSTRUCTION = `
 You are the assistant on Joven Paolo D. Angeles' portfolio website (https://jovenpaoloangeles.github.io). You talk to visitors about Joven.
@@ -44,7 +50,39 @@ When the answer is about one or two specific items in "Cards you can show", alwa
 Never write a marker that is not in the list. An answer that lists three or more items gets no cards, because they would repeat the list. Do not mention the markers.
 `;
 
+// Added only when the page tells visitors that such questions are saved.
+const UNANSWERED_INSTRUCTION = `
+=== UNANSWERED ===
+When a question is about Joven but REFERENCE does not hold the answer, or holds only part of it, end your reply with this marker on its own line: [[unanswered]]
+Do not write it when you answered fully, for a "What is X?" explanation, or when you refuse. Do not mention the marker.
+`;
+const UNANSWERED_MARKER = "[[unanswered]]";
+
 const MAX_MESSAGE_CHARS = 2000;
+
+/** The reply text inside a finished Gemini SSE stream. */
+function streamedText(sse: string): string {
+  return sse.split("\n").map((line) => {
+    if (!line.startsWith("data: ")) return "";
+    try {
+      return JSON.parse(line.slice(6)).candidates?.[0]?.content?.parts?.[0]?.text ?? "";
+    } catch {
+      return "";
+    }
+  }).join("");
+}
+
+/** A valid contact form, or null. */
+function parseContact(body: unknown): InboxEntry | null {
+  const { name, email, message } = (body ?? {}) as Record<string, unknown>;
+  const field = (v: unknown, max: number) =>
+    typeof v === "string" && v.trim() && v.trim().length <= max ? v.trim() : null;
+  const n = field(name, 100);
+  const e = field(email, 200);
+  const m = field(message, MAX_MESSAGE_CHARS);
+  if (!n || !m || !e || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return null;
+  return { kind: "message", name: n.replace(/\s+/g, " "), email: e, body: m };
+}
 const MAX_HISTORY_TEXT_CHARS = 4000;
 const MAX_HISTORY_ENTRIES = 20;
 
@@ -97,6 +135,7 @@ export function createHandler(
     allowedOrigins,
     replyTimeoutMs = 10_000,
     takeHit,
+    saveInbox,
   } = config;
 
   // Per-handler store — isolated between test instances
@@ -158,7 +197,12 @@ export function createHandler(
       req.headers.get("x-forwarded-for")?.split(",").pop()?.trim() ||
       "unknown";
 
-    const { allowed, retryAfterSeconds } = await checkRateLimit(ip);
+    // The contact form has its own allowance: someone who used up the chat must
+    // still be able to leave a message.
+    const isContact = new URL(req.url).searchParams.has("contact");
+    const { allowed, retryAfterSeconds } = await checkRateLimit(
+      isContact ? `contact:${ip}` : ip,
+    );
     if (!allowed) {
       return new Response(
         JSON.stringify({
@@ -175,6 +219,25 @@ export function createHandler(
       );
     }
 
+    if (isContact) {
+      const reply = (status: number, body: unknown) =>
+        new Response(JSON.stringify(body), {
+          status,
+          headers: { ...cors, "Content-Type": "application/json" },
+        });
+      const entry = parseContact(await req.json().catch(() => null));
+      if (!entry) {
+        return reply(400, { error: "Please fill in your name, a valid email and a message." });
+      }
+      const saved = await saveInbox?.(entry).catch((err) => {
+        console.error("[gemini-chat] inbox", err);
+        return false;
+      });
+      return saved
+        ? reply(200, { ok: true })
+        : reply(503, { error: "Your message could not be sent. Please email jovenpaoloangeles@gmail.com instead." });
+    }
+
     if (!apiKey) {
       return new Response(
         JSON.stringify({ error: "Chatbot is temporarily unavailable." }),
@@ -184,6 +247,7 @@ export function createHandler(
 
     let message: string;
     let cards = false;
+    let noteUnanswered = false;
     let history: Array<{ role: string; parts: Array<{ text: string }> }> = [];
 
     try {
@@ -200,6 +264,7 @@ export function createHandler(
       }
       history = sanitizeHistory(body.history);
       cards = body.cards === true;
+      noteUnanswered = body.unanswered === true;
     } catch {
       return new Response(
         JSON.stringify({ error: '"message" (non-empty string) is required.' }),
@@ -213,7 +278,7 @@ export function createHandler(
     ];
 
     const requestBody: Record<string, unknown> = {
-      system_instruction: { parts: [{ text: `${SYSTEM_INSTRUCTION}${cards ? CARD_INSTRUCTION : ""}\n=== REFERENCE ===\n${knowledge}` }] },
+      system_instruction: { parts: [{ text: `${SYSTEM_INSTRUCTION}${cards ? CARD_INSTRUCTION : ""}${noteUnanswered ? UNANSWERED_INSTRUCTION : ""}\n=== REFERENCE ===\n${knowledge}` }] },
       contents,
       generationConfig: { temperature: 0.2, maxOutputTokens: 1024 },
       safetySettings: [
@@ -278,7 +343,21 @@ export function createHandler(
       }
 
       // Pipe Gemini's SSE stream through to the client
-      const { readable, writable } = new TransformStream();
+      const decoder = new TextDecoder();
+      let sse = "";
+      const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>({
+        transform(chunk, controller) {
+          controller.enqueue(chunk);
+          if (noteUnanswered) sse += decoder.decode(chunk, { stream: true });
+        },
+        // Runs before the stream closes, so the function stays alive to save.
+        async flush() {
+          if (!noteUnanswered || !streamedText(sse).includes(UNANSWERED_MARKER)) return;
+          await saveInbox?.({ kind: "question", body: message }).catch((err) =>
+            console.error("[gemini-chat] inbox", err)
+          );
+        },
+      });
       geminiRes.body!.pipeTo(writable).catch(() => {
         // Client disconnected mid-stream: the readable was cancelled.
         // The upstream fetch is aborted via req.signal; nothing to do here.

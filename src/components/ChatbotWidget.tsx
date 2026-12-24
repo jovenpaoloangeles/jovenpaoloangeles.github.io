@@ -8,9 +8,11 @@ import {
   type ComponentProps,
 } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { MessageCircle, X, Send, Loader2, Trash2 } from 'lucide-react';
+import { MessageCircle, X, Send, Loader2, Trash2, Mail, Square, RotateCcw } from 'lucide-react';
 import { CHAT_ENDPOINT } from '@/lib/chat-config';
 import { splitReply } from '@/lib/chat-reply';
+import { CHAT_ANSWERS, instantAnswer } from '@/content/chat-answers';
+import { ChatContactForm } from './ChatContactForm';
 
 // Markdown pipeline is deferred to its own chunk so visitors who never open
 // chat never download react-markdown + remark-gfm.
@@ -78,7 +80,8 @@ function sanitizeRestoredHistory(raw: string): Message[] {
 //
 //   idle ──send──▶ sending ──first token──▶ streaming ──done──▶ idle
 //   error ─send─▶    │                          │
-//                    └───────── fail ───────────┴──────────▶ error
+//                    ├───────── fail ───────────┼──────────▶ error
+//                    └───────── stop ───────────┴──────────▶ idle
 //
 // `sending` shows "Thinking…"; `streaming` shows the reply growing instead.
 // History is persisted in every state except `streaming`, so tokens don't
@@ -87,7 +90,10 @@ type ChatStatus =
   | { kind: 'idle' }
   | { kind: 'sending' }
   | { kind: 'streaming' }
-  | { kind: 'error'; message: string };
+  | { kind: 'error'; message: string; canRetry: boolean };
+
+/** An error where asking again right away cannot help. */
+class LimitError extends Error {}
 
 const FALLBACK_REPLY = 'Sorry, I could not generate a response.';
 
@@ -101,6 +107,10 @@ export function ChatbotWidget() {
   const [input, setInput] = useState('');
   const [status, setStatus] = useState<ChatStatus>({ kind: 'idle' });
   const busy = status.kind === 'sending' || status.kind === 'streaming';
+
+  // null shows the chat; a string shows the contact form, pre-filled with it.
+  const [contactDraft, setContactDraft] = useState<string | null>(null);
+  const requestRef = useRef<AbortController | null>(null);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -143,22 +153,30 @@ export function ChatbotWidget() {
     localStorage.removeItem(CHAT_HISTORY_KEY);
   }, [busy]);
 
-  const handleSendMessage = useCallback(async () => {
-    if (!input.trim() || busy) return;
+  // Asks `question` after the messages in `prior`. Anything later is replaced.
+  const ask = useCallback(async (question: string, prior: Message[]) => {
+    if (!question.trim() || busy) return;
 
     const userMessage: Message = {
       id: crypto.randomUUID(),
       role: 'user',
-      content: input.trim(),
+      content: question.trim(),
       timestamp: new Date(),
     };
 
-    setMessages((prev) => [...prev, userMessage]);
-    setInput('');
+    const prepared = instantAnswer(question);
+    if (prepared) {
+      setMessages([...prior, userMessage, { id: crypto.randomUUID(), role: 'assistant', content: prepared, timestamp: new Date() }]);
+      setStatus({ kind: 'idle' });
+      return;
+    }
+
+    setMessages([...prior, userMessage]);
     setStatus({ kind: 'sending' });
+    const request = (requestRef.current = new AbortController());
 
     // Build history in Gemini format (role: 'user' | 'model')
-    const history = messages
+    const history = prior
       .filter((m) => m.content.trim())
       .map((m) => ({
         role: m.role === 'user' ? 'user' : 'model',
@@ -183,13 +201,14 @@ export function ChatbotWidget() {
       const res = await fetch(CHAT_ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: userMessage.content, history, cards: true }),
+        body: JSON.stringify({ message: userMessage.content, history, cards: true, unanswered: true }),
+        signal: request.signal,
       });
 
       if (res.status === 429) {
         const retryAfter = res.headers.get('Retry-After');
         const minutes = retryAfter ? Math.ceil(Number(retryAfter) / 60) : 15;
-        throw new Error(`You've sent a lot of messages! Please wait ${minutes} minute${minutes !== 1 ? 's' : ''} before trying again.`);
+        throw new LimitError(`You've sent a lot of messages! Please wait ${minutes} minute${minutes !== 1 ? 's' : ''} before trying again.`);
       }
 
       if (!res.ok) {
@@ -239,9 +258,26 @@ export function ChatbotWidget() {
       setStatus({ kind: 'idle' });
     } catch (err) {
       // Partial streamed text (if any) stays; the error banner explains the cut.
-      setStatus({ kind: 'error', message: err instanceof Error ? err.message : 'An error occurred' });
+      setStatus(
+        request.signal.aborted
+          ? { kind: 'idle' }
+          : { kind: 'error', message: err instanceof Error ? err.message : 'An error occurred', canRetry: !(err instanceof LimitError) }
+      );
     }
-  }, [input, busy, messages]);
+  }, [busy]);
+
+  const handleSendMessage = useCallback(() => {
+    if (!input.trim() || busy) return;
+    setInput('');
+    void ask(input, messages);
+  }, [ask, input, busy, messages]);
+
+  const lastQuestion = messages.map((m) => m.role).lastIndexOf('user');
+  // Failed, or stopped before any answer came.
+  const canRetry =
+    lastQuestion !== -1 &&
+    (status.kind === 'error' ? status.canRetry : status.kind === 'idle' && lastQuestion === messages.length - 1);
+  const handleRetry = () => void ask(messages[lastQuestion].content, messages.slice(0, lastQuestion));
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
@@ -305,10 +341,18 @@ export function ChatbotWidget() {
                   <MessageCircle className="h-4 w-4 text-primary" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-semibold text-foreground">Ask about Joven</h3>
+                  <h3 className="whitespace-nowrap text-sm font-semibold text-foreground">Ask about Joven</h3>
                 </div>
               </div>
               <div className="flex items-center gap-1">
+                <button
+                  onClick={() => setContactDraft((d) => (d === null ? '' : null))}
+                  aria-pressed={contactDraft !== null}
+                  className="flex items-center gap-1 whitespace-nowrap rounded p-1.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground"
+                >
+                  <Mail className="h-4 w-4" />
+                  Message him
+                </button>
                 {messages.length > 0 && (
                   <button
                     onClick={handleClearHistory}
@@ -330,6 +374,10 @@ export function ChatbotWidget() {
               </div>
             </div>
 
+            {contactDraft !== null ? (
+              <ChatContactForm draft={contactDraft} onBack={() => setContactDraft(null)} />
+            ) : (
+            <>
             {/* Messages */}
             <div className="flex-1 overflow-y-auto p-4">
               {messages.length === 0 ? (
@@ -337,6 +385,18 @@ export function ChatbotWidget() {
                   <MessageCircle className="mb-2 h-8 w-8" />
                   <p className="text-sm">Ask me anything about Joven!</p>
                   <p className="mt-1 text-xs">Research, projects, photography, or how to collaborate.</p>
+                  <div className="mt-4 flex flex-wrap justify-center gap-2">
+                    {CHAT_ANSWERS.map(({ question }) => (
+                      <button
+                        key={question}
+                        type="button"
+                        onClick={() => void ask(question, messages)}
+                        className="rounded-full border border-border bg-muted px-3 py-1.5 text-xs text-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        {question}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               ) : (
                 <div className="space-y-4">
@@ -382,8 +442,9 @@ export function ChatbotWidget() {
                                 a: ({ href, children }) => (
                                   <a
                                     href={href}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
+                                    {...(href?.startsWith('#')
+                                      ? { onClick: handleOpenTab }
+                                      : { target: '_blank', rel: 'noopener noreferrer' })}
                                     className="underline underline-offset-2 hover:opacity-80"
                                   >
                                     {children}
@@ -422,6 +483,16 @@ export function ChatbotWidget() {
                               text={busy && message === messages[messages.length - 1] ? '' : message.content}
                               onOpenTab={handleOpenTab}
                             />
+                            {!busy && splitReply(message.content).cardIds.includes('unanswered') && (
+                              <button
+                                type="button"
+                                onClick={() => setContactDraft(messages[messages.indexOf(message) - 1]?.content ?? '')}
+                                className="mt-2 flex items-center gap-1.5 rounded text-xs font-semibold underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                              >
+                                <Mail className="h-3.5 w-3.5" />
+                                Ask Joven directly
+                              </button>
+                            )}
                           </Suspense>
                         )}
                         <p
@@ -453,6 +524,16 @@ export function ChatbotWidget() {
                 {status.message}
               </div>
             )}
+            {canRetry && (
+              <button
+                type="button"
+                onClick={handleRetry}
+                className="flex items-center justify-center gap-1.5 border-t border-border py-2 text-xs font-medium text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                Try again
+              </button>
+            )}
 
             {/* Input */}
             <div className="border-t border-border p-4">
@@ -467,17 +548,29 @@ export function ChatbotWidget() {
                   disabled={busy}
                   className="flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50"
                 />
-                <button
-                  onClick={handleSendMessage}
-                  disabled={!input.trim() || busy}
-                  className="flex h-10 w-10 items-center justify-center rounded-md bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
-                  aria-label="Send message"
-                >
-                  <Send className="h-4 w-4" />
-                </button>
+                {busy ? (
+                  <button
+                    onClick={() => requestRef.current?.abort()}
+                    className="flex h-10 w-10 items-center justify-center rounded-md bg-primary text-primary-foreground hover:bg-primary/90"
+                    aria-label="Stop answering"
+                  >
+                    <Square className="h-4 w-4 fill-current" />
+                  </button>
+                ) : (
+                  <button
+                    onClick={handleSendMessage}
+                    disabled={!input.trim()}
+                    className="flex h-10 w-10 items-center justify-center rounded-md bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                    aria-label="Send message"
+                  >
+                    <Send className="h-4 w-4" />
+                  </button>
+                )}
               </div>
-              <p className="mt-2 text-right text-xs text-muted-foreground">Press Enter to send</p>
+              <p className="mt-2 text-xs text-muted-foreground">Questions I can’t answer are saved for Joven to see.</p>
             </div>
+            </>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

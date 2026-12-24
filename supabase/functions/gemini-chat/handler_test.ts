@@ -1,5 +1,5 @@
 import { assertEquals, assertStringIncludes } from "jsr:@std/assert";
-import { createHandler, type HandlerConfig } from "./handler.ts";
+import { createHandler, type HandlerConfig, type InboxEntry } from "./handler.ts";
 
 // ── helpers ───────────────────────────────────────────────────────────────────
 
@@ -566,4 +566,64 @@ Deno.test("origin not in allowedOrigins gets no CORS reflection", async () => {
     res.headers.get("Access-Control-Allow-Origin") === "http://localhost:5173",
     false,
   );
+});
+
+// ── Inbox: contact form and unanswered questions ─────────────────────────────
+
+function contact(body: unknown): Request {
+  return new Request("https://test.fn/gemini-chat?contact=1", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "cf-connecting-ip": "1.1.1.1" },
+    body: JSON.stringify(body),
+  });
+}
+const FORM = { name: " Ana ", email: "ana@example.com", message: "Hello\nthere" };
+
+Deno.test("a valid contact form is saved, without calling Gemini", async () => {
+  const saved: InboxEntry[] = [];
+  const handler = makeHandler({ saveInbox: async (e) => (saved.push(e), true) });
+  await withFetch(
+    () => { throw new Error("no fetch expected"); },
+    async () => assertEquals((await handler(contact(FORM))).status, 200),
+  );
+  assertEquals(saved, [{ kind: "message", name: "Ana", email: "ana@example.com", body: "Hello\nthere" }]);
+});
+
+Deno.test("bad contact forms get 400 and are not saved", async () => {
+  const handler = makeHandler({ rateMax: 99, saveInbox: () => { throw new Error("saved"); } });
+  for (const bad of [null, {}, { ...FORM, email: "nope" }, { ...FORM, name: "  " }, { ...FORM, message: "x".repeat(2001) }, { ...FORM, name: 5 }]) {
+    assertEquals((await handler(contact(bad))).status, 400);
+  }
+});
+
+Deno.test("a full or failing inbox tells the visitor to email", async () => {
+  for (const saveInbox of [async () => false, () => Promise.reject(new Error("db"))]) {
+    const res = await makeHandler({ saveInbox })(contact(FORM));
+    assertEquals(res.status, 503);
+    assertStringIncludes((await res.json()).error, "email");
+  }
+});
+
+Deno.test("using up the chat still leaves room for a message", async () => {
+  const handler = makeHandler({ rateMax: 1, saveInbox: async () => true });
+  const ip = { "cf-connecting-ip": "1.1.1.1" };
+  await withFetch(async () => geminiOkResponse("ok"), async () => {
+    await handler(post({ message: "a" }, ip));
+    assertEquals((await handler(post({ message: "b" }, ip))).status, 429);
+  });
+  assertEquals((await handler(contact(FORM))).status, 200);
+  assertEquals((await handler(contact(FORM))).status, 429);
+});
+
+Deno.test("only questions marked unanswered are saved, and only if the page asked", async () => {
+  const sse = (...texts: string[]) =>
+    new Response(texts.map((text) => `data: ${JSON.stringify({ candidates: [{ content: { parts: [{ text }] } }] })}\n\n`).join(""));
+  const saved: InboxEntry[] = [];
+  const handler = makeHandler({ rateMax: 99, saveInbox: async (e) => (saved.push(e), true) });
+  const ask = (message: string, unanswered: boolean, ...texts: string[]) =>
+    withFetch(async () => sse(...texts), async () => (await handler(post({ message, unanswered }))).text());
+  await ask("shoe size?", true, "I don't have that.\n[[unans", "wered]]");
+  await ask("what is SERS?", true, "It is a method.");
+  await ask("old page", false, "No idea. [[unanswered]]");
+  assertEquals(saved, [{ kind: "question", body: "shoe size?" }]);
 });

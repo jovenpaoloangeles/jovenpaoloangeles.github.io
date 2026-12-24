@@ -171,9 +171,9 @@ describe('ChatbotWidget', () => {
       const user = userEvent.setup();
       render(<ChatbotWidget />);
       await user.click(screen.getByRole('button', { name: /open chat/i }));
-      await user.type(screen.getByPlaceholderText(/type your message/i), 'Who is Joven?');
+      await user.type(screen.getByPlaceholderText(/type your message/i), 'Where does he study?');
       await user.click(screen.getByRole('button', { name: /send message/i }));
-      expect(screen.getByText('Who is Joven?')).toBeInTheDocument();
+      expect(screen.getByText('Where does he study?')).toBeInTheDocument();
     });
 
     it('clears the input field after sending', async () => {
@@ -192,7 +192,7 @@ describe('ChatbotWidget', () => {
       const user = userEvent.setup();
       render(<ChatbotWidget />);
       await user.click(screen.getByRole('button', { name: /open chat/i }));
-      await user.type(screen.getByPlaceholderText(/type your message/i), 'Who is Joven?');
+      await user.type(screen.getByPlaceholderText(/type your message/i), 'Where does he study?');
       await user.click(screen.getByRole('button', { name: /send message/i }));
       await waitFor(() => {
         expect(screen.getByText('Joven is a PhD candidate at UP.')).toBeInTheDocument();
@@ -228,19 +228,19 @@ describe('ChatbotWidget', () => {
       const user = userEvent.setup();
       render(<ChatbotWidget />);
       await user.click(screen.getByRole('button', { name: /open chat/i }));
-      await user.type(screen.getByPlaceholderText(/type your message/i), 'Tell me about Joven');
+      await user.type(screen.getByPlaceholderText(/type your message/i), 'Where does Joven study?');
       await user.click(screen.getByRole('button', { name: /send message/i }));
 
       expect(mockFetch).toHaveBeenCalledWith(
         EDGE_URL,
         expect.objectContaining({
           method: 'POST',
-          body: expect.stringContaining('Tell me about Joven'),
+          body: expect.stringContaining('Where does Joven study?'),
         }),
       );
 
       const body = JSON.parse(mockFetch.mock.calls[0][1].body);
-      expect(body).toHaveProperty('message', 'Tell me about Joven');
+      expect(body).toHaveProperty('message', 'Where does Joven study?');
       expect(body).toHaveProperty('history');
       expect(Array.isArray(body.history)).toBe(true);
     });
@@ -280,14 +280,14 @@ describe('ChatbotWidget', () => {
       expect(screen.getByText(/thinking/i)).toBeInTheDocument();
     });
 
-    it('disables the send button while loading', async () => {
+    it('swaps the send button for a stop button while loading', async () => {
       vi.stubGlobal('fetch', fetchPending());
       const user = userEvent.setup();
       render(<ChatbotWidget />);
       await user.click(screen.getByRole('button', { name: /open chat/i }));
       await user.type(screen.getByPlaceholderText(/type your message/i), 'Hello');
       await user.click(screen.getByRole('button', { name: /send message/i }));
-      expect(screen.getByRole('button', { name: /send message/i })).toBeDisabled();
+      expect(screen.getByRole('button', { name: /stop answering/i })).toBeInTheDocument();
     });
 
     it('disables the text input while loading', async () => {
@@ -558,6 +558,78 @@ describe('ChatbotWidget', () => {
       expect(screen.getByText('No id or timestamp')).toBeInTheDocument();
       // Missing timestamp is replaced with now, not an Invalid Date chip.
       expect(screen.queryByText(/invalid date/i)).not.toBeInTheDocument();
+    });
+  });
+
+  describe('instant answers, stop and retry, leaving a message', () => {
+    const open = async () => {
+      const user = userEvent.setup();
+      render(<ChatbotWidget />);
+      await user.click(screen.getByRole('button', { name: /open chat/i }));
+      return user;
+    };
+    const send = async (user: ReturnType<typeof userEvent.setup>, text: string) => {
+      await user.type(screen.getByPlaceholderText(/type your message/i), text);
+      await user.keyboard('{Enter}');
+    };
+    const call = (n: number) => vi.mocked(fetch).mock.calls[n];
+    const sentBody = (n: number) => JSON.parse(call(n)[1]!.body as string);
+
+    it('answers a prepared question without calling the backend', async () => {
+      vi.stubGlobal('fetch', vi.fn());
+      const user = await open();
+      await user.click(screen.getByRole('button', { name: 'Can I see his CV?' }));
+      expect(await screen.findByText(/open his CV/)).toBeInTheDocument();
+      await send(user, 'who is JOVEN');
+      expect(await screen.findByText(/Senior AI Engineer at DOST-ASTI/)).toBeInTheDocument();
+      expect(fetch).not.toHaveBeenCalled();
+    });
+
+    it('stops a pending answer without an error, then asks the same thing again', async () => {
+      vi.stubGlobal('fetch', vi.fn((_url: string, init: RequestInit) => new Promise((_ok, fail) => {
+        init.signal!.addEventListener('abort', () => fail(new DOMException('stopped', 'AbortError')));
+      })));
+      const user = await open();
+      await send(user, 'Where does he study?');
+      await user.click(screen.getByRole('button', { name: /stop answering/i }));
+      const again = await screen.findByRole('button', { name: /try again/i });
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+      vi.stubGlobal('fetch', fetchStreamOk('At UP.'));
+      await user.click(again);
+      expect(await screen.findByText('At UP.')).toBeInTheDocument();
+      expect(sentBody(0)).toMatchObject({ message: 'Where does he study?', history: [] });
+      expect(screen.getAllByText('Where does he study?')).toHaveLength(1);
+      expect(screen.queryByRole('button', { name: /try again/i })).not.toBeInTheDocument();
+    });
+
+    it('offers no retry when the visitor is over the limit', async () => {
+      vi.stubGlobal('fetch', fetchRateLimit(900));
+      const user = await open();
+      await send(user, 'Where does he study?');
+      expect(await screen.findByRole('alert')).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /try again/i })).not.toBeInTheDocument();
+    });
+
+    it('offers to pass an unanswered question to Joven, and sends the form', async () => {
+      vi.stubGlobal('fetch', fetchStreamOk("I don't have that information.\n[[unanswered]]"));
+      const user = await open();
+      await send(user, 'What is his shoe size?');
+      await user.click(await screen.findByRole('button', { name: /ask joven directly/i }));
+      expect(screen.getByLabelText('Message')).toHaveValue('What is his shoe size?');
+
+      vi.stubGlobal('fetch', vi.fn()
+        .mockResolvedValueOnce({ ok: false, json: async () => ({ error: 'Inbox is full.' }) })
+        .mockResolvedValueOnce({ ok: true }));
+      await user.type(screen.getByLabelText('Your name'), 'Ana');
+      await user.type(screen.getByLabelText('Your email'), 'ana@example.com');
+      await user.click(screen.getByRole('button', { name: 'Send message' }));
+      expect(await screen.findByRole('alert')).toHaveTextContent('Inbox is full.');
+      expect(screen.getByLabelText('Your name')).toHaveValue('Ana');
+      await user.click(screen.getByRole('button', { name: 'Send message' }));
+      expect(await screen.findByRole('status')).toHaveTextContent(/sent/i);
+      expect(sentBody(1)).toEqual({ name: 'Ana', email: 'ana@example.com', message: 'What is his shoe size?' });
+      expect(call(1)[0]).toBe(`${CHAT_ENDPOINT}?contact=1`);
     });
   });
 
