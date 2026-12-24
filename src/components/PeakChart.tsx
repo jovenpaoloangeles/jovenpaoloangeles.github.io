@@ -110,7 +110,7 @@ export function PeakChart({ label, you, algorithm = [], curves, belief, truth, g
       </svg>
       {gain && most !== undefined && (
         <div className="mt-8 text-xs text-muted-foreground">
-          <p>Expected gain on the best score, up to {most < 0.1 ? 'less than 0.1' : most.toFixed(1)} points</p>
+          <p>Expected gain over the best so far: {most < 0.1 ? 'less than 0.1' : `up to ${most.toFixed(1)}`}</p>
           <svg {...stretched} aria-hidden="true" className="mt-1 h-10 border-b border-muted-foreground/40 fill-foreground">
             <polygon points={`0,100 ${points(gain.map((v) => (most ? (95 * v) / most : 0)))} 100,100`} fillOpacity="0.45" />
           </svg>
