@@ -5,7 +5,7 @@ import { createHandler, type HandlerConfig } from "./handler.ts";
 
 const BASE_CONFIG: HandlerConfig = {
   apiKey: "test-api-key",
-  cv: "TEST CV: thesis on widgets",
+  knowledge: "TEST KNOWLEDGE: thesis on widgets",
   geminiUrl: "https://test.gemini.api/generateContent",
   rateMax: 3,
   rateWindowMs: 60_000,
@@ -296,9 +296,9 @@ Deno.test("history is capped at 20 most recent messages", async () => {
   assertEquals(contents.length, 21);
 });
 
-// ── CV ────────────────────────────────────────────────────────────────────────
+// ── Knowledge ────────────────────────────────────────────────────────────────────────
 
-Deno.test("the CV is sent in the system instruction, with no external tools", async () => {
+Deno.test("the knowledge is sent in the system instruction, with no external tools", async () => {
   const handler = makeHandler();
   let captured: { system_instruction?: { parts: { text: string }[] }; tools?: unknown } = {};
   await withFetch(
@@ -310,7 +310,7 @@ Deno.test("the CV is sent in the system instruction, with no external tools", as
       await handler(post({ message: "Hi" }));
     },
   );
-  assertStringIncludes(captured.system_instruction!.parts[0].text, "TEST CV: thesis on widgets");
+  assertStringIncludes(captured.system_instruction!.parts[0].text, "TEST KNOWLEDGE: thesis on widgets");
   assertEquals(captured.tools, undefined);
 });
 
@@ -451,6 +451,22 @@ Deno.test("without cf-connecting-ip, rate limit key uses the LAST x-forwarded-fo
       assertEquals(r4.status, 200);
     },
   );
+});
+
+Deno.test("card instructions are sent only when the page asks for them", async () => {
+  const seen: string[] = [];
+  await withFetch(
+    async (_url, init) => {
+      seen.push(JSON.parse((init as RequestInit).body as string).system_instruction.parts[0].text);
+      return geminiOkResponse("ok");
+    },
+    async () => {
+      const handler = makeHandler();
+      await handler(post({ message: "a" }));
+      await handler(post({ message: "a", cards: true }));
+    },
+  );
+  assertEquals(seen.map((t) => t.includes("[[card:")), [false, true]);
 });
 
 // ── Retry ─────────────────────────────────────────────────────────────────────

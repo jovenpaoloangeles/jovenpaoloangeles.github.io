@@ -10,6 +10,7 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 import { MessageCircle, X, Send, Loader2, Trash2 } from 'lucide-react';
 import { CHAT_ENDPOINT } from '@/lib/chat-config';
+import { splitReply } from '@/lib/chat-reply';
 
 // Markdown pipeline is deferred to its own chunk so visitors who never open
 // chat never download react-markdown + remark-gfm.
@@ -24,6 +25,8 @@ const LazyReactMarkdown = lazy(async () => {
     ),
   };
 });
+
+const LazyChatCards = lazy(() => import('./ChatCards'));
 
 interface Message {
   id: string;
@@ -129,6 +132,11 @@ export function ChatbotWidget() {
     setIsOpen(false);
   }, []);
 
+  // Below lg the panel covers the page, so make way for the tab a card opens.
+  const handleOpenTab = useCallback(() => {
+    if (!window.matchMedia('(min-width: 1024px)').matches) setIsOpen(false);
+  }, []);
+
   const handleClearHistory = useCallback(() => {
     if (busy) return;
     setMessages([]);
@@ -175,7 +183,7 @@ export function ChatbotWidget() {
       const res = await fetch(CHAT_ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: userMessage.content, history }),
+        body: JSON.stringify({ message: userMessage.content, history, cards: true }),
       });
 
       if (res.status === 429) {
@@ -407,8 +415,9 @@ export function ChatbotWidget() {
                                 ),
                               }}
                             >
-                              {message.content}
+                              {splitReply(message.content).text}
                             </LazyReactMarkdown>
+                            <LazyChatCards ids={splitReply(message.content).cardIds} onOpenTab={handleOpenTab} />
                           </Suspense>
                         )}
                         <p

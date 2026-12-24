@@ -31,7 +31,7 @@ Deployment is automatic via GitHub Actions on push to `main` (see `.github/workf
 
 Content is split between:
 - **`src/content/`** — JSON files for data-heavy sections (`activities.json` for the timeline, `research.json` for publications/conferences). Loaded via Promise-based utilities in `src/lib/content.ts`.
-- **Component-level data** — Simpler sections (Projects, Photography) define their data inline within their component files. TechStack data lives in `src/content/techstack/` (`data.ts`, `icons.ts`, `links.ts` with an `index.ts` barrel); `TechStack.tsx` only composes views.
+- **Typed data files** — `projects.ts`, `awards.ts` and `galleries.ts` in `src/content/` hold the data for the Projects, Awards, Photography and Creative Coding tabs. TechStack data lives in `src/content/techstack/` (`data.ts`, `icons.ts`, `links.ts` with an `index.ts` barrel); `TechStack.tsx` only composes views.
 
 TypeScript interfaces for content shapes live in `src/components/types.ts` and `src/lib/content.ts`.
 
@@ -62,7 +62,7 @@ Key implementation details:
 
 ### AI Chatbot
 
-`ChatbotWidget.tsx` sends messages to a Supabase Edge Function (`supabase/functions/gemini-chat/`) which proxies to Gemini. The endpoint lives only in `src/lib/chat-config.ts`. The panel never opens by itself. No API key is stored client-side. Chat history persists in `localStorage`. The rate limit (5 messages / 15 min per IP) lives in Postgres: `take_chat_hit()` in `supabase/migrations/`, with an in-memory fallback if the database fails. The CV is plain text in `cv.ts`, sent with the instructions; update it together with `public/Angeles_CV.pdf` and redeploy. The only secret is `GEMINI_API_KEY`. The model name is in `index.ts`; Google retires these, so check its deprecations page if replies fail. Photo award results are repeated in `handler.ts`, so change them with `Awards.tsx`. Free Supabase projects pause without database activity, so a homeserver cron job calls `keepalive()` every 4 hours.
+`ChatbotWidget.tsx` sends messages to a Supabase Edge Function (`supabase/functions/gemini-chat/`) which proxies to Gemini. The endpoint lives only in `src/lib/chat-config.ts`. The panel never opens by itself. No API key is stored client-side. Chat history persists in `localStorage`. The rate limit (5 messages / 15 min per IP) lives in Postgres: `take_chat_hit()` in `supabase/migrations/`, with an in-memory fallback if the database fails. There is no retrieval step: the whole site plus the CV (about 48,000 characters) goes with every message. `knowledge.ts` is generated from `src/content/` by `npm run chat:knowledge` (CI fails if it is stale); `cv.ts` is edited by hand together with `public/Angeles_CV.pdf`. Redeploy the function after either changes. Replies may end with `[[card:id]]` markers, which `ChatCards.tsx` draws from `src/content/chat-cards.ts`; the model picks an id and never supplies card text. The only secret is `GEMINI_API_KEY`. The model name is in `index.ts`; Google retires these, so check its deprecations page if replies fail. Free Supabase projects pause without database activity, so a homeserver cron job calls `keepalive()` every 4 hours.
 
 Edge function is split into `handler.ts` (exported `createHandler(config)` factory, fully testable) and `index.ts` (thin Deno.serve wrapper). Tests live in `handler_test.ts` and run with `deno task test`.
 

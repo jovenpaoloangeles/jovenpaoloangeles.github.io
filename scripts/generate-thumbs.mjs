@@ -23,10 +23,7 @@ async function collect(dir, acc = []) {
 const sources = (await Promise.all(ROOTS.map((r) => collect(r)))).flat();
 
 if (CHECK) {
-  const text = await Promise.all([
-    fs.readFile('src/components/Photography.tsx', 'utf8'),
-    fs.readFile('src/components/CreativeCoding.tsx', 'utf8'),
-  ]).then(([a, b]) => a + b);
+  const text = await fs.readFile('src/content/galleries.ts', 'utf8');
   const urls = [...text.matchAll(/["'](\/(?:photography|creative_coding)\/[^"']+\.(?:webp|jpg|jpeg|png))["']/gi)].map((m) => m[1]);
   const missing = [];
   for (const url of new Set(urls)) {

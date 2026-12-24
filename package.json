@@ -14,8 +14,10 @@
     "test:coverage": "vitest run --coverage",
     "thumbs:generate": "node scripts/generate-thumbs.mjs",
     "thumbs:check": "node scripts/generate-thumbs.mjs --check",
+    "chat:knowledge": "node scripts/build-chat-knowledge.mjs",
+    "chat:check": "node scripts/build-chat-knowledge.mjs --check",
     "test:edge": "cd supabase/functions/gemini-chat && deno task test",
-    "verify": "npm run typecheck && npm run lint && npm test && npm run test:edge && npm run build"
+    "verify": "npm run typecheck && npm run lint && npm test && npm run chat:check && npm run test:edge && npm run build"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.2.9",

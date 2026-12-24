@@ -1,6 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { CV } from "./cv.ts";
 import { createHandler } from "./handler.ts";
+import { KNOWLEDGE } from "./knowledge.ts";
 
 const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY") ?? "";
 const GEMINI_URL =
@@ -47,7 +48,7 @@ async function takeHit(ip: string): Promise<number> {
 Deno.serve(
   createHandler({
     apiKey: GEMINI_API_KEY,
-    cv: CV,
+    knowledge: `# Joven's website\n\n${KNOWLEDGE}\n\n# Joven's CV\n${CV}`,
     geminiUrl: GEMINI_URL,
     rateMax: RATE_MAX,
     rateWindowMs: RATE_WINDOW_MS,

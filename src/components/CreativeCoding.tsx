@@ -3,59 +3,11 @@ import { motion } from 'framer-motion';
 import { Code } from 'lucide-react';
 import { GalleryTile } from './GalleryTile';
 import { FullscreenViewer, type ViewerState } from './FullscreenViewer';
+import { CREATIVE_GALLERIES } from '@/content/galleries';
 import { reveal } from '@/lib/motion';
 
 export function CreativeCoding() {
   const [viewer, setViewer] = useState<ViewerState>(null);
-
-  const projects = [
-    {
-      title: 'FloraWeave',
-      images: [
-        '/creative_coding/Flowers/flowers1590372371741.png',
-        '/creative_coding/Flowers/screen-0310.png'
-      ],
-      description: 'A generative art project exploring the organic complexity of floral patterns, developed through unique algorithmic processes that mimic the randomness and beauty found in nature.'
-    },
-    {
-      title: 'Mondrian',
-      images: [
-        '/creative_coding/Mondrian/829.png',
-        '/creative_coding/Mondrian/935.png',
-        '/creative_coding/Mondrian/1551.png',
-        '/creative_coding/Mondrian/5225.png',
-        '/creative_coding/Mondrian/9965.png'
-      ],
-      description: 'Inspired by Piet Mondrian, this series transforms his geometric abstraction style into a digital form, using randomized algorithms to generate dynamic compositions that honor his iconic approach.'
-    },
-    {
-      title: 'SigilCraft',
-      images: [
-        '/creative_coding/Runes/DifferentColorRunes1202.png',
-        '/creative_coding/Runes/DifferentColorRunes4158.png',
-        '/creative_coding/Runes/DifferentColorRunes5632.png'
-      ],
-      description: 'Exploring the symbolic meanings behind runes, this project uses vibrant colors and patterns to reinterpret these ancient symbols in a modern digital context.'
-    },
-    {
-      title: 'Skin of Code',
-      images: [
-        '/creative_coding/Textures/sketch_200525a_1590394972841.png',
-        '/creative_coding/Textures/texture_1590395011079.png',
-        '/creative_coding/Textures/texture_1590395016662.png'
-      ],
-      description: 'This project dives into the world of textures, creating intricate patterns and surfaces through generative algorithms that mimic various tactile experiences.'
-    },
-    {
-      title: 'Drift Cycle',
-      images: [
-        '/creative_coding/Waveclock/waveclock1590457783786.png',
-        '/creative_coding/Waveclock/waveclock1590458552313.png',
-        '/creative_coding/Waveclock/waveclock1590458572198.png'
-      ],
-      description: 'A time-based visual art piece that illustrates the passage of time through oscillating wave patterns, providing a visual rhythm that mirrors the concept of a clock.'
-    }
-  ];
 
   return (
     <motion.div
@@ -73,7 +25,7 @@ export function CreativeCoding() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {projects.map((project, projectIndex) => (
+        {CREATIVE_GALLERIES.map((project, projectIndex) => (
           <GalleryTile
             key={project.title}
             {...project}
