@@ -41,3 +41,6 @@ supabase/.temp/
 /font-options.png
 /name-final.png
 - .claude/worktrees/
+
+# Logo design workspace (concepts, guidelines, board, sources); shipped icons live in public/
+/logo/
