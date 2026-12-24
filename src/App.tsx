@@ -172,7 +172,7 @@ function App() {
           initial="hidden"
           whileInView="show"
           viewport={{ once: true, margin: '-12%' }}
-          className="grid gap-6 lg:grid-cols-3"
+          className="grid grid-cols-1 gap-6 lg:grid-cols-3"
         >
           <Header />
           <div className="space-y-6 lg:col-span-2">

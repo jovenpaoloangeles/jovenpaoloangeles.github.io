@@ -53,7 +53,8 @@ export function About() {
           <Github className="w-5 h-5 text-primary" />
           <h3 className="text-lg font-semibold text-foreground">GitHub Activity</h3>
         </div>
-        <div className="bg-card flex items-center justify-center rounded-lg p-4 border border-border">
+        <div className="bg-card flex rounded-lg p-4 border border-border overflow-x-auto" tabIndex={0} role="region" aria-label="GitHub contributions, scrolls sideways">
+          <div className="mx-auto">
           <GitHubCalendar
             username="jovenpaoloangeles"
             blockSize={10}
@@ -61,6 +62,7 @@ export function About() {
             fontSize={12}
             colorScheme={theme}
           />
+          </div>
         </div>
       </div>
 
