@@ -11,7 +11,7 @@ interface ActivityCardProps {
 }
 
 export const ActivityCard: React.FC<ActivityCardProps> = ({ activity }) => {
-  const achromaticBadge = 'inline-flex items-center rounded-md border border-border bg-muted px-2 py-0.5 font-mono text-[0.65rem] uppercase tracking-wide text-foreground';
+  const achromaticBadge = 'inline-flex items-center rounded-md border border-border bg-muted px-2 py-0.5 font-mono text-xs uppercase tracking-wide text-foreground';
 
   // Format dates for both tooltip and display
   const formattedDate = formatUtcDate(activity.timestamp);

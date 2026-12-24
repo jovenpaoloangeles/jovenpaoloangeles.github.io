@@ -17,6 +17,7 @@
   html:has(dialog[open]) { overflow: hidden; }
 
   :root {
+    color-scheme: light;
     --background: 0 0% 98%;
     --foreground: 0 0% 12%;
 
@@ -58,6 +59,7 @@
   }
  
   .dark {
+    color-scheme: dark;
     --background: 0 0% 12%;
     --foreground: 0 0% 98%;
 

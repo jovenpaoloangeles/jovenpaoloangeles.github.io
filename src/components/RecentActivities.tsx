@@ -66,13 +66,14 @@ export function RecentActivities() {
         </div>
       )}
       <div className="space-y-4">
-        <div className="flex gap-4">
+        <div className="flex flex-col gap-4 sm:flex-row">
           <div className="flex-1">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
               <Input
                 type="text"
                 placeholder="Search activities..."
+                aria-label="Search activities"
                 value={searchQuery}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
                   setSearchQuery(e.target.value);
@@ -83,13 +84,14 @@ export function RecentActivities() {
             </div>
           </div>
           <select
+            aria-label="Filter by type"
             value={selectedType}
             onChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
               setSelectedType(e.target.value as Activity['type'][number] | 'all');
               setCurrentPage(1); // Reset to first page on filter change
             }}
             disabled={status !== 'success'}
-            className="h-9 w-[200px] rounded-md border border-input bg-background text-foreground px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 [&>option]:bg-background [&>option]:text-foreground"
+            className="h-10 w-full sm:w-[200px] rounded-md border border-input bg-background text-foreground px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 [&>option]:bg-background [&>option]:text-foreground"
           >
             <option value="all">All Types</option>
             <option value="blog">Blog Posts</option>
@@ -119,17 +121,20 @@ export function RecentActivities() {
                 <button
                   onClick={() => handlePageChange(currentPage - 1)}
                   disabled={currentPage === 1}
-                  className="inline-flex items-center justify-center rounded-md p-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
+                  aria-label="Previous page"
+                  className="inline-flex items-center justify-center rounded-md p-3 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
                 
-                <div className="flex gap-2">
+                <div className="flex flex-wrap justify-center gap-2">
                   {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
                     <button
                       key={page}
+                      aria-label={`Page ${page}`}
+                      aria-current={currentPage === page ? 'page' : undefined}
                       onClick={() => handlePageChange(page)}
-                      className={`inline-flex h-8 min-w-[2rem] items-center justify-center rounded-md px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 ${
+                      className={`inline-flex h-10 min-w-[2.5rem] items-center justify-center rounded-md px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 ${
                         currentPage === page
                           ? 'bg-primary text-primary-foreground'
                           : 'hover:bg-accent hover:text-accent-foreground'
@@ -143,7 +148,8 @@ export function RecentActivities() {
                 <button
                   onClick={() => handlePageChange(currentPage + 1)}
                   disabled={currentPage === totalPages}
-                  className="inline-flex items-center justify-center rounded-md p-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
+                  aria-label="Next page"
+                  className="inline-flex items-center justify-center rounded-md p-3 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>

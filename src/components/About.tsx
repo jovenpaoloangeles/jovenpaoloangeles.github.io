@@ -18,7 +18,7 @@ export function About() {
   {/* 1. THE SCIENTIST: Merged Ph.D. Identity with Research Goals for immediate impact */}
   <FlaskConical className="w-5 h-5 text-primary mt-1 shrink-0" />
   <p className="text-muted-foreground leading-relaxed text-justify">
-    I am a Ph.D. candidate in Materials Science at the University of the Philippines, developing a <strong>Bayesian Optimization Framework</strong> to accelerate nanoparticle synthesis. My goal is to <strong>cut experimental cost and time </strong>, applying responsible AI principles to make nanomaterial research more reproducible, sustainable, and accessible for multiple applications.
+    I am a Ph.D. candidate in Materials Science at the University of the Philippines, developing a <strong>Bayesian Optimization Framework</strong> to accelerate nanoparticle synthesis. My goal is to <strong>cut experimental cost and time</strong>, applying responsible AI principles to make nanomaterial research more reproducible, sustainable, and accessible for multiple applications.
   </p>
 
   {/* 2. THE ENGINEER: Focused on production and scale */}
@@ -44,7 +44,7 @@ export function About() {
   {/* 5. CALL TO ACTION: Consolidated hook */}
   <Users className="w-5 h-5 text-primary mt-1 shrink-0" />
   <p className="text-muted-foreground leading-relaxed text-justify">
-    <strong>Let's collaborate&nbsp;🤝</strong>&nbsp;—&nbsp;Whether you're exploring AI leadership, sustainable nanomaterials, or the fusion of blockchain and machine learning, feel free to reach out.
+    <strong><a href="mailto:jovenpaoloangeles@gmail.com" className="text-primary underline underline-offset-4">Let's collaborate</a></strong>. Whether you're exploring AI leadership, sustainable nanomaterials, or the fusion of blockchain and machine learning, feel free to reach out.
   </p>
 </div>
       {/*––– GitHub Activity –––*/}
@@ -70,21 +70,14 @@ export function About() {
       <div className="flex flex-col sm:flex-row gap-4 mt-6">
         <a
           href="/Angeles_CV.pdf" download="Joven-Paolo-Angeles-Academic-CV.pdf"
-          className="flex-1 inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-primary-foreground bg-primary hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary"
+          className="flex-1 inline-flex items-center justify-center px-4 py-3 border border-transparent text-sm font-medium rounded-md text-primary-foreground bg-primary hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary"
         >
           <Download className="w-4 h-4 mr-2" />
           Download Academic CV
         </a>
         <a
-          href="/cv-photography.pdf"
-          className="flex-1 inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-primary-foreground bg-primary hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary"
-        >
-          <Download className="w-4 h-4 mr-2" />
-          Download Photography CV
-        </a>
-        <a
           href="mailto:jovenpaoloangeles@gmail.com"
-          className="flex-1 inline-flex items-center justify-center px-4 py-2 border border-border text-sm font-medium rounded-md text-foreground bg-background hover:bg-muted focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary"
+          className="flex-1 inline-flex items-center justify-center px-4 py-3 border border-border text-sm font-medium rounded-md text-foreground bg-background hover:bg-muted focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary"
         >
           <Mail className="w-4 h-4 mr-2" />
           Contact Me

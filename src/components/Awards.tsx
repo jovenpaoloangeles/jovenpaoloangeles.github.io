@@ -94,9 +94,9 @@ export function Awards() {
     >
       <h2 className="font-display tracking-tight leading-[1.05] text-[length:var(--step-h2)] text-foreground mb-6">Awards & Recognition</h2>
 
-      <Accordion type="single" collapsible className="space-y-4">
+      <Accordion type="multiple" defaultValue={['academic', 'photography']} className="space-y-4">
         <AccordionItem value="academic" className="border rounded-lg">
-          <AccordionTrigger className="px-4 py-2 hover:no-underline">
+          <AccordionTrigger className="px-4 py-3 hover:no-underline">
             <div className="flex items-center gap-2">
               <Trophy className="w-5 h-5 text-foreground" />
               <span className="font-medium text-foreground">Academic Awards</span>
@@ -131,7 +131,7 @@ export function Awards() {
         </AccordionItem>
 
         <AccordionItem value="photography" className="border rounded-lg">
-          <AccordionTrigger className="px-4 py-2 hover:no-underline">
+          <AccordionTrigger className="px-4 py-3 hover:no-underline">
             <div className="flex items-center gap-2">
               <Camera className="w-5 h-5 text-foreground" />
               <span className="font-medium text-foreground">Photography Awards</span>

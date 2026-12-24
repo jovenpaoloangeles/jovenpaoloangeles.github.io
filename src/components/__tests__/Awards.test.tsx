@@ -18,25 +18,17 @@ describe('Awards', () => {
     expect(screen.getByText('Photography Awards')).toBeInTheDocument();
   });
 
-  it('shows academic award content when its section is opened', async () => {
-    const user = userEvent.setup();
+  it('shows both sections open from the start, with no "undefined" text', () => {
     render(<Awards />);
-    await user.click(screen.getByText('Academic Awards'));
-    expect(await screen.findByText('ASTHRDP-NSC PhD Scholar')).toBeInTheDocument();
-  });
-
-  it('shows photography award content when its section is opened', async () => {
-    const user = userEvent.setup();
-    render(<Awards />);
-    await user.click(screen.getByText('Photography Awards'));
-    expect(await screen.findByText('Siena International Photo Awards 2020')).toBeInTheDocument();
-  });
-
-  it('never renders an "undefined" text node', async () => {
-    const user = userEvent.setup();
-    render(<Awards />);
-    await user.click(screen.getByText('Academic Awards'));
-    await user.click(screen.getByText('Photography Awards'));
+    expect(screen.getByText('ASTHRDP-NSC PhD Scholar')).toBeInTheDocument();
+    expect(screen.getByText('Siena International Photo Awards 2020')).toBeInTheDocument();
     expect(screen.queryByText(/undefined/i)).toBeNull();
+  });
+
+  it('still collapses a section on click', async () => {
+    const user = userEvent.setup();
+    render(<Awards />);
+    await user.click(screen.getByText('Academic Awards'));
+    expect(screen.queryByText('ASTHRDP-NSC PhD Scholar')).toBeNull();
   });
 });

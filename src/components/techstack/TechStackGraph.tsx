@@ -610,17 +610,17 @@ export function TechStackGraph() {
         className="relative h-[clamp(460px,72vh,720px)] w-full overflow-hidden rounded-lg border border-border bg-muted/30"
       >
         <svg ref={svgRef} className="block h-full w-full" role="group" aria-label="Tech stack knowledge graph — Tab through nodes, Enter for details, Escape to close" />
-        <span className="pointer-events-none absolute bottom-2 left-3 font-mono text-[0.7rem] text-muted-foreground">
+        <span className="pointer-events-none absolute bottom-2 left-3 font-mono text-xs text-muted-foreground">
           drag · ctrl/⌘ + scroll or pinch to zoom · click for details
         </span>
         {selectedId && <Popover ref={popoverRef} id={selectedId} onClose={() => closeRef.current()} />}
         <div className="absolute right-2 top-2 flex flex-col overflow-hidden rounded-md border border-border bg-card">
           <button type="button" aria-label="Zoom in" onClick={() => zoomByRef.current(ZOOM.buttonStep)}
-            className="p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground">
+            className="p-2.5 text-muted-foreground hover:bg-muted hover:text-foreground">
             <Plus className="h-4 w-4" />
           </button>
           <button type="button" aria-label="Zoom out" onClick={() => zoomByRef.current(1 / ZOOM.buttonStep)}
-            className="border-t border-border p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground">
+            className="border-t border-border p-2.5 text-muted-foreground hover:bg-muted hover:text-foreground">
             <Minus className="h-4 w-4" />
           </button>
         </div>
@@ -640,15 +640,15 @@ const Popover = forwardRef<HTMLDivElement, { id: string; onClose: () => void }>(
       className="absolute left-0 top-0 w-56 rounded-md border border-border bg-card p-3 shadow-lg"
     >
       <div className="mb-1 flex items-center justify-between">
-        <span className="text-[0.6rem] font-semibold uppercase tracking-wider text-muted-foreground">{tag}</span>
-        <button type="button" aria-label="Close details" onClick={onClose} className="text-muted-foreground hover:text-foreground">
+        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{tag}</span>
+        <button type="button" aria-label="Close details" onClick={onClose} className="-m-1.5 p-1.5 text-muted-foreground hover:text-foreground">
           <X className="h-3.5 w-3.5" />
         </button>
       </div>
       <div className="text-sm font-semibold text-foreground">{title}</div>
       <div className="mt-1 text-xs text-muted-foreground">{body}</div>
       {connects.length > 0 && (
-        <div className="mt-2 border-t border-dashed border-border pt-2 text-[0.7rem] text-muted-foreground">
+        <div className="mt-2 border-t border-dashed border-border pt-2 text-xs text-muted-foreground">
           <span className="font-semibold text-foreground">Connects to: </span>
           {connects.join(' · ')}
           {more > 0 && ` · +${more} more`}

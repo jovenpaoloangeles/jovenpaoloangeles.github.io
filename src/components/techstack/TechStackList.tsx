@@ -24,13 +24,13 @@ function ToolCard({ tool, tier, parentName }: { tool: Tool; tier: 'sig' | 'sup';
             {tool.name}
           </span>
           {tool.isNew && (
-            <span className="rounded-sm bg-primary px-1 py-px text-[0.6rem] font-bold uppercase tracking-wider text-primary-foreground">
+            <span className="rounded-sm bg-primary px-1 py-px text-xs font-bold uppercase tracking-wider text-primary-foreground">
               new
             </span>
           )}
         </span>
         {parentName && (
-          <p className="mt-0 text-[0.6rem] text-muted-foreground">↳ {parentName}</p>
+          <p className="mt-0 text-xs text-muted-foreground">↳ {parentName}</p>
         )}
         <p className="mt-0.5 text-xs leading-snug text-muted-foreground">{tool.role}</p>
       </div>
@@ -117,7 +117,7 @@ export function TechStackList() {
                             <TechIcon tool={t} size={14} />
                             {t.name}
                             {t.isNew && (
-                              <span className="rounded-sm bg-primary px-1 text-[0.55rem] font-bold uppercase text-primary-foreground">new</span>
+                              <span className="rounded-sm bg-primary px-1 text-xs font-bold uppercase text-primary-foreground">new</span>
                             )}
                           </span>
                         ))}
@@ -126,7 +126,7 @@ export function TechStackList() {
 
                     {d.proof && d.proof.length > 0 && (
                       <div className="flex flex-wrap items-center gap-2 border-t border-dashed border-border pt-3">
-                        <span className="text-[0.65rem] font-semibold uppercase tracking-wider text-muted-foreground">Seen in</span>
+                        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Seen in</span>
                         {d.proof.map((p) => (
                           <span key={p} className="rounded border border-border bg-muted px-2 py-0.5 text-xs font-medium text-foreground">
                             ↗ {p}

@@ -31,26 +31,32 @@ const ExperienceCard = ({ experience }: { experience: ResearchExperience }) => (
         {experience.dateRange}
       </div>
       
-      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-        <Award className="w-4 h-4 text-primary" />
-        {experience.keyAchievements}
-      </div>
-      
-      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-        <Wrench className="w-4 h-4 text-primary" />
-        {experience.techniques}
-      </div>
+      {experience.keyAchievements && (
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Award className="w-4 h-4 shrink-0 text-primary" />
+          {experience.keyAchievements}
+        </div>
+      )}
+
+      {experience.techniques && (
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Wrench className="w-4 h-4 shrink-0 text-primary" />
+          {experience.techniques}
+        </div>
+      )}
     </div>
 
-    <div className="mt-3 pl-4 border-l-2 border-primary/20">
-      <ul className="space-y-1">
-        {experience.details.map((detail, idx) => (
-          <li key={idx} className="text-sm text-muted-foreground">
-            {detail}
-          </li>
-        ))}
-      </ul>
-    </div>
+    {experience.details && (
+      <div className="mt-3 pl-4 border-l-2 border-primary/20">
+        <ul className="space-y-1">
+          {experience.details.map((detail, idx) => (
+            <li key={idx} className="text-sm text-muted-foreground">
+              {detail}
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
   </Card>
 );
 
@@ -96,7 +102,7 @@ const SubmittedCard = ({ publication }: { publication: SubmittedPublication }) =
         <p className="text-sm text-muted-foreground mt-1">{highlightName(publication.authors)}</p>
         <div className="mt-2 space-y-1">
           <p className="text-sm text-muted-foreground italic">{publication.journal}</p>
-          <span className="inline-flex items-center rounded-md border border-border bg-muted px-2 py-0.5 font-mono text-[0.65rem] uppercase tracking-wide text-muted-foreground">
+          <span className="inline-flex items-center rounded-md border border-border bg-muted px-2 py-0.5 font-mono text-xs uppercase tracking-wide text-muted-foreground">
             {publication.status}
           </span>
         </div>
@@ -114,7 +120,7 @@ const InPreparationCard = ({ publication }: { publication: InPreparationPublicat
         <p className="text-sm text-muted-foreground mt-1">{highlightName(publication.authors)}</p>
         <div className="mt-2 space-y-1">
           <p className="text-sm text-muted-foreground italic">{publication.journal}</p>
-          <span className="inline-flex items-center rounded-md border border-border bg-muted px-2 py-0.5 font-mono text-[0.65rem] uppercase tracking-wide text-muted-foreground">
+          <span className="inline-flex items-center rounded-md border border-border bg-muted px-2 py-0.5 font-mono text-xs uppercase tracking-wide text-muted-foreground">
             {publication.status}
           </span>
         </div>

@@ -198,7 +198,7 @@ function App() {
                       aria-controls={`panel-${tab.value}`}
                       tabIndex={activeTab === tab.value ? 0 : -1}
                       onClick={() => handleTabClick(tab.value)}
-                      className={`px-4 py-2 text-sm font-medium whitespace-nowrap focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary ${
+                      className={`px-4 py-3 text-sm font-medium whitespace-nowrap focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary ${
                         activeTab === tab.value
                           ? 'border-b-2 border-primary text-primary'
                           : 'text-muted-foreground hover:text-foreground hover:border-muted'
@@ -210,7 +210,7 @@ function App() {
                   <button
                     onClick={toggleTheme}
                     aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-                    className="ml-auto px-3 py-2 text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary"
+                    className="ml-auto px-3.5 py-3 text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary"
                   >
                     {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
                   </button>
