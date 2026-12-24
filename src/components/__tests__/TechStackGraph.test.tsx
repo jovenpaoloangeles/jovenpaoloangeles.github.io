@@ -76,7 +76,7 @@ describe('TechStackGraph', () => {
 });
 
 describe('TechStackGraph with prefers-reduced-motion', () => {
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => { vi.unstubAllGlobals(); });
 
   it('lays the graph out synchronously instead of animating', () => {
     vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('reduce'), addEventListener() {}, removeEventListener() {} }));
