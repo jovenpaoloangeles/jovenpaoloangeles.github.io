@@ -19,11 +19,7 @@ export function Header() {
     <div className="bg-card rounded-lg shadow-sm p-6">
       <div className="text-center">
         <ProfileCarousel />
-        <h1>
-          <span className="sr-only">Joven Paolo Angeles</span>
-          <img src="/brand/lockup.svg" alt="" width="1118" height="256" className="mx-auto h-auto w-56 dark:hidden" />
-          <img src="/brand/lockup-dark.svg" alt="" width="1118" height="256" className="mx-auto hidden h-auto w-56 dark:block" />
-        </h1>
+        <h1 className="font-mono font-medium uppercase tracking-[0.14em] leading-[1.05] text-[1.4rem] text-foreground">Joven Paolo Angeles</h1>
         <TypeAnimation
           sequence={sequence}
           wrapper="p"
