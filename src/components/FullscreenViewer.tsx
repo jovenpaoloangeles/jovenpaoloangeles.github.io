@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { X } from 'lucide-react';
 import { imageVariant } from '@/lib/images';
+import type { Gallery } from '@/content/galleries';
 
 // The viewer's whole state: closed (null) or open on one image of a gallery.
 // A single value makes "open with no gallery" unrepresentable.
-export type ViewerState = { title: string; images: string[]; index: number } | null;
+export type ViewerState = (Gallery & { index: number }) | null;
 
 interface FullscreenViewerProps {
   state: ViewerState;
@@ -49,7 +50,7 @@ export function FullscreenViewer({ state, onChange }: FullscreenViewerProps) {
       aria-label={state ? `${state.title} gallery` : undefined}
       onClose={() => onChange(null)}
       onClick={(e) => e.target === e.currentTarget && onChange(null)}
-      className="fixed inset-0 !m-0 h-dvh max-h-none w-screen max-w-none items-center justify-center bg-black/80 p-0 backdrop:bg-transparent open:flex"
+      className="fixed inset-0 !m-0 h-dvh max-h-none w-screen max-w-none flex-col items-center justify-center gap-3 bg-black/90 p-0 backdrop:bg-transparent open:flex"
     >
       {state && (
         <>
@@ -66,9 +67,16 @@ export function FullscreenViewer({ state, onChange }: FullscreenViewerProps) {
             key={state.index}
             src={imageVariant(state.images[state.index], 'large')}
             alt={`${state.title}, image ${state.index + 1} of ${state.images.length}`}
-            className="max-h-[90vh] max-w-[90vw] object-contain animate-in fade-in duration-200 motion-reduce:animate-none"
+            className="max-h-[min(78vh,calc(100dvh-9rem))] max-w-[90vw] object-contain animate-in fade-in duration-200 motion-reduce:animate-none"
             decoding="async"
           />
+          {/* Touch screens have no hover, so this is where they read about the gallery. */}
+          <div className="max-w-xl px-6 text-center text-sm text-gray-300">
+            <p className="font-semibold text-white">
+              {state.title} <span className="font-normal text-gray-300">· {state.index + 1} of {state.images.length}</span>
+            </p>
+            <p className="mt-1">{state.description}</p>
+          </div>
         </>
       )}
     </dialog>

@@ -13,7 +13,7 @@ npm run dev       # Start dev server at http://localhost:5173
 npm run build     # Production build → ./dist/
 npm run preview   # Preview production build locally
 npm run lint      # Run ESLint
-npm test          # Run Vitest frontend tests (ChatbotWidget, FullscreenViewer, TechStack family, content pipeline, RecentActivities, Projects, Awards, useTheme, and utils suites)
+npm test          # Run Vitest frontend tests (ChatbotWidget, FullscreenViewer, GalleryTile, TechStack family, content pipeline, RecentActivities, Projects, Awards, useTheme, and utils suites)
 npm run test:edge # Run Deno edge function tests (requires Deno installed)
 npm run verify    # Everything CI runs, in CI order; run before pushing
 npm run thumbs:generate # After adding gallery images: builds public/thumbs and public/large

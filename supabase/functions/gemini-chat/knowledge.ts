@@ -94,11 +94,11 @@ export const KNOWLEDGE = [
   "- Street: Capturing the essence of urban life.",
   "",
   "## Creative coding",
-  "- FloraWeave: A generative art project exploring the organic complexity of floral patterns, developed through unique algorithmic processes that mimic the randomness and beauty found in nature.",
-  "- Mondrian: Inspired by Piet Mondrian, this series transforms his geometric abstraction style into a digital form, using randomized algorithms to generate dynamic compositions that honor his iconic approach.",
-  "- SigilCraft: Exploring the symbolic meanings behind runes, this project uses vibrant colors and patterns to reinterpret these ancient symbols in a modern digital context.",
   "- Skin of Code: This project dives into the world of textures, creating intricate patterns and surfaces through generative algorithms that mimic various tactile experiences.",
   "- Drift Cycle: A time-based visual art piece that illustrates the passage of time through oscillating wave patterns, providing a visual rhythm that mirrors the concept of a clock.",
+  "- Mondrian: Inspired by Piet Mondrian, this series transforms his geometric abstraction style into a digital form, using randomized algorithms to generate dynamic compositions that honor his iconic approach.",
+  "- SigilCraft: Signs inspired by runes, reinterpreting these ancient symbols as black-and-white patterns in a modern digital context.",
+  "- FloraWeave: A generative art project exploring the organic complexity of floral patterns, developed through unique algorithmic processes that mimic the randomness and beauty found in nature.",
   "",
   "## Tech stack",
   "- Scientific Computing & Research: Python, JupyterLab, Pandas, NumPy, MATLAB, R, SciPy, matplotlib, Plotly, LaTeX, PyTorch, scikit-learn, OpenCV",
@@ -187,9 +187,9 @@ export const KNOWLEDGE = [
   "- [[card:gallery:minimalism]] Minimalism",
   "- [[card:gallery:series]] Series",
   "- [[card:gallery:street]] Street",
-  "- [[card:gallery:floraweave]] FloraWeave",
+  "- [[card:gallery:skin-of-code]] Skin of Code",
+  "- [[card:gallery:drift-cycle]] Drift Cycle",
   "- [[card:gallery:mondrian]] Mondrian",
   "- [[card:gallery:sigilcraft]] SigilCraft",
-  "- [[card:gallery:skin-of-code]] Skin of Code",
-  "- [[card:gallery:drift-cycle]] Drift Cycle"
+  "- [[card:gallery:floraweave]] FloraWeave"
 ].join("\n");

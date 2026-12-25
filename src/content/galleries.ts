@@ -115,14 +115,25 @@ export const PHOTO_GALLERIES: Gallery[] = [
   }
 ];
 
+// Strongest work first.
 export const CREATIVE_GALLERIES: Gallery[] = [
   {
-    title: 'FloraWeave',
+    title: 'Skin of Code',
     images: [
-      '/creative_coding/Flowers/flowers1590372371741.png',
-      '/creative_coding/Flowers/screen-0310.png'
+      '/creative_coding/Textures/sketch_200525a_1590394972841.png',
+      '/creative_coding/Textures/texture_1590395011079.png',
+      '/creative_coding/Textures/texture_1590395016662.png'
     ],
-    description: 'A generative art project exploring the organic complexity of floral patterns, developed through unique algorithmic processes that mimic the randomness and beauty found in nature.'
+    description: 'This project dives into the world of textures, creating intricate patterns and surfaces through generative algorithms that mimic various tactile experiences.'
+  },
+  {
+    title: 'Drift Cycle',
+    images: [
+      '/creative_coding/Waveclock/waveclock1590457783786.png',
+      '/creative_coding/Waveclock/waveclock1590458552313.png',
+      '/creative_coding/Waveclock/waveclock1590458572198.png'
+    ],
+    description: 'A time-based visual art piece that illustrates the passage of time through oscillating wave patterns, providing a visual rhythm that mirrors the concept of a clock.'
   },
   {
     title: 'Mondrian',
@@ -142,24 +153,14 @@ export const CREATIVE_GALLERIES: Gallery[] = [
       '/creative_coding/Runes/DifferentColorRunes4158.png',
       '/creative_coding/Runes/DifferentColorRunes5632.png'
     ],
-    description: 'Exploring the symbolic meanings behind runes, this project uses vibrant colors and patterns to reinterpret these ancient symbols in a modern digital context.'
+    description: 'Signs inspired by runes, reinterpreting these ancient symbols as black-and-white patterns in a modern digital context.'
   },
   {
-    title: 'Skin of Code',
+    title: 'FloraWeave',
     images: [
-      '/creative_coding/Textures/sketch_200525a_1590394972841.png',
-      '/creative_coding/Textures/texture_1590395011079.png',
-      '/creative_coding/Textures/texture_1590395016662.png'
+      '/creative_coding/Flowers/flowers1590372371741.png',
+      '/creative_coding/Flowers/screen-0310.png'
     ],
-    description: 'This project dives into the world of textures, creating intricate patterns and surfaces through generative algorithms that mimic various tactile experiences.'
-  },
-  {
-    title: 'Drift Cycle',
-    images: [
-      '/creative_coding/Waveclock/waveclock1590457783786.png',
-      '/creative_coding/Waveclock/waveclock1590458552313.png',
-      '/creative_coding/Waveclock/waveclock1590458572198.png'
-    ],
-    description: 'A time-based visual art piece that illustrates the passage of time through oscillating wave patterns, providing a visual rhythm that mirrors the concept of a clock.'
+    description: 'A generative art project exploring the organic complexity of floral patterns, developed through unique algorithmic processes that mimic the randomness and beauty found in nature.'
   }
 ];

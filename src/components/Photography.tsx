@@ -30,7 +30,7 @@ export function Photography() {
             key={category.title}
             {...category}
             index={categoryIndex}
-            onOpen={() => setViewer({ title: category.title, images: category.images, index: 0 })}
+            onOpen={(index) => setViewer({ ...category, index })}
           />
         ))}
       </div>

@@ -1,0 +1,31 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { GalleryTile } from '../GalleryTile';
+
+const open = () => {
+  const onOpen = vi.fn();
+  render(<GalleryTile title="Street" description="" images={['/a.webp', '/b.webp', '/c.webp']} index={0} onOpen={onOpen} />);
+  act(() => { vi.advanceTimersByTime(5000); });
+  fireEvent.click(screen.getByRole('button', { name: /open the street gallery/i }));
+  return onOpen;
+};
+
+describe('GalleryTile', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.stubGlobal('IntersectionObserver', class { observe() {} unobserve() {} disconnect() {} });
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
+
+  it('opens on the image it is showing', () => {
+    expect(open()).toHaveBeenCalledWith(1);
+  });
+
+  it('holds still under reduced motion', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    expect(open()).toHaveBeenCalledWith(0);
+  });
+});

@@ -23,6 +23,7 @@ export function CreativeCoding() {
           <h2 className="font-display tracking-tight leading-[1.05] text-[length:var(--step-h2)] text-foreground">Creative Coding Portfolio</h2>
         </div>
       </div>
+      <p className="!mt-3 text-sm text-muted-foreground">Generative art written in Processing.</p>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {CREATIVE_GALLERIES.map((project, projectIndex) => (
@@ -30,7 +31,7 @@ export function CreativeCoding() {
             key={project.title}
             {...project}
             index={projectIndex}
-            onOpen={() => setViewer({ title: project.title, images: project.images, index: 0 })}
+            onOpen={(index) => setViewer({ ...project, index })}
           />
         ))}
       </div>
