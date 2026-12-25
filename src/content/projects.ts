@@ -91,9 +91,9 @@ export const PROJECTS: Project[] = [
     group: 'personal',
     url: 'https://jovenpaoloangeles.github.io/philippine-wfh-optimizer/',
     description:
-      'Combines Philippine holidays with your leave credits and work-from-home days to find the longest breaks. It runs in your browser, with no login.',
+      'I made this to plan my days ahead. It places leave and compensatory time off (CTO) credits around Philippine holidays and work-from-home days, to get the most non-working days out of them. It runs in your browser, with no login.',
     stack: 'TypeScript · React · shadcn/ui · Tailwind CSS',
-    ctaLabel: 'Plan long weekends',
+    ctaLabel: 'Plan your days off',
     media: { src: '/projects/wfh-optimizer.webp', alt: 'Calendar in the WFH Optimizer with holidays, a leave day, and a work-from-home day marked', kind: 'screenshot' },
   },
   {
@@ -101,7 +101,7 @@ export const PROJECTS: Project[] = [
     group: 'personal',
     url: 'https://jovenpaoloangeles.github.io/puzzle-a-day/',
     description:
-      'Shows a solution to the DragonFjord A-Puzzle-A-Day board for each day, and how many solutions exist. The answers are worked out in advance with Algorithm X.',
+      'For people who bought our 3D-printed Puzzle-A-Day, based on the DragonFjord board. If you give up on the day\'s puzzle, you can see the solution here. The answers are worked out in advance with Algorithm X.',
     stack: 'TypeScript · Python · React · Vite',
     ctaLabel: "See today's solution",
     media: { src: '/projects/puzzle-a-day.webp', alt: 'Puzzle board filled with colored pieces', kind: 'screenshot' },
