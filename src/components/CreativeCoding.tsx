@@ -3,11 +3,13 @@ import { motion } from 'framer-motion';
 import { Code } from 'lucide-react';
 import { GalleryTile } from './GalleryTile';
 import { FullscreenViewer, type ViewerState } from './FullscreenViewer';
+import { LiveSketch, type LiveState } from './LiveSketch';
 import { CREATIVE_GALLERIES } from '@/content/galleries';
 import { reveal } from '@/lib/motion';
 
 export function CreativeCoding() {
   const [viewer, setViewer] = useState<ViewerState>(null);
+  const [live, setLive] = useState<LiveState>(null);
 
   return (
     <motion.div
@@ -23,20 +25,22 @@ export function CreativeCoding() {
           <h2 className="font-display tracking-tight leading-[1.05] text-[length:var(--step-h2)] text-foreground">Creative Coding Portfolio</h2>
         </div>
       </div>
-      <p className="!mt-3 text-sm text-muted-foreground">Generative art written in Processing.</p>
+      <p className="!mt-3 text-sm text-muted-foreground">Generative art written in Processing. Press Play to try a live version.</p>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {CREATIVE_GALLERIES.map((project, projectIndex) => (
+        {CREATIVE_GALLERIES.map(({ sketch, ...project }, projectIndex) => (
           <GalleryTile
             key={project.title}
             {...project}
             index={projectIndex}
             onOpen={(index) => setViewer({ ...project, index })}
+            onPlay={sketch && (() => setLive({ title: project.title, sketch }))}
           />
         ))}
       </div>
 
       <FullscreenViewer state={viewer} onChange={setViewer} />
+      <LiveSketch state={live} onClose={() => setLive(null)} />
 
       <div className="text-center">
         <p className="text-muted-foreground text-sm">

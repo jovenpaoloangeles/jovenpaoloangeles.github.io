@@ -1,7 +1,11 @@
+import type { SketchId } from '@/lib/sketches';
+
 export interface Gallery {
   title: string;
   images: string[];
   description: string;
+  /** The live version, if there is one. */
+  sketch?: SketchId;
 }
 
 export const PHOTO_GALLERIES: Gallery[] = [
@@ -119,6 +123,7 @@ export const PHOTO_GALLERIES: Gallery[] = [
 export const CREATIVE_GALLERIES: Gallery[] = [
   {
     title: 'Skin of Code',
+    sketch: 'skin',
     images: [
       '/creative_coding/Textures/sketch_200525a_1590394972841.png',
       '/creative_coding/Textures/texture_1590395011079.png',
@@ -128,11 +133,13 @@ export const CREATIVE_GALLERIES: Gallery[] = [
   },
   {
     title: 'Voronoi',
+    sketch: 'voronoi',
     images: ['/creative_coding/Voronoi.png'],
     description: 'A plane split into cells, each holding the points nearest to its own seed. Materials scientists use the same geometry to model the grains in a metal.'
   },
   {
     title: 'SigilCraft',
+    sketch: 'sigils',
     images: [
       '/creative_coding/Runes/DifferentColorRunes1202.png',
       '/creative_coding/Runes/DifferentColorRunes4158.png',
@@ -142,6 +149,7 @@ export const CREATIVE_GALLERIES: Gallery[] = [
   },
   {
     title: 'FloraWeave',
+    sketch: 'flora',
     images: [
       '/creative_coding/Flowers/flowers1590372371741.png',
       '/creative_coding/Flowers/screen-0310.png'

@@ -49,7 +49,7 @@ export function buildKnowledge(aboutTsx: string): string {
       `- ${a.title}: ${a.achievement ?? a.achievements?.join('; ')}`)),
     section('Photography exhibitions', AWARDS.photography.exhibitions.map((e) => `- ${e.title}: ${e.details}`)),
     section('Photography galleries', PHOTO_GALLERIES.map((g) => `- ${g.title}: ${g.description}`)),
-    section('Creative coding', CREATIVE_GALLERIES.map((g) => `- ${g.title}: ${g.description}`)),
+    section('Creative coding', CREATIVE_GALLERIES.map((g) => `- ${g.title}: ${g.description}${g.sketch ? ' Press Play on its tile for a live version that reacts to the cursor.' : ''}`)),
     section('Tech stack', TECHSTACK_DOMAINS.map((d) =>
       `- ${d.name}: ${tools[d.id].map((t) => t.name).join(', ')}`)),
     section('Activity timeline, newest first', [...activities]

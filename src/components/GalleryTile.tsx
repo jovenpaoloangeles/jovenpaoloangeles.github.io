@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
+import { Play } from 'lucide-react';
 import Carousel from './Carousel';
 import { reveal } from '@/lib/motion';
 
@@ -10,9 +11,11 @@ interface GalleryTileProps {
   index: number;
   /** Called with the image on show. */
   onOpen: (imageIndex: number) => void;
+  /** Opens the live version. Leave out for galleries without one. */
+  onPlay?: () => void;
 }
 
-export function GalleryTile({ title, description, images, index, onOpen }: GalleryTileProps) {
+export function GalleryTile({ title, description, images, index, onOpen, onPlay }: GalleryTileProps) {
   const [shown, setShown] = useState(0);
   return (
     <motion.div
@@ -37,6 +40,16 @@ export function GalleryTile({ title, description, images, index, onOpen }: Galle
         aria-label={`Open the ${title} gallery, ${images.length} images`}
         className="absolute inset-0 rounded-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-white"
       />
+      {onPlay && (
+        <button
+          type="button"
+          onClick={onPlay}
+          aria-label={`Play with ${title}`}
+          className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-sm font-medium text-black shadow transition-colors hover:bg-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+        >
+          <Play className="h-3.5 w-3.5 fill-current" aria-hidden /> Play
+        </button>
+      )}
     </motion.div>
   );
 }

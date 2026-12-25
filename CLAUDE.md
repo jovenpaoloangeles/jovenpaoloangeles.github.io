@@ -13,7 +13,7 @@ npm run dev       # Start dev server at http://localhost:5173
 npm run build     # Production build → ./dist/
 npm run preview   # Preview production build locally
 npm run lint      # Run ESLint
-npm test          # Run Vitest frontend tests (ChatbotWidget, FullscreenViewer, GalleryTile, TechStack family, content pipeline, RecentActivities, Projects, Awards, useTheme, and utils suites)
+npm test          # Run Vitest frontend tests (ChatbotWidget, FullscreenViewer, GalleryTile, TechStack family, content pipeline, RecentActivities, Projects, Awards, useTheme, sketches, and utils suites)
 npm run test:edge # Run Deno edge function tests (requires Deno installed)
 npm run verify    # Everything CI runs, in CI order; run before pushing
 npm run thumbs:generate # After adding gallery images: builds public/thumbs and public/large
@@ -42,6 +42,10 @@ Originals sit in `public/photography` and `public/creative_coding`, but the site
 ### Projects Tab
 
 `projects.ts` groups projects into Work and Personal (`PROJECT_GROUPS`). A project's `role` is optional: leave it out until the owner has said what he did. Pictures are 960x600 WebP screenshots in `public/projects`, or logos shown whole on white. The chat reads the same data, so run `npm run chat:knowledge` after a change.
+
+### Live Sketches
+
+Creative Coding tiles with a `sketch` get a Play button, which opens `LiveSketch.tsx`. The drawings are pure functions of a `Scene` in `src/lib/sketches.ts`, rebuilt by eye from the stills: the original Processing files are not in the repo, and the dialog says so. A sketch moves only while the visitor does. Draw many small paths, not one huge one, which is far slower. Pieces made from tutorials stay off the page by the owner's choice (Drift Cycle, Mondrian).
 
 ### Dotted Background
 

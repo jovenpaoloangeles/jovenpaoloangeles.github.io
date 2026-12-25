@@ -16,7 +16,7 @@ export interface NextTest { setting: number; why: 'explore' | 'refine' }
 const SETTINGS = Array.from({ length: 101 }, (_, i) => i);
 
 /** mulberry32: small seeded random numbers, 0 to 1. */
-function random(seed: number) {
+export function random(seed: number) {
   let a = seed;
   return () => {
     a = (a + 0x6d2b79f5) | 0;

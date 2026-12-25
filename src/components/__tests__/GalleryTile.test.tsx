@@ -24,6 +24,18 @@ describe('GalleryTile', () => {
     expect(open()).toHaveBeenCalledWith(1);
   });
 
+  it('offers Play only when there is a live version', () => {
+    const onPlay = vi.fn();
+    const onOpen = vi.fn();
+    const tile = { title: 'Street', description: '', images: ['/a.webp'], index: 0, onOpen };
+    const { rerender } = render(<GalleryTile {...tile} />);
+    expect(screen.queryByRole('button', { name: 'Play with Street' })).not.toBeInTheDocument();
+    rerender(<GalleryTile {...tile} onPlay={onPlay} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Play with Street' }));
+    expect(onPlay).toHaveBeenCalledOnce();
+    expect(onOpen).not.toHaveBeenCalled();
+  });
+
   it('holds still under reduced motion', () => {
     vi.stubGlobal('matchMedia', () => ({ matches: true }));
     expect(open()).toHaveBeenCalledWith(0);
