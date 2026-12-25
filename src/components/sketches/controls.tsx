@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react';
 
-export function Button({ children, onClick, pressed }: { children: ReactNode; onClick: () => void; pressed?: boolean }) {
+export function Button({ children, onClick, pressed, disabled }: { children: ReactNode; onClick: () => void; pressed?: boolean; disabled?: boolean }) {
   return (
     <button
       type="button"
       onClick={onClick}
       aria-pressed={pressed}
-      className={`rounded-full px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black ${
+      disabled={disabled}
+      className={`rounded-full disabled:opacity-40 px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black ${
         pressed ? 'bg-white text-black' : 'bg-white/10 text-white hover:bg-white/20'
       }`}
     >
