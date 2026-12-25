@@ -130,6 +130,10 @@
 /* Not where text sits on a solid or dark surface: there the halo only blurs it. */
 .see-through :is(.bg-primary, .text-white, dialog, [role="dialog"]) { text-shadow: none; }
 
+/* Eases in over the 4rem of padding above a tile's title, so light pictures show no edge.
+   The title always sits on at least 60% black, however tall the caption grows. */
+.caption-shade { background: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.08) 1rem, rgb(0 0 0 / 0.25) 2rem, rgb(0 0 0 / 0.45) 3rem, rgb(0 0 0 / 0.6) 4rem, rgb(0 0 0 / 0.85)); }
+
 /* Chat "thinking" dots: a small version of the background's wave. */
 .chat-dot { opacity: .45; animation: chat-wave 1.4s ease-in-out infinite; }
 @keyframes chat-wave {

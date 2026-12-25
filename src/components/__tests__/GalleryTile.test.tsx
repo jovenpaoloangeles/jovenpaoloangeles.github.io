@@ -36,6 +36,21 @@ describe('GalleryTile', () => {
     expect(onOpen).not.toHaveBeenCalled();
   });
 
+  it('holds still while paused', () => {
+    const onOpen = vi.fn();
+    render(<GalleryTile title="Street" description="" images={['/a.webp', '/b.webp']} index={0} paused onOpen={onOpen} />);
+    act(() => { vi.advanceTimersByTime(20000); });
+    fireEvent.click(screen.getByRole('button', { name: /open the street gallery/i }));
+    expect(onOpen).toHaveBeenCalledWith(0);
+  });
+
+  it('loads one picture ahead, not the whole gallery', () => {
+    const { container } = render(<GalleryTile title="Street" description="" images={['/a.webp', '/b.webp', '/c.webp', '/d.webp']} index={0} onOpen={vi.fn()} />);
+    expect(container.querySelectorAll('img')).toHaveLength(2);
+    act(() => { vi.advanceTimersByTime(5000); });
+    expect(container.querySelectorAll('img')).toHaveLength(3);
+  });
+
   it('holds still under reduced motion', () => {
     vi.stubGlobal('matchMedia', () => ({ matches: true }));
     expect(open()).toHaveBeenCalledWith(0);

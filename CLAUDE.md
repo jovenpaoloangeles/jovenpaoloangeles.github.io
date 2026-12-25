@@ -37,7 +37,7 @@ TypeScript interfaces for content shapes live in `src/components/types.ts` and `
 
 ### Gallery Images
 
-Originals sit in `public/photography` and `public/creative_coding`, but the site never loads them: `imageVariant()` (`src/lib/images.ts`) maps to `thumbs/` (720px, tiles) and `large/` (2000px, viewer). `FullscreenViewer` is a native `<dialog>`; keep it mounted while closed so focus returns to the tile. Tile captions are hover/focus-only by the owner's choice.
+Originals sit in `public/photography` and `public/creative_coding`, but the site never loads them: `imageVariant()` (`src/lib/images.ts`) maps to `thumbs/` (720px, tiles) and `large/` (2000px, viewer). `FullscreenViewer` is a native `<dialog>`; keep it mounted while closed so focus returns to the tile. While open it holds one extra history entry, so Back closes it instead of leaving the tab. Tiles load one picture ahead of their slideshow, not the whole gallery. Tile captions are hover/focus-only by the owner's choice.
 
 ### Projects Tab
 

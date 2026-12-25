@@ -36,4 +36,34 @@ describe('FullscreenViewer', () => {
     expect(screen.getByText('· 2 of 3')).toBeInTheDocument();
     expect(screen.getByText(description)).toBeInTheDocument();
   });
+
+  it('moves on a sideways swipe, but not on a scroll or a pinch', () => {
+    const onChange = vi.fn();
+    render(<FullscreenViewer state={{ title: 'Street', description, images, index: 0 }} onChange={onChange} />);
+    const img = screen.getByRole('img');
+    const drag = (from: number[][], to: number[]) => {
+      const touch = ([clientX, clientY]: number[]) => ({ clientX, clientY });
+      fireEvent.touchStart(img, { touches: from.map(touch) });
+      fireEvent.touchEnd(img, { changedTouches: [touch(to)] });
+    };
+    drag([[300, 400]], [290, 200]);
+    drag([[300, 400], [100, 400]], [200, 400]);
+    expect(onChange).not.toHaveBeenCalled();
+    drag([[300, 400]], [100, 410]);
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ index: 1 }));
+    drag([[100, 400]], [300, 410]);
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ index: 2 }));
+  });
+
+  it('adds one history entry while open and takes it off when closed', () => {
+    const push = vi.spyOn(window.history, 'pushState');
+    const back = vi.spyOn(window.history, 'back').mockImplementation(() => {});
+    const at = (index: number) => <FullscreenViewer state={{ title: 'Street', description, images, index }} onChange={vi.fn()} />;
+    const { rerender } = render(at(0));
+    rerender(at(1));
+    expect(push).toHaveBeenCalledOnce();
+    rerender(<FullscreenViewer state={null} onChange={vi.fn()} />);
+    expect(back).toHaveBeenCalledOnce();
+    vi.restoreAllMocks();
+  });
 });

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { imageVariant } from '@/lib/images';
 
 interface CarouselProps {
@@ -7,14 +7,18 @@ interface CarouselProps {
   /** The image on show. The tile owns it, so opening the viewer starts on the same one. */
   index: number;
   onIndexChange: React.Dispatch<React.SetStateAction<number>>;
+  paused?: boolean;
 }
 
-const Carousel: React.FC<CarouselProps> = ({ images, size, index: currentImageIndex, onIndexChange }) => {
+const Carousel: React.FC<CarouselProps> = ({ images, size, index: currentImageIndex, onIndexChange, paused }) => {
   const carouselRef = useRef<HTMLDivElement | null>(null);
   const isVisible = useRef(true);
+  // Pictures join the page one ahead of the slideshow, so a tile never downloads its whole gallery up front.
+  const [furthest, setFurthest] = useState(currentImageIndex);
+  if (currentImageIndex > furthest) setFurthest(currentImageIndex);
 
   useEffect(() => {
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    if (paused || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
 
     // Set up intersection observer to pause carousel when not visible
     const observer = new IntersectionObserver(
@@ -43,11 +47,11 @@ const Carousel: React.FC<CarouselProps> = ({ images, size, index: currentImageIn
       clearInterval(interval);
       observer.disconnect();
     };
-  }, [images.length, onIndexChange]);
+  }, [images.length, onIndexChange, paused]);
 
   return (
     <div ref={carouselRef} className="relative w-full h-full overflow-hidden">
-      {images.map((image, index) => (
+      {images.slice(0, furthest + 2).map((image, index) => (
         <div
           key={index}
           className={`absolute inset-0 transition-opacity duration-1000 ${
