@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { random } from './peak-game';
-import { areaAndCenter, voronoiCell } from './sketches';
+import { areaAndCenter, voronoiCell } from './voronoi';
 
 describe('voronoiCell', () => {
   const rnd = random(3);

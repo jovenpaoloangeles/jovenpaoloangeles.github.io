@@ -25,7 +25,7 @@ export function CreativeCoding() {
           <h2 className="font-display tracking-tight leading-[1.05] text-[length:var(--step-h2)] text-foreground">Creative Coding Portfolio</h2>
         </div>
       </div>
-      <p className="!mt-3 text-sm text-muted-foreground">Generative art written in Processing. Press Play to try a live version.</p>
+      <p className="!mt-3 text-sm text-muted-foreground">Pieces made with code. Press Play to try them.</p>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {CREATIVE_GALLERIES.map(({ sketch, ...project }, projectIndex) => (

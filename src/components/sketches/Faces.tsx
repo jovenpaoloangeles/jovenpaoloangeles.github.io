@@ -188,11 +188,11 @@ function Stage({ faces, device, blended, onBlend }: { faces: Stroke[][]; device:
       render(faces.map((_, i) => {
         const place = placeFace(i, chance[i], grid, view.w, view.h, cursor, gather);
         // A face starts over as the cursor reaches it.
-        const isClose = place.zoom > 2.6 && !place.blend;
+        const isClose = place.zoom > 1.7 && !place.blend;
         if (isClose && !close[i]) drawn[i] = 0;
         close[i] = Number(isClose);
         drawn[i] += dt;
-        const near = Math.min(1, (place.zoom - 1) / 2);
+        const near = Math.min(1, (place.zoom - 1));
         // Fade early: 1,670 large faces at full strength would be a white blur.
         const fade = Math.min(1, place.blend * 6);
         return {

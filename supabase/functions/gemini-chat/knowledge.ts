@@ -94,10 +94,10 @@ export const KNOWLEDGE = [
   "- Street: Capturing the essence of urban life.",
   "",
   "## Creative coding",
-  "- Skin of Code: This project dives into the world of textures, creating intricate patterns and surfaces through generative algorithms that mimic various tactile experiences. Press Play on its tile for a live version that reacts to the cursor.",
+  "- 1,670 Faces: A crowd of faces, each drawn by someone in the Philippines in under 20 seconds. Laid on top of each other, they turn out to be smiling. Drawings from Quick, Draw! by Google, CC BY 4.0. Press Play on its tile for a live version that reacts to the cursor.",
+  "- Hot Spots: How surface-enhanced Raman scattering (SERS) works, from my research on gold nanoparticles. Light piles up between gold particles, and a molecule there sends out millions of times more signal. The field is calculated live with a simplified 2D model. Press Play on its tile for a live version that reacts to the cursor.",
+  "- Loom: Draw a thread and a symmetry rule repeats it across the whole cloth. Inspired by research I worked on about symmetry in Cordillera textiles, but the patterns are random or yours, not traditional designs. Press Play on its tile for a live version that reacts to the cursor.",
   "- Voronoi: A plane split into cells, each holding the points nearest to its own seed. Materials scientists use the same geometry to model the grains in a metal. Press Play on its tile for a live version that reacts to the cursor.",
-  "- SigilCraft: Signs inspired by runes, reinterpreting these ancient symbols as black-and-white patterns in a modern digital context. Press Play on its tile for a live version that reacts to the cursor.",
-  "- FloraWeave: A generative art project exploring the organic complexity of floral patterns, developed through unique algorithmic processes that mimic the randomness and beauty found in nature. Press Play on its tile for a live version that reacts to the cursor.",
   "",
   "## Tech stack",
   "- Scientific Computing & Research: Python, JupyterLab, Pandas, NumPy, MATLAB, R, SciPy, matplotlib, Plotly, LaTeX, PyTorch, scikit-learn, OpenCV",
@@ -186,8 +186,8 @@ export const KNOWLEDGE = [
   "- [[card:gallery:minimalism]] Minimalism",
   "- [[card:gallery:series]] Series",
   "- [[card:gallery:street]] Street",
-  "- [[card:gallery:skin-of-code]] Skin of Code",
-  "- [[card:gallery:voronoi]] Voronoi",
-  "- [[card:gallery:sigilcraft]] SigilCraft",
-  "- [[card:gallery:floraweave]] FloraWeave"
+  "- [[card:gallery:1-670-faces]] 1,670 Faces",
+  "- [[card:gallery:hot-spots]] Hot Spots",
+  "- [[card:gallery:loom]] Loom",
+  "- [[card:gallery:voronoi]] Voronoi"
 ].join("\n");

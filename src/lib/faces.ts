@@ -42,13 +42,13 @@ export function placeFace(i: number, chance: number, grid: Grid, w: number, h: n
   const dx = homeX - cursor.x;
   const dy = homeY - cursor.y;
   const away = Math.hypot(dx, dy) || 1;
-  const reach = grid.cell * 5.2;
-  const more = cursor.strength * (Math.min(5.5, Math.max(3.8, 88 / grid.cell)) - 1);
+  const reach = grid.cell * 3.6;
+  const more = cursor.strength * (Math.min(2.8, Math.max(2.1, 44 / grid.cell)) - 1);
   const near = clamp01(1 - away / reach);
   const zoom = 1 + more * smooth(near);
   // Each face is pushed out by all the growth between it and the cursor, so the
   // crowd parts without anyone standing in front. Farther out it squeezes up.
-  const relax = grid.cell * 26;
+  const relax = grid.cell * 12;
   const pushed = more * reach * (0.5 - (near ** 3 - near ** 4 / 2)) * Math.exp(-Math.max(0, away - reach) / relax);
   const squeeze = away > reach ? 1 - pushed / relax : 1;
   const blend = smooth(clamp01(gather * 1.6 - 0.6 * chance));

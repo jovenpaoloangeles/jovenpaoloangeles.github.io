@@ -13,7 +13,7 @@ npm run dev       # Start dev server at http://localhost:5173
 npm run build     # Production build → ./dist/
 npm run preview   # Preview production build locally
 npm run lint      # Run ESLint
-npm test          # Run Vitest frontend tests (ChatbotWidget, FullscreenViewer, GalleryTile, TechStack family, content pipeline, RecentActivities, Projects, Awards, useTheme, sketches, and utils suites)
+npm test          # Run Vitest frontend tests (ChatbotWidget, FullscreenViewer, GalleryTile, TechStack family, content pipeline, RecentActivities, Projects, Awards, useTheme, live pieces, and utils suites)
 npm run test:edge # Run Deno edge function tests (requires Deno installed)
 npm run verify    # Everything CI runs, in CI order; run before pushing
 npm run thumbs:generate # After adding gallery images: builds public/thumbs and public/large
@@ -43,9 +43,13 @@ Originals sit in `public/photography` and `public/creative_coding`, but the site
 
 `projects.ts` groups projects into Work and Personal (`PROJECT_GROUPS`). A project's `role` is optional: leave it out until the owner has said what he did. Pictures are 960x600 WebP screenshots in `public/projects`, or logos shown whole on white. The chat reads the same data, so run `npm run chat:knowledge` after a change.
 
-### Live Sketches
+### Live Pieces
 
-Creative Coding tiles with a `sketch` get a Play button, which opens `LiveSketch.tsx`. The drawings are pure functions of a `Scene` in `src/lib/sketches.ts`, rebuilt by eye from the stills: the original Processing files are not in the repo, and the dialog says so. A sketch moves only while the visitor does. Draw many small paths, not one huge one, which is far slower. Pieces made from tutorials stay off the page by the owner's choice (Drift Cycle, Mondrian).
+Creative Coding tiles with a `sketch` get a Play button. `LiveSketch.tsx` is the dialog; each piece in `src/components/sketches/` downloads when first played. Only the owner's own work goes on this page: pieces adapted from tutorials or other people's code were removed at his request.
+- `stage.ts`: `useGpu()` and `startLoop()`, which draws only while the visitor does something. Faces and Hot Spots use WebGPU and fall back to a 2D canvas; keep both working. Headless Chromium with a software adapter (`--enable-unsafe-webgpu --use-webgpu-adapter=swiftshader --enable-features=Vulkan`) loses the device as soon as it draws to a canvas, so a screenshot shows the fallback and proves nothing about WebGPU. To test the shaders there, replace `GPUCanvasContext.getCurrentTexture` with an offscreen texture and read its pixels back.
+- **Faces**: `public/sketches/faces.json` is built by `scripts/build-faces.mjs`. A person looked at every drawing; do the same before adding more. The CC BY credit must stay.
+- **Hot Spots** (`src/lib/sers.ts`): a real quasi-static solution for coupled gold shapes, checked in the tests against perfect metal and a separate boundary-element code. The shader repeats `unwrap()` and `fieldAt()`; change them together.
+- **Loom** (`src/lib/loom.ts`): never add real Cordillera designs.
 
 ### Dotted Background
 

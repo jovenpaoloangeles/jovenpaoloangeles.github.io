@@ -1,14 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  BANDS, MAX_BEADS, MIN_GAP, ORDERS, RADIUS, REACH, SHIFTS,
-  enhancement, intensity, keepApart, ramanCounts, solveField, type Field, type Point,
+  BANDS, MAX_BEADS, ORDERS, SHAPES, SHIFTS,
+  clearance, enhancement, freeMolecule, gapBetween, intensity, moveBead, ramanCounts, solveField,
+  type Bead, type Field, type Kind, type Point,
 } from '@/lib/sers';
 import { Button, Caption } from './controls';
 import { ease, fit, position, stageClass, startLoop, useGpu, type Loop } from './stage';
 
 const REST = 5000; // the detector keeps counting this long after the last move
 const VIEW = { w: 230, h: 165 }; // nanometres that always fit
-const START = { beads: [{ x: -46, y: 14 }, { x: 40, y: 14 }], molecule: { x: -6, y: -56 } };
+const START: { beads: Bead[]; molecule: Point } = {
+  beads: [{ x: -46, y: 14, kind: 'sphere', turn: 0 }, { x: 40, y: 14, kind: 'sphere', turn: 0 }],
+  molecule: { x: -6, y: -56 },
+};
+const KINDS = START.beads.map((b) => b.kind);
 const FLOOR = 60; // the detector's scale never zooms in further than this many counts
 
 /** Light from dark to hot, by log₁₀ of the intensity. */
@@ -29,13 +34,15 @@ type Renderer = (field: Field, view: View) => void;
 const SHADER = /* wgsl */ `
 struct Scene { size: vec2f, scale: f32, beads: f32, light: vec2f, pad: vec2f }
 @group(0) @binding(0) var<uniform> scene: Scene;
-@group(0) @binding(1) var<storage, read> beads: array<vec2f>;
+struct Bead { at: vec2f, turned: vec2f, bend: vec2f, pad: vec2f }
+@group(0) @binding(1) var<storage, read> beads: array<Bead>;
 @group(0) @binding(2) var<storage, read> terms: array<vec4f>;
 
 @vertex fn vertex_main(@builtin(vertex_index) v: u32) -> @builtin(position) vec4f {
   return vec4f(f32((v << 1u) & 2u) * 2 - 1, f32(v & 2u) * 2 - 1, 0, 1);
 }
 fn mul(a: vec2f, b: vec2f) -> vec2f { return vec2f(a.x * b.x - a.y * b.y, a.x * b.y + a.y * b.x); }
+fn over(a: vec2f, b: vec2f) -> vec2f { return vec2f(a.x * b.x + a.y * b.y, a.y * b.x - a.x * b.y) / dot(b, b); }
 fn heat(level: f32) -> vec3f {
   const at = array(${HEAT.map((h) => h[0].toFixed(2)).join(', ')});
   const color = array(${HEAT.map((h) => `vec3f(${h.slice(1).map((v) => (v / 255).toFixed(4)).join(', ')})`).join(', ')});
@@ -45,6 +52,8 @@ fn heat(level: f32) -> vec3f {
   }
   return out;
 }
+// Where this pixel sits on a ball. A star is shaded as a ball that just holds its tips.
+fn z_shade(from_middle: vec2f, size: f32, star: bool) -> vec2f { return from_middle / (size * select(1.0, 1.15, star)); }
 @fragment fn fragment_main(@builtin(position) pixel: vec4f) -> @location(0) vec4f {
   let p = (pixel.xy - scene.size / 2) / scene.scale;
   var a = scene.light;
@@ -52,11 +61,37 @@ fn heat(level: f32) -> vec3f {
   var gold = 0.0;
   var shade = vec2f(0);
   for (var i = 0u; i < u32(scene.beads); i++) {
-    let d = (p - beads[i]) / ${RADIUS.toFixed(1)};
-    let r2 = dot(d, d);
-    let cover = clamp((1 - sqrt(r2)) * ${RADIUS.toFixed(1)} * scene.scale + 0.5, 0, 1);
-    if (cover > gold) { gold = cover; shade = d; }
-    let w = d / max(r2, 1);
+    let bead = beads[i];
+    // The star unwrapped into a circle, as in unwrap().
+    let z = over(p - bead.at, bead.turned);
+    let size = length(z);
+    var u = z;
+    var slope = vec2f(1, 0);
+    if (bead.bend.x > 0) {
+      if (size < 1) { u = z / max(size, 1e-4); }
+      if (size < 0.78) { u *= 0.9; }
+      for (var k = 0; k < 7 && size >= 0.78; k++) {
+        let v = over(vec2f(1, 0), u);
+        let v2 = mul(v, v);
+        let v5 = mul(mul(v2, v2), v);
+        let v10 = mul(v5, v5);
+        slope = vec2f(1, 0) - 4 * bead.bend.x * v5 - 9 * bead.bend.y * v10;
+        u -= over(mul(u, vec2f(1, 0) + bead.bend.x * v5 + bead.bend.y * v10) - z, slope);
+        let r = length(u);
+        if (r < 0.9) { u = u / max(r, 1e-4) * 0.9; }
+      }
+      if (size >= 0.78) {
+        let v = over(vec2f(1, 0), u);
+        let v2 = mul(v, v);
+        let v5 = mul(mul(v2, v2), v);
+        if (length(mul(u, vec2f(1, 0) + bead.bend.x * v5 + bead.bend.y * mul(v5, v5)) - z) > 2e-3) { u = z / size * 0.9; }
+      }
+    }
+    let r = length(u);
+    let whole = mul(slope, bead.turned);
+    let cover = clamp((1 - r) * length(whole) * scene.scale + 0.5, 0, 1);
+    if (cover > gold) { gold = cover; shade = z_shade(p - bead.at, length(bead.turned), bead.bend.x > 0); }
+    let w = u / max(r * r, max(r, 1e-4));
     var x = vec2f(0);
     var y = vec2f(0);
     for (var m = ${ORDERS - 1}; m >= 0; m--) {
@@ -64,9 +99,9 @@ fn heat(level: f32) -> vec3f {
       x = mul(x, w) + t.xy;
       y = mul(y, w) + t.zw;
     }
-    let w2 = mul(w, w);
-    a += 2 * mul(x, w2);
-    b += 2 * mul(y, w2);
+    let spread = mul(mul(w, w), over(vec2f(2, 0), vec2f(whole.x, -whole.y)));
+    a += mul(x, spread);
+    b += mul(y, spread);
   }
   let level = log2(max((dot(a, a) + dot(b, b)) / 2, 1e-6)) / log2(10.0);
   // A ball of gold, lit from the upper left.
@@ -88,7 +123,7 @@ function gpuRenderer(device: GPUDevice, canvas: HTMLCanvasElement): Renderer {
   });
   const buffer = (size: number, usage: number) => device.createBuffer({ size, usage: usage | GPUBufferUsage.COPY_DST });
   const scene = buffer(32, GPUBufferUsage.UNIFORM);
-  const beads = buffer(MAX_BEADS * 8, GPUBufferUsage.STORAGE);
+  const beads = buffer(MAX_BEADS * 32, GPUBufferUsage.STORAGE);
   const terms = buffer(MAX_BEADS * ORDERS * 16, GPUBufferUsage.STORAGE);
   const bindings = device.createBindGroup({
     layout: pipeline.getBindGroupLayout(0),
@@ -96,7 +131,10 @@ function gpuRenderer(device: GPUDevice, canvas: HTMLCanvasElement): Renderer {
   });
   return (field, { dpr, scale }) => {
     device.queue.writeBuffer(scene, 0, new Float32Array([canvas.width, canvas.height, scale * dpr, field.beads.length, field.light.x, field.light.y, 0, 0]));
-    device.queue.writeBuffer(beads, 0, new Float32Array(field.beads.flatMap((b) => [b.x, b.y])));
+    device.queue.writeBuffer(beads, 0, new Float32Array(field.beads.flatMap((b) => {
+      const { scale: s, c1, c2 } = SHAPES[b.kind];
+      return [b.x, b.y, s * Math.cos(b.turn), s * Math.sin(b.turn), c1, c2, 0, 0];
+    })));
     device.queue.writeBuffer(terms, 0, field.terms);
     const encoder = device.createCommandEncoder();
     const pass = encoder.beginRenderPass({ colorAttachments: [{ view: context.getCurrentTexture().createView(), loadOp: 'clear', storeOp: 'store' }] });
@@ -112,8 +150,8 @@ function gpuRenderer(device: GPUDevice, canvas: HTMLCanvasElement): Renderer {
 function canvasRenderer(canvas: HTMLCanvasElement): Renderer {
   const ctx = canvas.getContext('2d')!;
   const small = document.createElement('canvas');
-  const grain = 5;
   return (field, { w, h, dpr, scale }) => {
+    const grain = 4 + field.beads.length; // coarser with more to add up
     const cols = Math.ceil(w / grain);
     const rows = Math.ceil(h / grain);
     Object.assign(small, { width: cols, height: rows });
@@ -122,9 +160,7 @@ function canvasRenderer(canvas: HTMLCanvasElement): Renderer {
       for (let c = 0; c < cols; c++) {
         const x = ((c + 0.5) * grain - w / 2) / scale;
         const y = ((r + 0.5) * grain - h / 2) / scale;
-        // Just inside the gold, take the light at its surface, so no dark rim shows.
-        const at = keepApart({ x, y }, field.beads.filter((b) => Math.hypot(b.x - x, b.y - y) > RADIUS * 0.6), RADIUS);
-        image.data.set([...heat(Math.log10(Math.max(1e-6, intensity(field, at.x, at.y)))), 255], (r * cols + c) * 4);
+        image.data.set([...heat(Math.log10(Math.max(1e-6, intensity(field, x, y)))), 255], (r * cols + c) * 4);
       }
     }
     small.getContext('2d')!.putImageData(image, 0, 0);
@@ -134,17 +170,30 @@ function canvasRenderer(canvas: HTMLCanvasElement): Renderer {
     for (const b of field.beads) {
       const x = w / 2 + b.x * scale;
       const y = h / 2 + b.y * scale;
-      const r = RADIUS * scale;
+      const r = SHAPES[b.kind].scale * scale;
       const metal = ctx.createRadialGradient(x - r * 0.4, y - r * 0.45, r * 0.05, x, y, r);
       metal.addColorStop(0, 'rgb(255 240 200)');
       metal.addColorStop(0.25, 'rgb(248 198 84)');
       metal.addColorStop(1, 'rgb(104 60 14)');
       ctx.fillStyle = metal;
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, 7);
+      tracePath(ctx, b, x, y, scale);
       ctx.fill();
     }
   };
+}
+
+/** The outline of a bead with its middle at x, y on screen. */
+function tracePath(ctx: CanvasRenderingContext2D, bead: Bead, x: number, y: number, scale: number, grow = 0) {
+  const { scale: size, c1, c2 } = SHAPES[bead.kind];
+  ctx.beginPath();
+  for (let k = 0; k < 120; k++) {
+    const a = (k / 120) * 2 * Math.PI;
+    const px = Math.cos(a) + c1 * Math.cos(4 * a) + c2 * Math.cos(9 * a);
+    const py = Math.sin(a) - c1 * Math.sin(4 * a) - c2 * Math.sin(9 * a);
+    const s = size * scale + grow;
+    ctx.lineTo(x + s * (px * Math.cos(bead.turn) - py * Math.sin(bead.turn)), y + s * (px * Math.sin(bead.turn) + py * Math.cos(bead.turn)));
+  }
+  ctx.closePath();
 }
 
 const POWERS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
@@ -206,19 +255,19 @@ function drawSpectrum(canvas: HTMLCanvasElement, counts: number[], top: number) 
 /** What the visitor can move: the molecule, or a bead by its number. */
 type Held = 'molecule' | number;
 
-function Stage({ device, along, beadCount, round, onReading }: {
-  device: GPUDevice | null; along: 'x' | 'y'; beadCount: number; round: number; onReading: (text: string) => void;
+function Stage({ device, along, kinds, round, onReading }: {
+  device: GPUDevice | null; along: 'x' | 'y'; kinds: Kind[]; round: number; onReading: (text: string) => void;
 }) {
   const fieldRef = useRef<HTMLCanvasElement>(null);
   const topRef = useRef<HTMLCanvasElement>(null);
   const spectrumRef = useRef<HTMLCanvasElement>(null);
-  const state = useRef({ beads: START.beads.map((b) => ({ ...b })) as Point[], molecule: { ...START.molecule } as Point, along });
+  const state = useRef({ beads: START.beads, molecule: START.molecule, along });
   const loop = useRef<Loop>();
   const say = useRef(onReading);
   say.current = onReading;
 
   useEffect(() => {
-    Object.assign(state.current, { beads: START.beads.map((b) => ({ ...b })), molecule: { ...START.molecule } });
+    Object.assign(state.current, { beads: START.beads, molecule: START.molecule });
     loop.current?.wake();
   }, [round]);
   useEffect(() => {
@@ -228,14 +277,18 @@ function Stage({ device, along, beadCount, round, onReading }: {
   useEffect(() => {
     const s = state.current;
     // New beads arrive at the first free spot around the edge.
-    while (s.beads.length < beadCount) {
-      const spots = [[0, 56], [-86, -44], [84, -44], [-88, 52], [86, 52], [0, -52], [0, 0]].map(([x, y]) => ({ x, y }));
-      const free = spots.find((p) => s.beads.every((b) => Math.hypot(b.x - p.x, b.y - p.y) > 2 * RADIUS + 4)) ?? spots[0];
-      s.beads = [...s.beads, keepApart(free, s.beads, 2 * RADIUS + MIN_GAP)];
-      s.molecule = keepApart(s.molecule, s.beads, RADIUS + REACH);
+    while (s.beads.length < kinds.length) {
+      const kind = kinds[s.beads.length];
+      const spots = [[-86, -44], [84, -44], [-3, 54], [-88, 58], [86, 58], [0, -52], [-40, -44], [40, -44]].map(([x, y]) => ({ x, y }));
+      // The spot with the most room. Stars arrive at different angles.
+      const room = (p: Point) => Math.min(...s.beads.map((b) => Math.hypot(b.x - p.x, b.y - p.y)));
+      const spot = spots.reduce((a, b) => (room(b) > room(a) + 8 ? b : a));
+      const bead: Bead = { ...spot, kind, turn: kind === 'star' ? 0.3 + s.beads.length * 0.45 : 0 };
+      s.beads = [...s.beads, moveBead(bead, spot, s.beads)];
+      s.molecule = freeMolecule(s.molecule, s.beads);
     }
     loop.current?.wake();
-  }, [beadCount, round]);
+  }, [kinds, round]);
 
   useEffect(() => {
     const base = fieldRef.current!;
@@ -286,18 +339,15 @@ function Stage({ device, along, beadCount, round, onReading }: {
       if (hasKeys && typeof picked === 'number' && s.beads[picked]) {
         const c = px(s.beads[picked]);
         ctx.strokeStyle = 'white';
-        ctx.beginPath();
-        ctx.arc(c.x, c.y, RADIUS * view.scale + 4, 0, 7);
+        tracePath(ctx, s.beads[picked], c.x, c.y, view.scale, 4);
         ctx.stroke();
       }
       s.beads.forEach((a, i) => s.beads.slice(i + 1).forEach((b) => {
-        const gap = Math.hypot(a.x - b.x, a.y - b.y) - 2 * RADIUS;
+        if (Math.hypot(a.x - b.x, a.y - b.y) > 80) return;
+        const { gap, at: mid, out } = gapBetween(a, b);
         if (gap > 12) return;
         // Beside the gap, on the side away from the molecule.
-        const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-        let side = { x: -(b.y - a.y), y: b.x - a.x };
-        const n = Math.hypot(side.x, side.y);
-        side = { x: side.x / n, y: side.y / n };
+        const side = { x: -out.y, y: out.x };
         const flip = side.x * (s.molecule.x - mid.x) + side.y * (s.molecule.y - mid.y) > 0 ? -1 : 1;
         const at = px({ x: mid.x + side.x * flip * 25, y: mid.y + side.y * flip * 25 });
         label(ctx, `${gap.toFixed(1)} nm gap`, at.x, at.y);
@@ -357,21 +407,21 @@ function Stage({ device, along, beadCount, round, onReading }: {
       const s = state.current;
       const { scale } = viewOf();
       if (Math.hypot(p.x - s.molecule.x, p.y - s.molecule.y) * scale < 24) return 'molecule';
-      const bead = s.beads.findIndex((b) => Math.hypot(p.x - b.x, p.y - b.y) < RADIUS);
+      const bead = s.beads.findIndex((b) => clearance(b, p).distance < 1);
       return bead < 0 ? null : bead;
     };
     const move = (what: Held, to: Point) => {
       const s = state.current;
       const v = viewOf();
-      const edge = what === 'molecule' ? 6 : RADIUS * 0.6;
+      const edge = what === 'molecule' ? 6 : 15;
       const halfW = v.w / 2 / v.scale - edge;
       const halfH = v.h / 2 / v.scale - edge;
       const inside = { x: Math.min(halfW, Math.max(-halfW, to.x)), y: Math.min(halfH, Math.max(-halfH, to.y)) };
-      if (what === 'molecule') s.molecule = keepApart(inside, s.beads, RADIUS + REACH);
+      if (what === 'molecule') s.molecule = freeMolecule(inside, s.beads);
       else {
         const others = s.beads.filter((_, i) => i !== what);
-        s.beads = s.beads.map((b, i) => (i === what ? keepApart(inside, others, 2 * RADIUS + MIN_GAP) : b));
-        s.molecule = keepApart(s.molecule, s.beads, RADIUS + REACH);
+        s.beads = s.beads.map((b, i) => (i === what ? moveBead(b, inside, others) : b));
+        s.molecule = freeMolecule(s.molecule, s.beads);
       }
       l.wake();
     };
@@ -469,7 +519,7 @@ function label(ctx: CanvasRenderingContext2D, text: string, x: number, y: number
 export default function Sers() {
   const device = useGpu();
   const [along, setAlong] = useState<'x' | 'y'>('x');
-  const [beads, setBeads] = useState(START.beads.length);
+  const [kinds, setKinds] = useState(KINDS);
   const [round, setRound] = useState(0);
   const reading = useRef<HTMLSpanElement>(null);
 
@@ -481,18 +531,23 @@ export default function Sers() {
             key={device ? 'gpu' : 'plain'}
             device={device}
             along={along}
-            beadCount={beads}
+            kinds={kinds}
             round={round}
             onReading={(text) => { if (reading.current && reading.current.textContent !== text) reading.current.textContent = text; }}
           />
         )}
       </div>
       <Caption
-        note="A simplified 2D model: gold particles 50 nm wide in water, red laser at 633 nm. The molecule is rhodamine 6G with approximate bands."
+        note="A simplified 2D model: gold about 50 nm wide in water, red laser at 633 nm. The molecule is rhodamine 6G with approximate bands."
         buttons={<>
-          {beads < MAX_BEADS && <Button onClick={() => setBeads((n) => n + 1)}>Add gold</Button>}
+          {kinds.length < MAX_BEADS && (
+            <>
+              <Button onClick={() => setKinds((k) => [...k, 'sphere'])}>Add sphere</Button>
+              <Button onClick={() => setKinds((k) => [...k, 'star'])}>Add nanostar</Button>
+            </>
+          )}
           <Button onClick={() => setAlong((a) => (a === 'x' ? 'y' : 'x'))}>Turn the light</Button>
-          <Button onClick={() => { setBeads(START.beads.length); setAlong('x'); setRound((r) => r + 1); }}>Start over</Button>
+          <Button onClick={() => { setKinds(KINDS); setAlong('x'); setRound((r) => r + 1); }}>Start over</Button>
         </>}
       >
         <span className="mr-3 inline-block rounded-md bg-white/10 px-2.5 py-1 font-semibold text-white">Signal × <span ref={reading}>1.0</span></span>
