@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion';
 import { Sun, Moon } from 'lucide-react';
 import { StippleBackground } from './components/StippleBackground';
-import { Header } from './components/Header';
+import { Background, Header } from './components/Header';
 import { useTheme } from './hooks/useTheme';
 import { reveal } from '@/lib/motion';
 import { About } from './components/About';
@@ -175,10 +175,10 @@ function App() {
           initial="hidden"
           whileInView="show"
           viewport={{ once: true, margin: '-12%' }}
-          className="grid grid-cols-1 gap-6 lg:grid-cols-3"
+          className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:grid-rows-[auto_1fr]"
         >
           <Header />
-          <div className="space-y-6 lg:col-span-2">
+          <div className="min-w-0 space-y-6 lg:col-span-2 lg:row-span-2">
             <div className="bg-card rounded-lg shadow-sm">
               <div className="border-b border-border">
                 <div className="relative">
@@ -242,6 +242,7 @@ function App() {
               ))}
             </div>
           </div>
+          <Background />
         </motion.div>
       </div>
     </main>

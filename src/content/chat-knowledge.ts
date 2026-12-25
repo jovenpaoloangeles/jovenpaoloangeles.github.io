@@ -1,3 +1,4 @@
+import { ABOUT_CONTACT, ABOUT_DOORS, ABOUT_HOME_LAB, ABOUT_INTRO, ABOUT_NOW, ABOUT_PATH } from './about';
 import activities from './activities.json';
 import { AWARDS } from './awards';
 import { CHAT_CARDS } from './chat-cards';
@@ -11,19 +12,22 @@ import { TECHSTACK_DOMAINS, toolsByDomain } from './techstack';
 
 const section = (title: string, lines: string[]) => `## ${title}\n${lines.join('\n')}`;
 
-/** The About paragraphs live in JSX, so take them from the source text. */
-function aboutText(aboutTsx: string): string[] {
-  const paragraphs = [...aboutTsx.matchAll(/<p className="text-muted-foreground leading-relaxed[^>]*>([\s\S]*?)<\/p>/g)]
-    .map((m) => m[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim());
-  if (paragraphs.length !== 5) throw new Error(`Expected 5 About paragraphs, found ${paragraphs.length}`);
-  return paragraphs;
-}
+const aboutText = (): string[] => [
+  ABOUT_INTRO.headline,
+  ABOUT_INTRO.text,
+  ...ABOUT_DOORS.map((d) => `- ${d.title}: ${d.text} ${d.proof.join('. ')}.`),
+  `- His path: ${ABOUT_PATH.map((p) => `${p.when} ${p.title}: ${p.text}`).join(' ')}`,
+  `- What he is doing now (${ABOUT_NOW.updated}): ${ABOUT_NOW.items.join(' ')}`,
+  `- Home lab: ${ABOUT_HOME_LAB.text} ${ABOUT_HOME_LAB.uses.map((u) => `${u.title}: ${u.items.join(', ')}.`).join(' ')}`,
+  '- PRINT3D.MNL website: https://print3dmnl.vercel.app/',
+  ABOUT_CONTACT,
+];
 
-export function buildKnowledge(aboutTsx: string): string {
+export function buildKnowledge(): string {
   const { publications: pubs } = research;
   const tools = toolsByDomain();
   return [
-    section('About', aboutText(aboutTsx)),
+    section('About', aboutText()),
     section('Work and research experience', research.experiences.map((e) =>
       [`- ${e.title} (${e.dateRange})`, e.keyAchievements ?? (e.details ? '' : 'The website does not describe his duties in this role yet'), e.techniques && `Techniques: ${e.techniques}`, ...(e.details ?? [])]
         .filter(Boolean).join(' | '))),

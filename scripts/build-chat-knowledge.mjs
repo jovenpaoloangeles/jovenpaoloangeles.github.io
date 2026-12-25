@@ -7,7 +7,7 @@ const vite = await createServer({ server: { middlewareMode: true, hmr: false, wa
 let text;
 try {
   const { buildKnowledge } = await vite.ssrLoadModule('/src/content/chat-knowledge.ts');
-  text = buildKnowledge(await readFile('src/components/About.tsx', 'utf8'));
+  text = buildKnowledge();
 } finally {
   await vite.close();
 }

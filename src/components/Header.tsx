@@ -31,15 +31,23 @@ export function Header() {
         />
         <p className="sr-only">{roles.join(', ')}</p>
         <div className="flex items-center justify-center gap-2 mt-2">
-          <MapPin className="w-4 h-4 mt-1 text-primary shrink-0" />
-          <span className="text-sm text-muted-foreground">Department of Science and Technology - Advanced Science and Technology Institute, Quezon City, Philippines</span>
+          <MapPin className="w-4 h-4 text-primary shrink-0" />
+          <span className="text-sm text-muted-foreground">DOST Advanced Science and Technology Institute, Quezon City, Philippines</span>
         </div>
       </div>
-      <div className="mt-6 space-y-6">
+      <div className="mt-6">
         <ContactInfo />
-        <ResearchInterests />
-        <Education />
       </div>
+    </div>
+  );
+}
+
+/** The rest of the sidebar. Apart from the header, so phones can show it after the tabs. */
+export function Background() {
+  return (
+    <div className="bg-card rounded-lg shadow-sm p-6 space-y-6 lg:self-start">
+      <ResearchInterests />
+      <Education />
     </div>
   );
 }

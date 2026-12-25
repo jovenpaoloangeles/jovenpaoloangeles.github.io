@@ -13,7 +13,7 @@ npm run dev       # Start dev server at http://localhost:5173
 npm run build     # Production build → ./dist/
 npm run preview   # Preview production build locally
 npm run lint      # Run ESLint
-npm test          # Run Vitest frontend tests (ChatbotWidget, FullscreenViewer, GalleryTile, TechStack family, content pipeline, RecentActivities, Projects, Awards, useTheme, live pieces, and utils suites)
+npm test          # Run Vitest frontend tests (About, ChatbotWidget, FullscreenViewer, GalleryTile, TechStack family, content pipeline, RecentActivities, Projects, Awards, useTheme, live pieces, and utils suites)
 npm run test:edge # Run Deno edge function tests (requires Deno installed)
 npm run verify    # Everything CI runs, in CI order; run before pushing
 npm run thumbs:generate # After adding gallery images: builds public/thumbs and public/large
@@ -31,9 +31,13 @@ Deployment is automatic via GitHub Actions on push to `main` (see `.github/workf
 
 Content is split between:
 - **`src/content/`** — JSON files for data-heavy sections (`activities.json` for the timeline, `research.json` for publications/conferences). Loaded via Promise-based utilities in `src/lib/content.ts`.
-- **Typed data files** — `projects.ts`, `awards.ts` and `galleries.ts` in `src/content/` hold the data for the Projects, Awards, Photography and Creative Coding tabs. TechStack data lives in `src/content/techstack/` (`data.ts`, `icons.ts`, `links.ts` with an `index.ts` barrel); `TechStack.tsx` only composes views.
+- **Typed data files** — `about.ts`, `projects.ts`, `awards.ts` and `galleries.ts` in `src/content/` hold the data for the About, Projects, Awards, Photography and Creative Coding tabs. TechStack data lives in `src/content/techstack/` (`data.ts`, `icons.ts`, `links.ts` with an `index.ts` barrel); `TechStack.tsx` only composes views.
 
 TypeScript interfaces for content shapes live in `src/components/types.ts` and `src/lib/content.ts`.
+
+### About Tab
+
+The words live in `src/content/about.ts`; the chat reads them too. Change `ABOUT_NOW.updated` whenever its list changes. `PeakDemo.tsx` steps through the Find the Peak algorithm on a made-up curve and must keep saying so; it does not always find the top, so never claim it does. `Header.tsx` exports two cards: `Header` and `Background` (interests, education). On phones `Background` comes after the tabs, so visitors reach the tabs sooner. Links to other tabs call `showTab()` (`src/lib/show-tab.ts`).
 
 ### Gallery Images
 

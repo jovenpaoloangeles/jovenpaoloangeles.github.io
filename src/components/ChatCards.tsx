@@ -1,12 +1,8 @@
-import { CHAT_CARDS, type ChatCard } from '@/content/chat-cards';
+import { CHAT_CARDS } from '@/content/chat-cards';
 import { imageVariant } from '@/lib/images';
+import { showTab } from '@/lib/show-tab';
 
 const linkClass = 'rounded text-xs font-semibold text-foreground underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
-
-// The hash link itself switches the tab (App listens for hashchange). On phones
-// the tabs sit below the profile, so bring the opened one into view.
-const showTab = (tab: ChatCard['tab']) =>
-  setTimeout(() => document.getElementById(`tab-${tab}`)?.scrollIntoView({ block: 'start' }), 50);
 
 // The model sometimes forgets the marker. If its finished reply names exactly one
 // project or creative-coding piece, show that card. Photo galleries are left out:
