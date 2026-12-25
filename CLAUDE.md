@@ -88,6 +88,10 @@ Key implementation details:
 
 Edge function is split into `handler.ts` (exported `createHandler(config)` factory, fully testable) and `index.ts` (thin Deno.serve wrapper). Tests live in `handler_test.ts` and run with `deno task test`.
 
+### Visit Counts
+
+`src/lib/visits.ts` counts tabs, Play buttons, chat openings and link clicks with GoatCounter, on the owner's private dashboard; never show the numbers on the site. `SITE_CODE` empty means off. No cookies or third-party script. Never count what visitors type, draw or show the camera; `data-no-count` keeps the chat's links out. Opening the site with `?dontcount` leaves that browser out.
+
 ### UI State
 
 Multi-step UI state is modelled as a single discriminated union, never as parallel booleans/nullables. Each one has a diagram comment at its definition:

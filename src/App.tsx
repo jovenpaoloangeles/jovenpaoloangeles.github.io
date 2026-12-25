@@ -5,6 +5,7 @@ import { StippleBackground } from './components/StippleBackground';
 import { Header } from './components/Header';
 import { useTheme } from './hooks/useTheme';
 import { reveal } from '@/lib/motion';
+import { SITE_CODE, countLinks, countTab } from '@/lib/visits';
 import { About } from './components/About';
 const Research = lazy(() =>
   import('./components/Research').then((m) => ({ default: m.Research }))
@@ -122,7 +123,10 @@ function App() {
     if (window.location.hash !== nextHash) {
       window.history.replaceState(null, '', nextHash);
     }
+    countTab(activeTab, TABS.find((tab) => tab.value === activeTab)!.label);
   }, [activeTab]);
+
+  useEffect(countLinks, []);
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     const target = event.target as HTMLElement;
@@ -241,6 +245,11 @@ function App() {
                 </div>
               ))}
             </div>
+            {SITE_CODE && (
+              <p className="mt-4 text-center text-xs text-muted-foreground">
+                Visits are counted without cookies, using <a href="https://www.goatcounter.com/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">GoatCounter</a>.
+              </p>
+            )}
           </div>
         </motion.div>
       </div>

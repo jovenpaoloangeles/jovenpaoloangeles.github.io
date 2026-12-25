@@ -1,4 +1,5 @@
 import React, { lazy, Suspense, useState } from 'react';
+import { countEvent } from '@/lib/visits';
 
 // Without the catch, a failed download (offline, or an old tab after a deploy) would blank the whole site.
 const PeakGame = lazy(() => import('./PeakGame').then((m) => ({ default: m.PeakGame })).catch(() => ({
@@ -37,7 +38,10 @@ export const GameCard: React.FC = () => {
           <button
             type="button"
             aria-expanded={game === 'open'}
-            onClick={() => setGame(game === 'open' ? 'closed' : 'open')}
+            onClick={() => {
+              if (game !== 'open') countEvent('play: Find the Peak');
+              setGame(game === 'open' ? 'closed' : 'open');
+            }}
             className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           >
             {game === 'open' ? 'Close' : 'Learn and play'}

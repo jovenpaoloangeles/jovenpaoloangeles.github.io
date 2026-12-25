@@ -6,6 +6,7 @@ import { FullscreenViewer, type ViewerState } from './FullscreenViewer';
 import { LiveSketch, type LiveState } from './LiveSketch';
 import { CREATIVE_GALLERIES } from '@/content/galleries';
 import { reveal } from '@/lib/motion';
+import { countEvent } from '@/lib/visits';
 
 export function CreativeCoding() {
   const [viewer, setViewer] = useState<ViewerState>(null);
@@ -35,7 +36,7 @@ export function CreativeCoding() {
             index={projectIndex}
             onOpen={(index) => setViewer({ ...project, index })}
             wide={projectIndex === 0 && CREATIVE_GALLERIES.length % 2 === 1}
-            onPlay={sketch && (() => setLive({ title: project.title, sketch }))}
+            onPlay={sketch && (() => { setLive({ title: project.title, sketch }); countEvent(`play: ${project.title}`); })}
           />
         ))}
       </div>

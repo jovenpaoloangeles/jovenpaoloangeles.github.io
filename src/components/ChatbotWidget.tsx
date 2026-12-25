@@ -16,6 +16,7 @@ import { followUps } from '@/lib/chat-followups';
 import { countMessage, messagesLeft } from '@/lib/chat-allowance';
 import { ChatContactForm } from './ChatContactForm';
 import { ChatThinking } from './ChatThinking';
+import { countEvent } from '@/lib/visits';
 
 // Markdown pipeline is deferred to its own chunk so visitors who never open
 // chat never download react-markdown + remark-gfm.
@@ -168,10 +169,11 @@ export function ChatbotWidget() {
   }, [isOpen]);
 
   const toggleChat = useCallback(() => {
-    setIsOpen((prev) => !prev);
+    if (!isOpen) countEvent('chat: open');
+    setIsOpen(!isOpen);
     setShowHint(false);
     localStorage.setItem(HINT_KEY, '1');
-  }, []);
+  }, [isOpen]);
 
   const closeChat = useCallback(() => {
     setIsOpen(false);
@@ -381,6 +383,7 @@ export function ChatbotWidget() {
       <AnimatePresence>
         {isOpen && (
           <motion.div
+            data-no-count
             initial={{ opacity: 0, x: 100 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: 100 }}
