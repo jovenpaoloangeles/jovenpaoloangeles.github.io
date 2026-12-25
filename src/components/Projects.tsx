@@ -1,80 +1,68 @@
 import React from 'react';
-import { PROJECTS } from '@/content/projects';
+import { PROJECT_GROUPS, PROJECTS, type Project } from '@/content/projects';
+import { cn } from '@/lib/utils';
 
-export const Projects: React.FC = () => {
+// Work cards put the picture beside the text; personal ones are compact, two to a row.
+const ProjectCard: React.FC<{ project: Project }> = ({ project }) => {
+  const { title, url, description, role, stack, ctaLabel, media, group } = project;
+  const headingId = `project-${title.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`;
+  const isWork = group === 'work';
   return (
-    <div>
-      <h2 className="font-display tracking-tight leading-[1.05] text-[length:var(--step-h2)] text-foreground mb-8">Projects</h2>
-      <div className="flex flex-col gap-8">
-        {PROJECTS.map((project) => {
-          const headingId = `project-${project.title.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}`;
-          return (
-          <a
-            key={project.title}
-            href={project.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="block bg-card rounded-xl shadow transition-shadow duration-200 p-6 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary hover:shadow-lg"
-              aria-labelledby={headingId}
-          >
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
-              <div className="flex-shrink-0">
-                <picture>
-                  {project.media.avif && (
-                    <source type="image/avif" srcSet={project.media.avif} />
-                  )}
-                  {project.media.webp && (
-                    <source type="image/webp" srcSet={project.media.webp} />
-                  )}
-                  <img
-                    src={project.media.png}
-                    alt={project.media.alt}
-                    width={project.media.width}
-                    height={project.media.height}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-24 h-24 object-contain rounded-md bg-card shadow-sm"
-                    onError={(event) => {
-                      const img = event.currentTarget;
-                      if (img.dataset.fallbackApplied === 'true') {
-                        return;
-                      }
-                      img.dataset.fallbackApplied = 'true';
-                      img.src = project.media.png;
-                      img.srcset = '';
-                    }}
-                  />
-                </picture>
-              </div>
-              <div className="flex-1 space-y-4">
-                <div>
-                  <h3 id={headingId} className="font-bold text-xl sm:text-2xl text-foreground leading-snug">
-                    {project.title}
-                  </h3>
-                  <p className="mt-2 text-base text-muted-foreground leading-relaxed">
-                    {project.description}
-                  </p>
-                </div>
-
-                <dl className="flex flex-wrap gap-x-4 gap-y-1">
-                  {project.meta.map(({ label, value }) => (
-                    <div key={label} className="flex items-center gap-1 text-xs">
-                      <dt className="font-medium text-foreground">{label}:</dt>
-                      <dd className="text-muted-foreground">{value}</dd>
-                    </div>
-                  ))}
-                </dl>
-
-                <span className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
-                  {project.ctaLabel}
-                  <span aria-hidden>→</span>
-                </span>
-              </div>
-            </div>
-          </a>
-          );
-        })}
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-labelledby={headingId}
+      className={cn(
+        'group flex h-full flex-col gap-4 rounded-xl bg-card p-4 text-foreground shadow transition-shadow duration-200 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
+        isWork && 'sm:flex-row sm:gap-6 sm:p-6'
+      )}
+    >
+      <img
+        src={media.src}
+        alt={media.alt}
+        width={960}
+        height={600}
+        loading="lazy"
+        decoding="async"
+        className={cn(
+          'aspect-[16/10] w-full rounded-md border border-border',
+          media.kind === 'logo' ? 'bg-white object-contain p-6' : 'object-cover object-top',
+          isWork && 'sm:w-56 sm:shrink-0 sm:self-start'
+        )}
+      />
+      <div className="flex min-w-0 flex-1 flex-col gap-3">
+        <h4 id={headingId} className={cn('font-bold leading-snug', isWork ? 'text-xl' : 'text-lg')}>{title}</h4>
+        <p className="text-sm leading-relaxed text-muted-foreground">{description}</p>
+        {(role || stack) && (
+          <dl className="space-y-1 text-xs leading-relaxed text-muted-foreground">
+            {role && <div><dt className="inline font-medium text-foreground">Role: </dt><dd className="inline">{role}</dd></div>}
+            {stack && <div><dt className="inline font-medium text-foreground">Stack: </dt><dd className="inline">{stack}</dd></div>}
+          </dl>
+        )}
+        <span className="mt-auto text-sm font-semibold text-primary underline-offset-4 group-hover:underline">
+          {ctaLabel} <span aria-hidden>→</span>
+        </span>
       </div>
-    </div>
+    </a>
   );
 };
+
+export const Projects: React.FC = () => (
+  <div>
+    <h2 className="font-display tracking-tight leading-[1.05] text-[length:var(--step-h2)] text-foreground mb-8">Projects</h2>
+    <div className="space-y-12">
+      {PROJECT_GROUPS.map(({ id, title, intro }) => (
+        <section key={id} aria-labelledby={`projects-${id}`}>
+          <h3 id={`projects-${id}`} className="text-[length:var(--step-h3)] font-semibold text-foreground">{title}</h3>
+          <p className="mb-5 mt-1 text-sm text-muted-foreground">{intro}</p>
+          <ul className={cn('grid gap-6', id === 'personal' && 'sm:grid-cols-2')}>
+            {PROJECTS.filter((p) => p.group === id).map((project) => (
+              <li key={project.title}><ProjectCard project={project} /></li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </div>
+);

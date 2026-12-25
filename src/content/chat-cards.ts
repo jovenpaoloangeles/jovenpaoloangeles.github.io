@@ -31,7 +31,7 @@ export const CHAT_CARDS: readonly ChatCard[] = [
     id: `project:${slug(p.title)}`,
     title: p.title,
     lines: [p.description],
-    image: p.media.webp ?? p.media.png,
+    image: p.media.src,
     tab: 'projects',
     tabLabel: 'Open Projects',
     external: { url: p.url, label: p.ctaLabel },

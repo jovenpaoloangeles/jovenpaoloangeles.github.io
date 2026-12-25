@@ -49,7 +49,7 @@ describe('ChatCards', () => {
     const onOpenTab = vi.fn();
     render(<ChatCards ids={['project:made-up', 'project:xrd-analyzer']} onOpenTab={onOpenTab} />);
     expect(screen.getAllByRole('article')).toHaveLength(1);
-    expect(screen.getByText(/X-ray diffraction analyzer/)).toBeInTheDocument();
+    expect(screen.getByText(/X-ray diffraction data/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Launch analyzer' })).toHaveAttribute('href', 'https://jovenpaoloangeles.github.io/xrd-analyzer/');
     const tab = screen.getByRole('link', { name: 'Open Projects' });
     expect(tab).toHaveAttribute('href', '#projects');

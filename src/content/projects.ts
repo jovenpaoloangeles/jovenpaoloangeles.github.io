@@ -1,177 +1,109 @@
 interface ProjectMedia {
+  src: string;
   alt: string;
-  width: number;
-  height: number;
-  png: string;
-  webp?: string;
-  avif?: string;
-}
-
-interface ProjectMetaItem {
-  label: string;
-  value: string;
+  /** Screenshots are 960x600 and fill the frame. Logos sit whole on white, so dark ink stays visible in dark mode. */
+  kind: 'screenshot' | 'logo';
 }
 
 export interface Project {
   title: string;
+  group: 'work' | 'personal';
   url: string;
   description: string;
+  /** What he did on it. Leave it out until he has said so; do not guess. */
+  role?: string;
+  stack?: string;
   ctaLabel: string;
   media: ProjectMedia;
-  meta: ProjectMetaItem[];
 }
 
-// Impact values are operator-supplied facts; do not estimate.
+/** Sections of the Projects tab, in order. */
+export const PROJECT_GROUPS = [
+  { id: 'work', title: 'Work', intro: 'Projects at DOST-ASTI, the Advanced Science and Technology Institute.' },
+  { id: 'personal', title: 'Personal', intro: 'Small tools I made.' },
+] as const satisfies readonly { id: Project['group']; title: string; intro: string }[];
+
+// Facts here are operator-supplied; do not estimate.
 export const PROJECTS: Project[] = [
   {
     title: 'ACABAI-PH',
+    group: 'work',
     url: 'https://acabai.ph/',
     description:
-      'Program website for ACABAI-PH, the DOST-ASTI flagship initiative advancing computing, analytics, big data, and artificial intelligence in the Philippines — the national hub behind DOST-NAIRA, iTANONG, DIMER, and nationwide AI capacity building.',
+      'Website of ACABAI-PH, the three-year DOST-ASTI flagship program for computing, analytics, big data, and artificial intelligence in the Philippines. DOST-NAIRA, iTANONG, and DIMER are part of the program.',
+    stack: 'React · TypeScript · Vite · Tailwind CSS',
     ctaLabel: 'Visit acabai.ph',
-    media: {
-      alt: 'DOST-ASTI logo — home institute of the ACABAI-PH program',
-      width: 512,
-      height: 512,
-      png: '/projects/DOST-ASTI.jpg',
-      webp: '/projects/DOST-ASTI.webp',
-      avif: '/projects/DOST-ASTI.avif',
-    },
-    meta: [
-      { label: 'Stack', value: 'React · TypeScript · Vite · Tailwind CSS' },
-      { label: 'Team', value: 'DOST-ASTI · ACABAI-PH Program' },
-      { label: 'Impact', value: '3-year DOST flagship · national program launch' },
-    ],
+    media: { src: '/projects/acabai-ph.webp', alt: 'Home page of the ACABAI-PH website', kind: 'screenshot' },
   },
   {
     title: 'DOST-NAIRA',
+    group: 'work',
     url: 'https://acabai.ph/naira',
     description:
-      'DOST Nexus for Artificial Intelligence Research and Applications — a shared AI-as-a-Service platform that lets researchers, MSMEs, and government agencies adopt AI without building their own infrastructure.',
+      'The DOST Nexus for Artificial Intelligence Research and Applications. It is a shared AI-as-a-Service platform that lets researchers, MSMEs, and government agencies use AI without building their own infrastructure.',
+    role: 'Senior AI Engineer since October 2026. Designs AI models for NLP and predictive analytics, and builds the pipelines that run them.',
     ctaLabel: 'Explore DOST-NAIRA',
-    media: {
-      alt: 'DOST-ASTI logo — developer and operator of DOST-NAIRA',
-      width: 512,
-      height: 512,
-      png: '/projects/DOST-ASTI.jpg',
-      webp: '/projects/DOST-ASTI.webp',
-      avif: '/projects/DOST-ASTI.avif',
-    },
-    meta: [
-      { label: 'Stack', value: 'AI-as-a-Service · AI/ML Platform' },
-      { label: 'Team', value: 'DOST-ASTI · DOST-NAIRA' },
-      { label: 'Impact', value: 'Shared AI compute for researchers, MSMEs, and agencies' },
-    ],
+    media: { src: '/projects/dost-naira.webp', alt: 'DOST-NAIRA page on the ACABAI-PH website', kind: 'screenshot' },
   },
   {
     title: 'JuanaKNOW by PROPEL',
+    group: 'work',
     url: 'https://juanaknow.asti.dost.gov.ph/',
     description:
-      'Multi-agent AI system for market intelligence and technology assessment under DOST Program PROPEL, helping innovators evaluate novelty, access funding, and navigate commercialization.',
+      'A multi-agent AI assistant for DOST innovators under Program PROPEL. It covers market intelligence and IP assessment, and helps them check novelty, find funding, and commercialize their work.',
+    role: 'Senior AI Engineer, August 2025 to October 2026. Spearheaded its development and led the multi-agent architecture.',
+    stack: 'Agno · Python · PostgreSQL',
     ctaLabel: 'Ask JuanaKNOW',
-    media: {
-      alt: 'JuanaKNOW chat interface showing AI-powered technology assessment',
-      width: 1368,
-      height: 216,
-      png: '/projects/JUANAKNOW.png',
-    },
-    meta: [
-      { label: 'Stack', value: 'Agno · Python · PostgreSQL' },
-      { label: 'Team', value: 'DOST-ASTI · Program PROPEL' },
-      { label: 'Impact', value: 'IP assessment for DOST innovators under Program PROPEL' },
-    ],
+    media: { src: '/projects/JUANAKNOW.png', alt: 'JuanaKNOW logo', kind: 'logo' },
   },
   {
     title: 'iTANONG',
+    group: 'work',
     url: 'https://asti.dost.gov.ph/projects/itanong/',
     description:
-      'Natural Language Interface to Databases that lets users query government data in Filipino, English, or Taglish — a multilingual NLIDB system by DOST-ASTI.',
+      'Lets people ask government databases questions in Filipino, English, or Taglish. It is a multilingual Natural Language Interface to Databases (NLIDB) by DOST-ASTI, in public beta.',
+    stack: 'OpenAI · LangChain · ChromaDB · FastAPI',
     ctaLabel: 'Learn about iTANONG',
-    media: {
-      alt: 'iTANONG natural language database query interface',
-      width: 800,
-      height: 246,
-      png: '/projects/iTANONG.jpg',
-    },
-    meta: [
-      { label: 'Stack', value: 'OpenAI · LangChain · ChromaDB · FastAPI' },
-      { label: 'Team', value: 'DOST-ASTI' },
-      { label: 'Impact', value: 'Public beta serving government data queries in 3 languages' },
-    ],
-  },
-  {
-    title: 'Philippine WFH Optimizer',
-    url: 'https://jovenpaoloangeles.github.io/philippine-wfh-optimizer/',
-    description:
-      'Optimize long weekends by combining official Philippine holidays with leave credits to surface the most efficient multi-day breaks.',
-    ctaLabel: 'Plan long weekends',
-    media: {
-      alt: 'Screenshot of the Philippine WFH Optimizer holiday planner dashboard',
-      width: 512,
-      height: 512,
-      png: '/projects/WFHOptimizer.png',
-      webp: '/projects/WFHOptimizer.webp',
-    },
-    meta: [
-      { label: 'Stack', value: 'TypeScript · React · shadcn/ui · Tailwind CSS' },
-      { label: 'Impact', value: 'Open tool · no login, runs client-side' },
-    ],
+    media: { src: '/projects/iTANONG.jpg', alt: 'iTANONG logo', kind: 'logo' },
   },
   {
     title: 'XRD Analyzer',
+    group: 'personal',
     url: 'https://jovenpaoloangeles.github.io/xrd-analyzer/',
     description:
-      'Interactive X-ray diffraction analyzer for uploading XY/CSV files, highlighting peaks, and accelerating material characterization workflows.',
+      'Upload X-ray diffraction data to plot it, find its peaks, and compare it with a reference pattern. It also has Rietveld refinement. Used in materials characterization coursework.',
+    stack: 'TypeScript · React · Plotly.js · MUI',
     ctaLabel: 'Launch analyzer',
-    media: {
-      alt: 'XRD Analyzer interface plotting diffraction intensity data',
-      width: 373,
-      height: 373,
-      png: '/projects/XRDAnalyzer.png',
-      webp: '/projects/XRDAnalyzer.webp',
-      avif: '/projects/XRDAnalyzer.avif',
-    },
-    meta: [
-      { label: 'Stack', value: 'TypeScript · React · Plotly.js · MUI' },
-      { label: 'Impact', value: 'Open tool used for materials characterization coursework' },
-    ],
+    media: { src: '/projects/xrd-analyzer.webp', alt: 'XRD Analyzer marking the peaks of a simulated diffraction pattern', kind: 'screenshot' },
   },
   {
     title: 'ChunkingExpress',
+    group: 'personal',
     url: 'https://huggingface.co/spaces/jovenpaolo/ChunkingExpress',
     description:
-      'Document chunking playground for Retrieval-Augmented Generation pipelines with configurable segment strategies and live previews.',
+      'Shows how different chunking strategies split a document for Retrieval-Augmented Generation (RAG), with live previews. A public Hugging Face Space.',
+    stack: 'Python · Streamlit · LangChain · Hugging Face Transformers',
     ctaLabel: 'Try the RAG tool',
-    media: {
-      alt: 'ChunkingExpress web app highlighting chunked text segments',
-      width: 387,
-      height: 387,
-      png: '/projects/ChunkingExpress.png',
-      webp: '/projects/ChunkingExpress.webp',
-      avif: '/projects/ChunkingExpress.avif',
-    },
-    meta: [
-      { label: 'Stack', value: 'Python · Streamlit · LangChain · Hugging Face Transformers' },
-      { label: 'Impact', value: 'Public Hugging Face Space for RAG experiments' },
-    ],
+    media: { src: '/projects/chunking-express.webp', alt: 'Text in ChunkingExpress with each chunk highlighted in its own color', kind: 'screenshot' },
+  },
+  {
+    title: 'Philippine WFH Optimizer',
+    group: 'personal',
+    url: 'https://jovenpaoloangeles.github.io/philippine-wfh-optimizer/',
+    description:
+      'Combines Philippine holidays with your leave credits and work-from-home days to find the longest breaks. It runs in your browser, with no login.',
+    stack: 'TypeScript · React · shadcn/ui · Tailwind CSS',
+    ctaLabel: 'Plan long weekends',
+    media: { src: '/projects/wfh-optimizer.webp', alt: 'Calendar in the WFH Optimizer with holidays, a leave day, and a work-from-home day marked', kind: 'screenshot' },
   },
   {
     title: 'Puzzle-a-Day Solver',
+    group: 'personal',
     url: 'https://jovenpaoloangeles.github.io/puzzle-a-day/',
     description:
-      'Algorithm X-powered solver that enumerates daily solutions for the DragonFjord A-Puzzle-A-Day board, complete with visual tiling proofs.',
-    ctaLabel: "Solve today's puzzle",
-    media: {
-      alt: 'Puzzle-a-Day solver showing a completed calendar tile arrangement',
-      width: 375,
-      height: 375,
-      png: '/projects/PuzzleADay.png',
-      webp: '/projects/PuzzleADay.webp',
-      avif: '/projects/PuzzleADay.avif',
-    },
-    meta: [
-      { label: 'Stack', value: 'TypeScript · Python · React · Vite' },
-      { label: 'Impact', value: 'Enumerates full daily solution space in-browser' },
-    ],
+      'Shows a solution to the DragonFjord A-Puzzle-A-Day board for each day, and how many solutions exist. The answers are worked out in advance with Algorithm X.',
+    stack: 'TypeScript · Python · React · Vite',
+    ctaLabel: "See today's solution",
+    media: { src: '/projects/puzzle-a-day.webp', alt: 'Puzzle board filled with colored pieces', kind: 'screenshot' },
   },
 ];

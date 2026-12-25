@@ -13,7 +13,7 @@ npm run dev       # Start dev server at http://localhost:5173
 npm run build     # Production build → ./dist/
 npm run preview   # Preview production build locally
 npm run lint      # Run ESLint
-npm test          # Run Vitest frontend tests (ChatbotWidget, FullscreenViewer, TechStack family, content pipeline, RecentActivities, Awards, useTheme, and utils suites)
+npm test          # Run Vitest frontend tests (ChatbotWidget, FullscreenViewer, TechStack family, content pipeline, RecentActivities, Projects, Awards, useTheme, and utils suites)
 npm run test:edge # Run Deno edge function tests (requires Deno installed)
 npm run verify    # Everything CI runs, in CI order; run before pushing
 npm run thumbs:generate # After adding gallery images: builds public/thumbs and public/large
@@ -38,6 +38,10 @@ TypeScript interfaces for content shapes live in `src/components/types.ts` and `
 ### Gallery Images
 
 Originals sit in `public/photography` and `public/creative_coding`, but the site never loads them: `imageVariant()` (`src/lib/images.ts`) maps to `thumbs/` (720px, tiles) and `large/` (2000px, viewer). `FullscreenViewer` is a native `<dialog>`; keep it mounted while closed so focus returns to the tile. Tile captions are hover/focus-only by the owner's choice.
+
+### Projects Tab
+
+`projects.ts` groups projects into Work and Personal (`PROJECT_GROUPS`). A project's `role` is optional: leave it out until the owner has said what he did. Pictures are 960x600 WebP screenshots in `public/projects`, or logos shown whole on white. The chat reads the same data, so run `npm run chat:knowledge` after a change.
 
 ### Dotted Background
 
