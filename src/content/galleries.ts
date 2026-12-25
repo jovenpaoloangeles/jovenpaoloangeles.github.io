@@ -121,6 +121,15 @@ export const PHOTO_GALLERIES: Gallery[] = [
 
 export const CREATIVE_GALLERIES: Gallery[] = [
   {
+    title: 'Glass Brain',
+    sketch: 'brain',
+    images: [
+      '/creative_coding/GlassBrain/cat.webp',
+      '/creative_coding/GlassBrain/broken.webp'
+    ],
+    description: 'Draw a doodle, or hold one up to the camera, and watch a neural network recognize it. Every light is a neuron at work, and you can switch them off until it fails. The network is DoodleNet by Yining Shi, trained on Quick, Draw! by Google.'
+  },
+  {
     title: '1,670 Faces',
     sketch: 'faces',
     images: [

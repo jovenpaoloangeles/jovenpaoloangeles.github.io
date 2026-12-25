@@ -78,4 +78,4 @@ export const position = (canvas: HTMLElement, e: PointerEvent) => {
   return { x: e.clientX - box.left, y: e.clientY - box.top };
 };
 
-export const stageClass = 'block touch-none rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white';
+export const stageClass = 'block touch-none rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';

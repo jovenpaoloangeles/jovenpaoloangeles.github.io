@@ -3,12 +3,13 @@ import { imageVariant } from '@/lib/images';
 
 interface CarouselProps {
   images: string[];
+  size: 'thumbs' | 'large';
   /** The image on show. The tile owns it, so opening the viewer starts on the same one. */
   index: number;
   onIndexChange: React.Dispatch<React.SetStateAction<number>>;
 }
 
-const Carousel: React.FC<CarouselProps> = ({ images, index: currentImageIndex, onIndexChange }) => {
+const Carousel: React.FC<CarouselProps> = ({ images, size, index: currentImageIndex, onIndexChange }) => {
   const carouselRef = useRef<HTMLDivElement | null>(null);
   const isVisible = useRef(true);
 
@@ -54,7 +55,7 @@ const Carousel: React.FC<CarouselProps> = ({ images, index: currentImageIndex, o
           }`}
         >
           <img
-            src={imageVariant(image, 'thumbs')}
+            src={imageVariant(image, size)}
             alt="" // decorative here: the tile's button and heading name the gallery
             className="w-full h-full object-cover"
             loading="lazy"

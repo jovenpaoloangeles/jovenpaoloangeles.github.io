@@ -18,13 +18,18 @@ const WIRES = 7; // neurons per layer whose links are drawn
 const GAP = 1.05; // space between layers, in tiles
 const TOTAL = LAYERS.slice(0, SEEING).reduce((a, b) => a + b, 0);
 
-/** Dark, then teal, then white: how a neuron glows from 0 to 1. */
-const glow = (v: number): [number, number, number] => {
-  const t = Math.min(1, Math.max(0, v)) ** 0.75;
-  return [12 + 243 * t ** 2.6, 20 + 226 * t ** 1.15, 30 + 210 * t ** 0.9];
+type Rgb = [number, number, number];
+/** The page's own ink and paper, so the piece follows light and dark mode. */
+function themeOf(canvas: HTMLElement): { ink: Rgb; paper: Rgb } {
+  const { color, backgroundColor } = getComputedStyle(canvas);
+  const read = (text: string) => (text.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number) as Rgb;
+  return { ink: read(color), paper: read(backgroundColor) };
+}
+/** How a neuron looks from 0, almost paper, to 1, full ink. */
+const shade = (v: number, { ink, paper }: { ink: Rgb; paper: Rgb }): Rgb => {
+  const t = 0.05 + 0.95 * Math.min(1, Math.max(0, v)) ** 0.8;
+  return paper.map((p, i) => p + (ink[i] - p) * t) as Rgb;
 };
-const GLOW = new Uint8ClampedArray(256 * 3);
-for (let i = 0; i < 256; i++) GLOW.set(glow(i / 255), i * 3);
 
 /** The strokes as the network sees them: a 28 × 28 picture, 0 to 1. */
 function toPixels(strokes: Point[][], canvas: HTMLCanvasElement): Float32Array {
@@ -152,7 +157,7 @@ function Brain({ net, notes }: { net: Net; notes: Notes }) {
   const [whole, setWhole] = useState<number | null>(null); // what the undamaged network says
   const small = useMemo(() => document.createElement('canvas'), []);
   const strokes = useRef<Point[][]>([]);
-  const ink = useRef<{ cells: Uint8Array; side: number } | null>(null);
+  const seenInk = useRef<{ cells: Uint8Array; side: number } | null>(null);
   const show = useRef<{ thought: Thought | null; trace: Trace | null; over: Neuron | null; asked: number | null; wires: [Neuron, Neuron, number][] }>({ thought: null, trace: null, over: null, asked: null, wires: [] });
   const offRef = useRef(off);
   const playing = useRef(0);
@@ -239,6 +244,10 @@ function Brain({ net, notes }: { net: Net; notes: Notes }) {
     });
     const heatmap = document.createElement('canvas');
     let lines = 0;
+    const theme = themeOf(brain);
+    const ink = (alpha: number) => `rgb(${theme.ink.join(' ')} / ${alpha})`;
+    const shades = new Uint8ClampedArray(256 * 3);
+    for (let i = 0; i < 256; i++) shades.set(shade(i / 255, theme), i * 3);
 
     const paintPad = () => {
       const { w, dpr } = fit(pad);
@@ -248,19 +257,29 @@ function Brain({ net, notes }: { net: Net; notes: Notes }) {
       ctx.clearRect(0, 0, PAD, PAD);
       const s = show.current;
       const video = videoRef.current;
-      const camera = ink.current;
+      const camera = seenInk.current;
+      // With a neuron or an answer in question, the drawing steps back and only what matters stays strong.
+      const asking = Boolean(s.thought && (s.over ? s.over.layer < SEEING : s.asked !== null));
+      const strength = asking ? 0.28 : 1;
       if (camera && video) {
+        ctx.fillStyle = `rgb(${theme.paper.join(' ')})`;
+        ctx.fillRect(0, 0, PAD, PAD);
         ctx.globalAlpha = 0.35;
         const cut = Math.min(video.videoWidth, video.videoHeight);
         ctx.drawImage(video, (video.videoWidth - cut) / 2, (video.videoHeight - cut) / 2, cut, cut, 0, 0, PAD, PAD);
         ctx.globalAlpha = 1;
+        // The portfolio is black and white, so the camera is too.
+        ctx.globalCompositeOperation = 'saturation';
+        ctx.fillStyle = 'black';
+        ctx.fillRect(0, 0, PAD, PAD);
+        ctx.globalCompositeOperation = 'source-over';
         const cell = PAD / camera.side;
-        ctx.fillStyle = 'white';
+        ctx.fillStyle = ink(strength);
         camera.cells.forEach((v, i) => { if (v) ctx.fillRect((i % camera.side) * cell, Math.floor(i / camera.side) * cell, cell, cell); });
       } else {
         ctx.lineCap = ctx.lineJoin = 'round';
         ctx.lineWidth = 7;
-        ctx.strokeStyle = 'white';
+        ctx.strokeStyle = ink(strength);
         for (const line of strokes.current) {
           ctx.beginPath();
           line.forEach((p) => ctx.lineTo(p.x, p.y));
@@ -268,8 +287,8 @@ function Brain({ net, notes }: { net: Net; notes: Notes }) {
           ctx.stroke();
         }
       }
-      if (!s.thought || (!s.over && s.asked === null)) return;
-      // Light up the part of the drawing behind the neuron or the answer.
+      if (!s.thought || !asking) return;
+      // Bring out the part of the drawing behind the neuron or the answer.
       let map: Float32Array;
       let side = SIDE;
       if (s.over && s.over.layer < SEEING) {
@@ -282,7 +301,7 @@ function Brain({ net, notes }: { net: Net; notes: Notes }) {
       } else return;
       Object.assign(heatmap, { width: side, height: side });
       const image = new ImageData(side, side);
-      map.forEach((v, i) => image.data.set([64, 224, 208, 235 * v], i * 4));
+      map.forEach((v, i) => image.data.set([...theme.ink, 255 * v], i * 4));
       heatmap.getContext('2d')!.putImageData(image, 0, 0);
       // The 28 × 28 picture is centered on the drawing, so undo that.
       const boundary = camera ? null : frameOf(strokes.current);
@@ -326,9 +345,9 @@ function Brain({ net, notes }: { net: Net; notes: Notes }) {
           const cell = (i - n) / count;
           const px = ((cell / side | 0) * side * count + n * side + (cell % side)) * 4;
           const g = Math.min(255, Math.max(0, shown[l][i] * 255)) | 0;
-          image.data[px] = GLOW[g * 3];
-          image.data[px + 1] = GLOW[g * 3 + 1];
-          image.data[px + 2] = GLOW[g * 3 + 2];
+          image.data[px] = shades[g * 3];
+          image.data[px + 1] = shades[g * 3 + 1];
+          image.data[px + 2] = shades[g * 3 + 2];
           image.data[px + 3] = 255;
         }
         sheet.putImageData(image, 0, 0);
@@ -338,7 +357,7 @@ function Brain({ net, notes }: { net: Net; notes: Notes }) {
           const isOff = offRef.current.has(neuronId(l, n));
           if (!isOff) ctx.drawImage(c, n * side, 0, side, side, p.x + inset, p.y + inset, p.size - 2 * inset, p.size - 2 * inset);
           else {
-            ctx.strokeStyle = 'rgb(255 110 90 / 0.8)';
+            ctx.strokeStyle = ink(0.5);
             ctx.lineWidth = 1.5;
             ctx.beginPath();
             ctx.moveTo(p.x + p.size * 0.3, p.y + p.size * 0.3);
@@ -354,7 +373,7 @@ function Brain({ net, notes }: { net: Net; notes: Notes }) {
         shown[SEEING][n] = ease(shown[SEEING][n], to, dt, 7);
         if (Math.abs(shown[SEEING][n] - to) > 0.01) moving = true;
         const p = at(SEEING, n);
-        ctx.fillStyle = offRef.current.has(neuronId(SEEING, n)) ? 'rgb(255 110 90 / 0.8)' : `rgb(${glow(shown[SEEING][n] ** 1.6).map(Math.round).join(' ')})`;
+        ctx.fillStyle = offRef.current.has(neuronId(SEEING, n)) ? 'transparent' : `rgb(${shade(shown[SEEING][n] ** 1.6, theme).map(Math.round).join(' ')})`;
         ctx.beginPath();
         ctx.arc(p.x + p.size / 2, p.y + p.size / 2, p.size * 0.34, 0, 7);
         ctx.fill();
@@ -362,13 +381,12 @@ function Brain({ net, notes }: { net: Net; notes: Notes }) {
       // The links that carried the answer.
       lines = ease(lines, s.wires.length ? 1 : 0, dt, 6);
       if (Math.abs(lines - Number(s.wires.length > 0)) > 0.01) moving = true;
-      ctx.globalCompositeOperation = 'lighter';
       for (const [a, b, v] of s.wires) {
         const mine = s.over && [a, b].some((q) => q.layer === s.over!.layer && q.n === s.over!.n);
         if (s.over && !mine) continue;
         const [p, q] = [at(a.layer, a.n), at(b.layer, b.n)];
         const [x0, y0, x1, y1] = [p.x + p.size / 2, p.y + p.size / 2, q.x + q.size / 2, q.y + q.size / 2];
-        ctx.strokeStyle = `rgb(120 235 220 / ${(0.1 + 0.5 * v) * lines})`;
+        ctx.strokeStyle = ink((0.08 + 0.5 * v) * lines);
         ctx.lineWidth = 0.8 + 1.8 * v;
         ctx.beginPath();
         ctx.moveTo(x0, y0);
@@ -376,10 +394,9 @@ function Brain({ net, notes }: { net: Net; notes: Notes }) {
         else ctx.bezierCurveTo(x0, (y0 + y1) / 2, x1, (y0 + y1) / 2, x1, y1);
         ctx.stroke();
       }
-      ctx.globalCompositeOperation = 'source-over';
       if (s.over) {
         const p = at(s.over.layer, s.over.n);
-        ctx.strokeStyle = 'white';
+        ctx.strokeStyle = ink(1);
         ctx.lineWidth = 2;
         ctx.strokeRect(p.x, p.y, p.size, p.size);
       }
@@ -418,7 +435,7 @@ function Brain({ net, notes }: { net: Net; notes: Notes }) {
       });
     };
     const onDown = (e: PointerEvent) => {
-      if (ink.current) return;
+      if (seenInk.current) return;
       playing.current++; // stop a doodle that is being drawn
       pad.setPointerCapture(e.pointerId);
       drawing = true;
@@ -491,7 +508,7 @@ function Brain({ net, notes }: { net: Net; notes: Notes }) {
       if (cut) {
         ctx.drawImage(video, (video.videoWidth - cut) / 2, (video.videoHeight - cut) / 2, cut, cut, 0, 0, side, side);
         const cells = findInk(ctx.getImageData(0, 0, side, side).data, side);
-        ink.current = { cells, side };
+        seenInk.current = { cells, side };
         last.current = inkToPixels(cells, side);
         consider(last.current);
       }
@@ -500,9 +517,12 @@ function Brain({ net, notes }: { net: Net; notes: Notes }) {
     if (source === 'asking') {
       (navigator.mediaDevices?.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 640 } } }) ?? Promise.reject(new Error('no camera')))
         .then(async (s) => {
-          if (gone) return s.getTracks().forEach((t) => t.stop());
+          // Closed or switched while the camera was starting: turn it off again.
+          const stop = () => { s.getTracks().forEach((t) => t.stop()); video.srcObject = null; };
+          if (gone) return stop();
           video.srcObject = s;
-          await video.play();
+          await video.play().catch((error) => { stop(); throw error; });
+          if (gone) return stop();
           playing.current++;
           setSource('camera');
         })
@@ -512,12 +532,12 @@ function Brain({ net, notes }: { net: Net; notes: Notes }) {
       read();
     }
     return () => {
-      gone = source === 'asking' && video.srcObject === null;
+      gone = true;
       clearTimeout(timer);
       if (source !== 'camera') return;
       stream?.getTracks().forEach((t) => t.stop());
       video.srcObject = null;
-      ink.current = null;
+      seenInk.current = null;
     };
   }, [source, consider]);
 
@@ -559,7 +579,7 @@ function Brain({ net, notes }: { net: Net; notes: Notes }) {
             tabIndex={0}
             role="img"
             aria-label={source === 'camera' ? 'Camera view' : 'Drawing pad. Draw with a mouse or finger, or press Show a doodle.'}
-            className={`${stageClass} aspect-square w-full bg-white/[0.07] ${source === 'camera' ? '' : 'cursor-crosshair'}`}
+            className={`${stageClass} aspect-square w-full bg-foreground/[0.06] text-foreground ${source === 'camera' ? '' : 'cursor-crosshair'}`}
           />
         </div>
         <ol aria-label="What it sees, most likely first" className="flex flex-col justify-center gap-1 lg:col-start-3 lg:row-start-1">
@@ -571,10 +591,10 @@ function Brain({ net, notes }: { net: Net; notes: Notes }) {
                 onPointerLeave={() => setAsked(null)}
                 onFocus={() => setAsked(a)}
                 onBlur={() => setAsked(null)}
-                className="relative w-full overflow-hidden rounded-md px-2.5 py-1.5 text-left text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="relative w-full overflow-hidden rounded-md px-2.5 py-1.5 text-left text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <span aria-hidden className="absolute inset-y-0 left-0 rounded-md bg-teal-400/30" style={{ width: `${Math.max(2, thought!.chances[a] * 100)}%` }} />
-                <span className={`relative flex justify-between gap-2 ${a === winner ? 'font-semibold text-white' : 'text-gray-300'}`}>
+                <span aria-hidden className="absolute inset-y-0 left-0 rounded-md bg-foreground/15" style={{ width: `${Math.max(2, thought!.chances[a] * 100)}%` }} />
+                <span className={`relative flex justify-between gap-2 ${a === winner ? 'font-semibold text-foreground' : 'text-muted-foreground'}`}>
                   <span className="truncate">{notes.names[a]}</span>
                   <span>{Math.round(thought!.chances[a] * 100)}%</span>
                 </span>
@@ -593,7 +613,7 @@ function Brain({ net, notes }: { net: Net; notes: Notes }) {
             onPointerDown={(e) => { const n = neuronAt(e); if (n) { point(n); flip(n); } }}
             onKeyDown={onKey}
             onBlur={() => point(null)}
-            className={`${stageClass} absolute inset-0 h-full w-full ${over ? 'cursor-pointer' : ''}`}
+            className={`${stageClass} absolute inset-0 h-full w-full bg-background text-foreground ${over ? 'cursor-pointer' : ''}`}
           />
         </div>
       </div>
@@ -610,7 +630,7 @@ function Brain({ net, notes }: { net: Net; notes: Notes }) {
           {off.size > 0 && <Button onClick={() => setOff(new Set())}>Repair</Button>}
         </>}
       >
-        <span aria-live="polite" className="text-lg font-semibold text-white">{verdict}</span>
+        <span aria-live="polite" className="text-lg font-semibold text-foreground">{verdict}</span>
       </Caption>
     </>
   );
@@ -623,6 +643,6 @@ export default function GlassBrain() {
     Promise.all([load('brain.bin').then((r) => r.arrayBuffer()), load('brain.json').then((r) => r.json())])
       .then(([file, notes]) => setReady({ net: readWeights(file), notes }), () => setReady('failed'));
   }, []);
-  if (ready === 'failed') return <p role="alert" className="text-sm text-gray-300">The network could not load. Close this and try again.</p>;
-  return ready ? <Brain {...ready} /> : <p className="text-sm text-gray-400">Waking the network…</p>;
+  if (ready === 'failed') return <p role="alert" className="text-sm text-muted-foreground">The network could not load. Close this and try again.</p>;
+  return ready ? <Brain {...ready} /> : <p className="text-sm text-muted-foreground">Waking the network…</p>;
 }

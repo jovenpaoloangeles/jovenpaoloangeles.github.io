@@ -7,7 +7,10 @@ const PIECES = {
   sers: lazy(() => import('./sketches/Sers')),
   loom: lazy(() => import('./sketches/Loom')),
   grains: lazy(() => import('./sketches/Grains')),
+  brain: lazy(() => import('./sketches/GlassBrain')),
 };
+// The others are pictures made for black, so they stay dark in light mode.
+const FOLLOWS_THEME: Partial<Record<SketchId, true>> = { brain: true };
 export type SketchId = keyof typeof PIECES;
 
 /** Closed (null) or playing one piece. */
@@ -18,7 +21,7 @@ class Safe extends Component<{ children: ReactNode }> {
   state = { failed: false };
   static getDerivedStateFromError = () => ({ failed: true });
   render() {
-    return this.state.failed ? <p role="alert" className="text-sm text-gray-300">This piece could not start. Reload the page to try again.</p> : this.props.children;
+    return this.state.failed ? <p role="alert" className="text-sm text-muted-foreground">This piece could not start. Reload the page to try again.</p> : this.props.children;
   }
 }
 
@@ -40,23 +43,23 @@ export function LiveSketch({ state, onClose }: { state: LiveState; onClose: () =
       ref={dialogRef}
       aria-label={state ? `${state.title}, live` : undefined}
       onClose={onClose}
-      className="fixed inset-0 !m-0 h-dvh max-h-none w-screen max-w-none flex-col gap-3 bg-black p-3 text-white backdrop:bg-transparent open:flex sm:p-5"
+      className={`fixed inset-0 !m-0 h-dvh max-h-none w-screen max-w-none flex-col gap-3 p-3 text-foreground backdrop:bg-transparent open:flex sm:p-5 ${state && FOLLOWS_THEME[state.sketch] ? 'bg-background' : 'dark bg-black'}`}
     >
       {Piece && (
         <>
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold">{state.title}</h2>
+            <h2 className="font-display text-2xl tracking-tight">{state.title}</h2>
             <button
               type="button"
               onClick={onClose}
               aria-label="Close"
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-foreground/10 hover:bg-foreground/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <X className="h-6 w-6" />
             </button>
           </div>
           <Safe key={state.sketch}>
-            <Suspense fallback={<p className="text-sm text-gray-400">Loading…</p>}>
+            <Suspense fallback={<p className="text-sm text-muted-foreground">Loading…</p>}>
               <Piece />
             </Suspense>
           </Safe>

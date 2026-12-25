@@ -34,6 +34,7 @@ export function CreativeCoding() {
             {...project}
             index={projectIndex}
             onOpen={(index) => setViewer({ ...project, index })}
+            wide={projectIndex === 0 && CREATIVE_GALLERIES.length % 2 === 1}
             onPlay={sketch && (() => setLive({ title: project.title, sketch }))}
           />
         ))}
