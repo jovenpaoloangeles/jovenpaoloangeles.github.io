@@ -39,6 +39,10 @@ TypeScript interfaces for content shapes live in `src/components/types.ts` and `
 
 The words live in `src/content/about.ts`; the chat reads them too. Change `ABOUT_NOW.updated` whenever its list changes. `HomeLab.tsx` draws the home lab as a house cut open, from `ABOUT_HOME_LAB`. In the sidebar, the email address is three links on purpose (Instagram, GitHub, email): the owner's idea, keep it. `Header.tsx` exports two cards: `Header` and `Background` (interests, education). On phones `Background` comes after the tabs, so visitors reach the tabs sooner. Links to other tabs call `showTab()` (`src/lib/show-tab.ts`).
 
+### Research Tab
+
+`Research.tsx` leads with the thesis question, then publications, talks, experience and certifications, all from `research.json`. Awards on talks and paper numbers come from the CV. The "First author" filter reads the author list; it does not say who presented. Certificate numbers are shown on purpose.
+
 ### Gallery Images
 
 Originals sit in `public/photography` and `public/creative_coding`, but the site never loads them: `imageVariant()` (`src/lib/images.ts`) maps to `thumbs/` (720px, tiles) and `large/` (2000px, viewer). `FullscreenViewer` is a native `<dialog>`; keep it mounted while closed so focus returns to the tile. While open it holds one extra history entry, so Back closes it instead of leaving the tab. Tiles load one picture ahead of their slideshow, not the whole gallery. Tile captions are hover/focus-only by the owner's choice.

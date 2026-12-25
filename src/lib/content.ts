@@ -2,6 +2,10 @@ import type { Activity } from '@/components/types';
 
 export interface ResearchExperience {
   title: string;
+  organization: string;
+  /** The project, program or laboratory inside the organization. */
+  project?: string;
+  group: 'ai' | 'lab';
   dateRange: string;
   keyAchievements?: string;
   techniques?: string;
@@ -14,7 +18,9 @@ export interface ResearchConference {
   venue: string;
   location?: string;
   date: string;
+  /** Paper number in the proceedings. */
   reference?: string;
+  award?: string;
 }
 
 export interface ResearchBook {

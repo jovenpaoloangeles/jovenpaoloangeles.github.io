@@ -1,5 +1,4 @@
 import { motion } from 'framer-motion';
-import type { ReactNode } from 'react';
 import { ArrowRight, Download, Mail } from 'lucide-react';
 import { GitHubCalendar } from 'react-github-calendar';
 import { ABOUT_CONTACT, ABOUT_DOORS, ABOUT_HOME_LAB, ABOUT_INTRO, ABOUT_NOW, ABOUT_PATH } from '@/content/about';
@@ -8,17 +7,10 @@ import { reveal } from '@/lib/motion';
 import { showTab } from '@/lib/show-tab';
 import { GameCard } from './GameCard';
 import { HomeLab } from './HomeLab';
+import { Section, textLink } from './Section';
 import { plainButton, primaryButton } from './PeakChart';
 
-const textLink = 'font-medium text-foreground underline underline-offset-4 hover:no-underline';
 const GITHUB = 'https://github.com/jovenpaoloangeles';
-
-const Section = ({ id, title, children }: { id: string; title: string; children: ReactNode }) => (
-  <section aria-labelledby={id} className="mt-12 border-t border-muted-foreground/30 pt-8">
-    <h3 id={id} className="font-display text-xl font-medium tracking-tight text-foreground">{title}</h3>
-    {children}
-  </section>
-);
 
 export function About() {
   const { theme } = useTheme();

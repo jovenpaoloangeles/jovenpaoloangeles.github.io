@@ -29,14 +29,14 @@ export function buildKnowledge(): string {
   return [
     section('About', aboutText()),
     section('Work and research experience', research.experiences.map((e) =>
-      [`- ${e.title} (${e.dateRange})`, e.keyAchievements ?? (e.details ? '' : 'The website does not describe his duties in this role yet'), e.techniques && `Techniques: ${e.techniques}`, ...(e.details ?? [])]
+      [`- ${e.title}, ${[e.project, e.organization].filter(Boolean).join(', ')} (${e.dateRange})`, e.keyAchievements ?? (e.details ? '' : 'The website does not describe his duties in this role yet'), e.techniques && `Techniques: ${e.techniques}`, ...(e.details ?? [])]
         .filter(Boolean).join(' | '))),
     section('Peer-reviewed publications', pubs.peerReviewed.map((p) =>
       `- "${p.title}", ${p.authors}, ${p.journal} ${p.volume}(${p.issue}) ${p.pages}, ${p.month} ${p.year}, ${p.doi}`)),
     section('Unpublished manuscripts (titles only)', [...pubs.submitted, ...pubs.inPreparation].map((p) =>
       `- "${p.title}", ${p.authors}, ${p.journal}, ${p.status}`)),
     section('Conference presentations', research.conferences.map((c) =>
-      `- "${c.title}", ${c.authors}, ${c.venue}, ${c.date}`)),
+      `- "${c.title}", ${c.authors}, ${c.venue}, ${c.date}${c.award ? `. ${c.award}` : ''}`)),
     section('Books', research.books.map((b) =>
       `- "${b.title}", ${b.publisher} ${b.year}, role: ${b.roles.join(', ')}. ${b.description} ${b.url}`)),
     section('Certifications', research.certifications.map((c) =>

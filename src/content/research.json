@@ -2,6 +2,8 @@
   "experiences": [
     {
       "title": "Senior AI Engineer, DOST-NAIRA",
+      "organization": "DOST Advanced Science and Technology Institute",
+      "group": "ai",
       "dateRange": "October 2026 - Present",
       "keyAchievements": "Work with stakeholders to turn their needs into AI systems they can use.",
       "techniques": "Natural Language Processing (NLP), Predictive Analytics, System One Models, Time Series Models",
@@ -13,6 +15,8 @@
     },
     {
       "title": "Senior AI Engineer, PROPEL",
+      "organization": "DOST Advanced Science and Technology Institute",
+      "group": "ai",
       "dateRange": "August 2025 - October 2026",
       "keyAchievements": "Spearheaded the development of JuanaKnow, a chatbot of Department of Science and Technology for IP licensing, startup funding, and technology transfer.",
       "techniques": "Agentic Retrieval-Augmented Generation (RAG), Large Language Models (LLM), Deep Research Agents, Multi-Agent AI Agent Architecture",
@@ -24,6 +28,8 @@
     },
     {
       "title": "Data Scientist",
+      "organization": "DOST PROPEL Program",
+      "group": "ai",
       "dateRange": "March 2025 - July 2025",
       "keyAchievements": "Developed data engineering and data modeling pipelines for public-sector documents.",
       "techniques": "Data Engineering, Data Modeling, Artificial Intelligence",
@@ -36,21 +42,25 @@
     },
     {
       "title": "University Researcher II",
+      "organization": "Department of Science and Technology",
+      "project": "Graphene-based composites for membranes",
+      "group": "lab",
       "dateRange": "January 2023 - October 2023",
       "keyAchievements": "Developed a graphene-MOF composite for COVID-19 pandemic mitigation.",
       "techniques": "Electrospinning, Nanocomposite Synthesis",
       "details": [
-        "Led the development of a novel graphene-MOF composite aimed at enhancing membrane applications for COVID-19 pandemic mitigation",
-        "Managed the setup and operation of bulk synthesis processes using electrospinning techniques"
+        "Managed the setup and operation of bulk synthesis by electrospinning"
       ]
     },
     {
       "title": "Visiting PhD Student",
+      "organization": "Kyoto University",
+      "project": "Kansai-Asia Platform of Advanced Analytical Technologies (KAPLAT)",
+      "group": "lab",
       "dateRange": "Oct 2022 - Dec 2022",
-      "keyAchievements": "Kyoto University, Kansai-Asia Platform of Advanced Analytical Technologies (KAPLAT) Program",
+      "keyAchievements": "Synthesized gold-iron oxide core-shell nanoparticles for SERS applications.",
       "techniques": "Raman Spectroscopy, SERS Calculations, Chemical Synthesis of Core-Shell Nanoparticles",
       "details": [
-        "Synthesized gold-iron oxide core-shell nanoparticles for SERS applications",
         "Performed material characterization and calculated SERS enhancement factors",
         "Optimized synthesis methods for core-shell nanoparticle structures",
         "Utilized Raman spectroscopy to analyze magnetoplasmonic properties in exchange-biased ferrofluids"
@@ -58,43 +68,51 @@
     },
     {
       "title": "University Researcher I",
+      "organization": "Department of Science and Technology",
+      "project": "NanoSiliCage, for treating wastewater from plastic industries",
+      "group": "lab",
       "dateRange": "January 2022 - December 2022, November 2023 - December 2023",
       "keyAchievements": "Assessed wastewater from recycling companies.",
       "techniques": "Zeolite/Bentonite Modification, Adsorption Efficiency Testing",
       "details": [
-        "Conducted comprehensive assessments of wastewater samples from recycling companies",
         "Modified zeolite and bentonite materials to enhance adsorption capabilities",
         "Performed rigorous efficiency tests on modified minerals"
       ]
     },
     {
       "title": "Science Research Specialist I",
+      "organization": "Department of Science and Technology",
+      "project": "Graphene-based substrates for ultrasensitive detection",
+      "group": "lab",
       "dateRange": "January 2021 - December 2021",
       "keyAchievements": "Fabricated graphene-based hybrid nanostructures for ultrasensitive metal ion detection.",
       "techniques": "Numerical Simulations, SERS Enhancement",
       "details": [
-        "Fabricated advanced graphene-based hybrid nanostructures for metal ion detection",
-        "Conducted numerical simulations for SERS enhancement optimization"
+        "Ran numerical simulations to find the nanostructures with the highest SERS enhancement"
       ]
     },
     {
       "title": "Research Assistant",
+      "organization": "University of the Philippines",
+      "project": "CordiTex, the Cordillera textiles project",
+      "group": "lab",
       "dateRange": "May 2016 - May 2017",
       "keyAchievements": "Characterized mechanical properties of Cordillera textiles.",
       "techniques": "UTM, Imaging Setup Design",
       "details": [
-        "Characterized mechanical properties of Cordillera textiles using UTM",
         "Designed innovative imaging setup for pattern analysis",
         "Performed computational analysis on preserved textile samples"
       ]
     },
     {
       "title": "Student Researcher",
+      "organization": "University of the Philippines",
+      "project": "Micro and Nano Innovations Laboratory (MiNILab)",
+      "group": "lab",
       "dateRange": "April 2014 - July 2014",
       "keyAchievements": "Conducted research on Graphene, Carbon Nanotubes, and Zinc Oxide nanomaterials.",
       "techniques": "Chemical Vapor Deposition, Electrochemical Deposition, Spray Pyrolysis",
       "details": [
-        "Researched fundamental properties of graphene, CNTs, and ZnO nanomaterials",
         "Performed material characterization using various methods",
         "Developed thin film production methods",
         "Designed modified low-cost Spray Pyrolysis setup"
@@ -107,21 +125,25 @@
       "authors": "J. Angeles and M. Vega",
       "venue": "National Research Council of the Philippines (NRCP) Annual Scientific Conference and 91st General Membership Assembly",
       "location": "Philippine International Convention Center, Pasay City, Metro Manila, Philippines",
-      "date": "Mar 2024"
+      "date": "Mar 2024",
+      "award": "Best Scientific Poster"
     },
     {
       "title": "Exploring the adsorption capacity of acid-modified Philippine Natural Zeolites in wastewater treatment",
       "authors": "J. Angeles, J. Lopez, K. Salazar, and M. Vega",
       "venue": "Proceedings of the Samahang Pisika ng Pilipinas",
       "location": "Siargao Island, Surigao del Norte, Philippines",
-      "date": "July 2023"
+      "date": "July 2023",
+      "award": "Best Poster Award",
+      "reference": "SPP-2023-PA-30"
     },
     {
       "title": "Investigation of water as solvent alternative for methanol-based ZIF-8 synthesis",
       "authors": "T. Rodriguez, M. Ramos, J. Angeles, and M. Vega",
       "venue": "Proceedings of the Samahang Pisika ng Pilipinas",
       "location": "Siargao Island, Surigao del Norte, Philippines",
-      "date": "July 2023"
+      "date": "July 2023",
+      "reference": "SPP-2023-2F-06"
     },
     {
       "title": "Synthesis of GO/− and rGO/ZIF-8 heterojunction composites",
@@ -136,14 +158,17 @@
       "authors": "L. Sayson, J. Lopez, J. Angeles, M. Tumanguil-Quitoras, and M. Vega",
       "venue": "Proceedings of the Samahang Pisika ng Pilipinas",
       "location": "Legazpi City, Albay, Philippines",
-      "date": "September 2022"
+      "date": "September 2022",
+      "reference": "SPP-2022-1E-03"
     },
     {
       "title": "SERS Enhancement Factor of Gold Nanoparticle-Graphene Substrates",
       "authors": "J. Angeles and M. Vega",
       "venue": "Proceedings of the Samahang Pisika ng Pilipinas",
       "location": "National Institute of Physics, Quezon City, Philippines",
-      "date": "Oct 2020"
+      "date": "Oct 2020",
+      "award": "Best Scientific Presentation Award",
+      "reference": "SPP-2020-4E-07"
     },
     {
       "title": "Efficiency Assessment of SERS Hotspots Generated from Gold@Iron Oxide Interface",
@@ -292,7 +317,7 @@
   "certifications": [
     {
       "title": "Civil Service Professional Eligibility",
-      "details": "Certification No. 0029, s. 2016 May 2016 - Philippines"
+      "details": "Certification No. 0029, s. 2016 · May 2016 · Philippines"
     },
     {
       "title": "Blockchain Specialization",
