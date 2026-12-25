@@ -37,7 +37,7 @@ TypeScript interfaces for content shapes live in `src/components/types.ts` and `
 
 ### About Tab
 
-The words live in `src/content/about.ts`; the chat reads them too. Change `ABOUT_NOW.updated` whenever its list changes. `PeakDemo.tsx` steps through the Find the Peak algorithm on a made-up curve and must keep saying so; it does not always find the top, so never claim it does. `Header.tsx` exports two cards: `Header` and `Background` (interests, education). On phones `Background` comes after the tabs, so visitors reach the tabs sooner. Links to other tabs call `showTab()` (`src/lib/show-tab.ts`).
+The words live in `src/content/about.ts`; the chat reads them too. Change `ABOUT_NOW.updated` whenever its list changes. `HomeLab.tsx` draws the home lab as a house cut open, from `ABOUT_HOME_LAB`. In the sidebar, the email address is three links on purpose (Instagram, GitHub, email): the owner's idea, keep it. `Header.tsx` exports two cards: `Header` and `Background` (interests, education). On phones `Background` comes after the tabs, so visitors reach the tabs sooner. Links to other tabs call `showTab()` (`src/lib/show-tab.ts`).
 
 ### Gallery Images
 
@@ -63,7 +63,7 @@ Creative Coding tiles with a `sketch` get a Play button. `LiveSketch.tsx` is the
 
 ### Find the Peak Game
 
-`GameCard.tsx`, in the Research tab, opens `PeakGame.tsx` (loaded only when opened): a four-step lesson (`PeakLesson.tsx`) and the race, both drawn by `PeakChart.tsx`. The curve, Gaussian process and expected improvement are pure functions in `src/lib/peak-game.ts`. The algorithm gets a `test(setting)` function, never the curve, and its kernel settings are fixed; keep both true so the contest stays fair.
+`GameCard.tsx`, in the About tab, opens `PeakGame.tsx` (loaded only when opened): a four-step lesson (`PeakLesson.tsx`) and the race, both drawn by `PeakChart.tsx`. The curve, Gaussian process and expected improvement are pure functions in `src/lib/peak-game.ts`. The algorithm gets a `test(setting)` function, never the curve, and its kernel settings are fixed; keep both true so the contest stays fair.
 
 ### Component Structure
 

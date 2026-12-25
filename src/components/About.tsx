@@ -6,8 +6,9 @@ import { ABOUT_CONTACT, ABOUT_DOORS, ABOUT_HOME_LAB, ABOUT_INTRO, ABOUT_NOW, ABO
 import { useTheme } from '@/hooks/useTheme';
 import { reveal } from '@/lib/motion';
 import { showTab } from '@/lib/show-tab';
+import { GameCard } from './GameCard';
+import { HomeLab } from './HomeLab';
 import { plainButton, primaryButton } from './PeakChart';
-import { PeakDemo } from './PeakDemo';
 
 const textLink = 'font-medium text-foreground underline underline-offset-4 hover:no-underline';
 const GITHUB = 'https://github.com/jovenpaoloangeles';
@@ -46,10 +47,7 @@ export function About() {
         {ABOUT_DOORS.map((door) => (
           <section key={door.title} aria-labelledby={`door-${door.tab}`} className="flex flex-col">
             <h3 id={`door-${door.tab}`} className="font-display text-xl font-medium tracking-tight text-foreground">{door.title}</h3>
-            <p className="mt-2 text-sm leading-relaxed">{door.text}</p>
-            <ul className="mb-4 mt-4 space-y-2 text-sm font-medium leading-snug text-foreground">
-              {door.proof.map((fact) => <li key={fact}>{fact}</li>)}
-            </ul>
+            <p className="mb-4 mt-2 text-sm leading-relaxed">{door.text}</p>
             <a href={`#${door.tab}`} onClick={() => showTab(door.tab)} className={`mt-auto inline-flex items-center gap-1.5 self-start py-1 text-sm ${textLink}`}>
               {door.link} <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </a>
@@ -57,11 +55,8 @@ export function About() {
         ))}
       </div>
 
-      <Section id="about-demo" title="Watch my research idea work">
-        <p className="mb-2 mt-2 max-w-[62ch] text-sm leading-relaxed">
-          Say each point on this line is a nanoparticle recipe, and testing one takes a day. The algorithm cannot see the solid curve. It has six tests to find the top. This is a made-up curve, not lab data.
-        </p>
-        <PeakDemo seed={12} />
+      <Section id="about-game" title="Try the idea behind my research">
+        <div className="mt-5"><GameCard /></div>
       </Section>
 
       <Section id="about-path" title="How a physicist ended up here">
@@ -77,33 +72,17 @@ export function About() {
         </ol>
       </Section>
 
-      <div className="grid md:grid-cols-2 md:gap-10">
-        <Section id="about-now" title="What I am doing now">
-          <p className="mt-1 text-xs">Updated {ABOUT_NOW.updated}</p>
-          <ul className="mt-4 space-y-3 text-sm leading-relaxed">
-            {ABOUT_NOW.items.map((item) => <li key={item}>{item}</li>)}
-          </ul>
-        </Section>
-        <Section id="about-home-lab" title="My home lab">
-          <p className="mt-1 text-xs">{ABOUT_HOME_LAB.text}</p>
-          <div className="mt-4">
-            <p className="rounded-md bg-primary px-3 py-2 text-center text-sm font-medium text-primary-foreground">Home server</p>
-            <div className="grid grid-cols-2">
-              {ABOUT_HOME_LAB.uses.map((use) => (
-                <div key={use.title} className="px-1.5 first:pl-0 last:pr-0">
-                  <div aria-hidden="true" className="mx-auto h-4 w-px bg-muted-foreground/60" />
-                  <div className="h-[calc(100%-1rem)] rounded-md border border-muted-foreground/40 p-3">
-                    <p className="text-sm font-medium text-foreground">{use.title}</p>
-                    <ul className="mt-1.5 space-y-1.5 text-xs leading-snug">
-                      {use.items.map((item) => <li key={item}>{item}</li>)}
-                    </ul>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </Section>
-      </div>
+      <Section id="about-now" title="What I am doing now">
+        <p className="mt-1 text-xs">Updated {ABOUT_NOW.updated}</p>
+        <ul className="mt-4 grid gap-4 text-sm leading-relaxed md:grid-cols-3 md:gap-8">
+          {ABOUT_NOW.items.map((item) => <li key={item}>{item}</li>)}
+        </ul>
+      </Section>
+
+      <Section id="about-home-lab" title="My home lab">
+        <p className="mt-2 text-sm">{ABOUT_HOME_LAB.text}</p>
+        <HomeLab />
+      </Section>
 
       <Section id="about-github" title="Code, day by day">
         <div className="mt-4 overflow-x-auto text-foreground" tabIndex={0} role="region" aria-label="GitHub contributions, scrolls sideways">

@@ -9,8 +9,6 @@ export const ABOUT_INTRO = {
 interface Door {
   title: string;
   text: string;
-  /** Results a visitor can check in the tab the door opens, or in the CV. */
-  proof: string[];
   tab: 'research' | 'projects' | 'photography';
   link: string;
 }
@@ -20,21 +18,18 @@ export const ABOUT_DOORS: Door[] = [
   {
     title: 'Research',
     text: 'My thesis uses Bayesian optimization to find good nanoparticle recipes in fewer experiments, so research costs less time and money.',
-    proof: ['Best Scientific Poster, NRCP 2024', 'Best Scientific Presentation, Samahang Pisika ng Pilipinas 2020', 'Visiting PhD student, Kyoto University, 2022'],
     tab: 'research',
     link: 'See my research',
   },
   {
     title: 'AI engineering',
     text: 'I design models for language and prediction at DOST-NAIRA, and build the pipelines that run them, from data ingestion to monitoring.',
-    proof: ['Led the multi-agent design of JuanaKNOW, an AI assistant for DOST innovators', 'Built the document pipeline and hybrid search for Program PROPEL'],
     tab: 'projects',
     link: 'See my projects',
   },
   {
     title: 'Photography and making',
     text: 'I photograph, write generative art, and run PRINT3D.MNL, a 3D printing studio for computational design.',
-    proof: ['Two 1st places, International Photography Awards 2018', 'Exhibited at the Singapore International Photography Festival 2019'],
     tab: 'photography',
     link: 'See my photographs',
   },
@@ -58,12 +53,37 @@ export const ABOUT_NOW = {
   ],
 };
 
+export interface HomeLabUse {
+  icon: 'training' | 'trading' | 'blockchain' | 'language' | 'home' | 'storage' | 'apps';
+  name: string;
+  note: string;
+}
+
 export const ABOUT_HOME_LAB = {
-  text: 'One self-hosted Ubuntu and Docker server at home does two jobs.',
-  uses: [
-    { title: 'My experiments', items: ['Scheduled AI model training', 'Machine learning trading algorithms', 'Blockchain experiments', 'Local language models'] },
-    { title: 'My family', items: ['Smart home', 'Shared storage (NAS)', 'Self-hosted apps in place of paid subscriptions'] },
+  text: 'One server at home runs my experiments and looks after the family.',
+  server: [
+    { name: 'Docker', note: 'Holds the services' },
+    { name: 'Ubuntu', note: 'Runs the machine' },
   ],
+  rooms: [
+    {
+      title: 'My experiments',
+      uses: [
+        { icon: 'training', name: 'Model training', note: 'Runs on a schedule' },
+        { icon: 'trading', name: 'Trading algorithms', note: 'Built with machine learning' },
+        { icon: 'blockchain', name: 'Blockchain', note: 'A place to test ideas' },
+        { icon: 'language', name: 'Language models', note: 'Run at home, not in the cloud' },
+      ],
+    },
+    {
+      title: 'My family',
+      uses: [
+        { icon: 'home', name: 'Smart home', note: 'Run by the same server' },
+        { icon: 'storage', name: 'Shared storage', note: 'One central NAS for files' },
+        { icon: 'apps', name: 'Self-hosted apps', note: 'In place of paid subscriptions' },
+      ],
+    },
+  ] satisfies { title: string; uses: HomeLabUse[] }[],
 };
 
 export const ABOUT_CONTACT =

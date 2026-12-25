@@ -15,10 +15,10 @@ const section = (title: string, lines: string[]) => `## ${title}\n${lines.join('
 const aboutText = (): string[] => [
   ABOUT_INTRO.headline,
   ABOUT_INTRO.text,
-  ...ABOUT_DOORS.map((d) => `- ${d.title}: ${d.text} ${d.proof.join('. ')}.`),
+  ...ABOUT_DOORS.map((d) => `- ${d.title}: ${d.text}`),
   `- His path: ${ABOUT_PATH.map((p) => `${p.when} ${p.title}: ${p.text}`).join(' ')}`,
   `- What he is doing now (${ABOUT_NOW.updated}): ${ABOUT_NOW.items.join(' ')}`,
-  `- Home lab: ${ABOUT_HOME_LAB.text} ${ABOUT_HOME_LAB.uses.map((u) => `${u.title}: ${u.items.join(', ')}.`).join(' ')}`,
+  `- Home lab: ${ABOUT_HOME_LAB.text} ${ABOUT_HOME_LAB.rooms.map((r) => `${r.title}: ${r.uses.map((u) => `${u.name} (${u.note})`).join(', ')}.`).join(' ')}`,
   '- PRINT3D.MNL website: https://print3dmnl.vercel.app/',
   ABOUT_CONTACT,
 ];
@@ -45,7 +45,7 @@ export function buildKnowledge(): string {
       ...PROJECTS.map((p) =>
         [`- ${p.title} (${p.group} project): ${p.description}`, p.role && `His role: ${p.role}`, p.stack && `Stack: ${p.stack}.`, p.url]
           .filter(Boolean).join(' ')),
-      '- Find the Peak: a short lesson and a small game in the Research tab, under "Try the Idea Behind My Research". The lesson uses a made-up search for buried gold to show Bayesian updating, Gaussian processes and expected improvement in four steps. In the game the visitor has 6 guesses to find the highest point of a hidden curve, then sees how a Bayesian optimization algorithm spent its 6 guesses on the same curve. The curves are simulated; it is a toy, not his research data.',
+      '- Find the Peak: a short lesson and a small game in the About tab, under "Try the idea behind my research". The lesson uses a made-up search for buried gold to show Bayesian updating, Gaussian processes and expected improvement in four steps. In the game the visitor has 6 guesses to find the highest point of a hidden curve, then sees how a Bayesian optimization algorithm spent its 6 guesses on the same curve. The curves are simulated; it is a toy, not his research data.',
     ]),
     section('Academic awards', AWARDS.academic.map((a) =>
       `- ${a.title}, ${a.organization}. ${a.description}. ${a.period ?? a.periods?.join('; ')}`)),
