@@ -59,11 +59,11 @@ export const PROJECTS: Project[] = [
   {
     title: 'iTANONG',
     group: 'work',
-    url: 'https://asti.dost.gov.ph/projects/itanong/',
+    url: 'https://itanong.asti.dost.gov.ph/',
     description:
       'Lets people ask government databases questions in Filipino, English, or Taglish. It is a multilingual Natural Language Interface to Databases (NLIDB) by DOST-ASTI, in public beta.',
     stack: 'OpenAI · LangChain · ChromaDB · FastAPI',
-    ctaLabel: 'Learn about iTANONG',
+    ctaLabel: 'Open iTANONG',
     media: { src: '/projects/iTANONG.jpg', alt: 'iTANONG logo', kind: 'logo' },
   },
   {
