@@ -35,13 +35,17 @@ export const ABOUT_DOORS: Door[] = [
   },
 ];
 
-export const ABOUT_PATH = [
-  { when: '2011–2015', title: 'Physics', text: 'BSc at UP. Built nanogenerators that turn motion into electricity.' },
-  { when: '2016–2017', title: 'Textiles', text: 'Measured Cordillera weaves and analyzed their patterns.' },
-  { when: '2018–2020', title: 'Nanomaterials', text: 'MSc at UP. Studied how gold nanostars strengthen faint light signals.' },
-  { when: '2021–now', title: 'PhD', text: 'Bayesian optimization for nanoparticles, with three months at Kyoto University.' },
-  { when: '2025–now', title: 'AI for government', text: 'Data scientist, then Senior AI Engineer: JuanaKNOW, now DOST-NAIRA.' },
-];
+export const ABOUT_PATH = {
+  title: 'From the physics lab to AI',
+  text: 'I started out making and testing materials by hand. Now I build AI that helps find the right one in fewer tries.',
+  stops: [
+    { when: '2011–2015', title: 'Physics', text: 'Built small generators that turn touch and motion into electricity.' },
+    { when: '2016–2017', title: 'Textiles', text: 'Tested the strength of Cordillera weaves and designed a camera setup to study their patterns.' },
+    { when: '2018–2020', title: 'Nanomaterials', text: 'Studied gold nanostars on graphene, which can help detect tiny traces of chemicals.' },
+    { when: '2021–now', title: 'PhD', text: 'Teaching an algorithm to choose the next nanoparticle experiment. Spent three months at Kyoto University.' },
+    { when: '2025–now', title: 'AI for government', text: 'Led the development of JuanaKNOW, an AI assistant for DOST innovators. Now working on DOST-NAIRA.' },
+  ],
+};
 
 export const ABOUT_NOW = {
   /** Change this with the list, so visitors can tell how fresh it is. */

@@ -55,13 +55,10 @@ export function About() {
         ))}
       </div>
 
-      <Section id="about-game" title="Try the idea behind my research">
-        <div className="mt-5"><GameCard /></div>
-      </Section>
-
-      <Section id="about-path" title="How a physicist ended up here">
-        <ol className="mt-5 grid gap-5 md:grid-cols-5 md:gap-4">
-          {ABOUT_PATH.map((stop) => (
+      <Section id="about-path" title={ABOUT_PATH.title}>
+        <p className="mt-2 max-w-[62ch] leading-relaxed">{ABOUT_PATH.text}</p>
+        <ol className="mt-6 grid gap-5 md:grid-cols-5 md:gap-4">
+          {ABOUT_PATH.stops.map((stop) => (
             <li key={stop.title} className="relative border-l border-muted-foreground/40 pl-5 md:border-l-0 md:border-t md:pl-0 md:pt-4">
               <span aria-hidden="true" className="absolute -left-[5px] top-1.5 h-[9px] w-[9px] rounded-full bg-primary md:-top-[5px] md:left-0" />
               <p className="text-xs tabular-nums">{stop.when}</p>
@@ -70,6 +67,10 @@ export function About() {
             </li>
           ))}
         </ol>
+      </Section>
+
+      <Section id="about-game" title="Try the idea behind my research">
+        <div className="mt-5"><GameCard /></div>
       </Section>
 
       <Section id="about-now" title="What I am doing now">

@@ -16,7 +16,7 @@ const aboutText = (): string[] => [
   ABOUT_INTRO.headline,
   ABOUT_INTRO.text,
   ...ABOUT_DOORS.map((d) => `- ${d.title}: ${d.text}`),
-  `- His path: ${ABOUT_PATH.map((p) => `${p.when} ${p.title}: ${p.text}`).join(' ')}`,
+  `- His path: ${ABOUT_PATH.text} ${ABOUT_PATH.stops.map((p) => `${p.when} ${p.title}: ${p.text}`).join(' ')}`,
   `- What he is doing now (${ABOUT_NOW.updated}): ${ABOUT_NOW.items.join(' ')}`,
   `- Home lab: ${ABOUT_HOME_LAB.text} ${ABOUT_HOME_LAB.rooms.map((r) => `${r.title}: ${r.uses.map((u) => `${u.name} (${u.note})`).join(', ')}.`).join(' ')}`,
   '- PRINT3D.MNL website: https://print3dmnl.vercel.app/',
