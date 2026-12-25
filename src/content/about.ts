@@ -2,7 +2,15 @@
 // `npm run chat:knowledge` after a change.
 
 export const ABOUT_INTRO = {
-  headline: 'I build AI that helps scientists run fewer experiments, and AI systems that government teams can use.',
+  /** Joined, these read as one sentence. `strong` is heavy; `dotted` is heavy and breaks up into dots. */
+  headline: [
+    { text: 'I build AI that helps scientists run ' },
+    { text: 'fewer ', look: 'strong' },
+    { text: 'experiments', look: 'dotted' },
+    { text: ', and AI systems that ' },
+    { text: 'government teams', look: 'strong' },
+    { text: ' can use.' },
+  ] satisfies { text: string; look?: 'strong' | 'dotted' }[],
   text: 'I am a Senior AI Engineer at DOST-ASTI, working on DOST-NAIRA, and a PhD candidate in Materials Science at the University of the Philippines.',
 };
 
@@ -42,8 +50,8 @@ export const ABOUT_PATH = {
     { when: '2011–2015', title: 'Physics', text: 'Built small generators that turn touch and motion into electricity.' },
     { when: '2016–2017', title: 'Textiles', text: 'Tested the strength of Cordillera weaves and designed a camera setup to study their patterns.' },
     { when: '2018–2020', title: 'Nanomaterials', text: 'Studied gold nanostars on graphene, which can help detect tiny traces of chemicals.' },
-    { when: '2021–now', title: 'PhD', text: 'Teaching an algorithm to choose the next nanoparticle experiment. Spent three months at Kyoto University.' },
-    { when: '2025–now', title: 'AI for government', text: 'Led the development of JuanaKNOW, an AI assistant for DOST innovators. Now working on DOST-NAIRA.' },
+    { when: '2021–now', title: 'PhD', text: 'Teaching an algorithm to choose the next nanoparticle experiment.' },
+    { when: '2025–now', title: 'AI for government', text: 'Led the AI development of JuanaKNOW, an AI assistant for DOST innovators. Now working on DOST-NAIRA.' },
   ],
 };
 

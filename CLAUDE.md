@@ -37,7 +37,7 @@ TypeScript interfaces for content shapes live in `src/components/types.ts` and `
 
 ### About Tab
 
-The words live in `src/content/about.ts`; the chat reads them too. Change `ABOUT_NOW.updated` whenever its list changes. `HomeLab.tsx` draws the home lab as a house cut open, from `ABOUT_HOME_LAB`. In the sidebar, the email address is three links on purpose (Instagram, GitHub, email): the owner's idea, keep it. `Header.tsx` exports two cards: `Header` and `Background` (interests, education). On phones `Background` comes after the tabs, so visitors reach the tabs sooner. Links to other tabs call `showTab()` (`src/lib/show-tab.ts`).
+The words live in `src/content/about.ts`; the chat reads them too. The headline is in parts, so one word can break up into dots (`.dissolve` in `index.css`). Change `ABOUT_NOW.updated` whenever its list changes. `HomeLab.tsx` draws the home lab as a house cut open, from `ABOUT_HOME_LAB`. In the sidebar, the email address is three links on purpose (Instagram, GitHub, email): the owner's idea, keep it. `Header.tsx` exports two cards: `Header` and `Background` (interests, education). On phones `Background` comes after the tabs, so visitors reach the tabs sooner. Links to other tabs call `showTab()` (`src/lib/show-tab.ts`).
 
 ### Gallery Images
 
