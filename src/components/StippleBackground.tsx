@@ -57,7 +57,7 @@ export function StippleBackground({ theme }: { theme: string }) {
       raf ||= requestAnimationFrame(frame);
     };
     const onMove = (e: PointerEvent) => {
-      if (still) return;
+      if (still || document.querySelector('dialog[open]')) return; // hidden behind the dialog
       if (!target.on || pointer.strength < 0.02) Object.assign(pointer, { x: e.clientX, y: e.clientY });
       // Over the content dots only ripple; darkening them there fights the text.
       const overContent = (e.target as Element).closest('.bg-card') !== null;

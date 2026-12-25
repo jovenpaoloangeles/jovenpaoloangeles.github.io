@@ -39,10 +39,10 @@ describe('ChatCards', () => {
       unmount();
       return names;
     };
-    expect(shown('FloraWeave is generative art.')).toEqual(['FloraWeave']);
-    expect(shown('He made FloraWeave and SigilCraft.')).toEqual([]);
+    expect(shown('Loom is generative art.')).toEqual(['Loom']);
+    expect(shown('He made Loom and Hot Spots.')).toEqual([]);
     expect(shown('Street food in a Series of photos.')).toEqual([]);
-    expect(shown('FloraWeave, like SigilCraft', ['gallery:sigilcraft'])).toEqual(['SigilCraft']);
+    expect(shown('Loom, like Hot Spots', ['gallery:hot-spots'])).toEqual(['Hot Spots']);
   });
 
   it('draws the card from site content and ignores unknown ids', async () => {

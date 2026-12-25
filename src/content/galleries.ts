@@ -1,4 +1,4 @@
-import type { SketchId } from '@/lib/sketches';
+import type { SketchId } from '@/components/LiveSketch';
 
 export interface Gallery {
   title: string;
@@ -119,41 +119,39 @@ export const PHOTO_GALLERIES: Gallery[] = [
   }
 ];
 
-// Strongest work first.
 export const CREATIVE_GALLERIES: Gallery[] = [
   {
-    title: 'Skin of Code',
-    sketch: 'skin',
+    title: '1,670 Faces',
+    sketch: 'faces',
     images: [
-      '/creative_coding/Textures/sketch_200525a_1590394972841.png',
-      '/creative_coding/Textures/texture_1590395011079.png',
-      '/creative_coding/Textures/texture_1590395016662.png'
+      '/creative_coding/Faces/blend.webp',
+      '/creative_coding/Faces/crowd.webp'
     ],
-    description: 'This project dives into the world of textures, creating intricate patterns and surfaces through generative algorithms that mimic various tactile experiences.'
+    description: 'A crowd of faces, each drawn by someone in the Philippines in under 20 seconds. Laid on top of each other, they turn out to be smiling. Drawings from Quick, Draw! by Google, CC BY 4.0.'
+  },
+  {
+    title: 'Hot Spots',
+    sketch: 'sers',
+    images: [
+      '/creative_coding/HotSpots/gap.webp',
+      '/creative_coding/HotSpots/stars.webp'
+    ],
+    description: 'How surface-enhanced Raman scattering (SERS) works, from my research on gold nanoparticles. Light piles up between gold particles, and a molecule there sends out millions of times more signal. The field is calculated live with a simplified 2D model.'
+  },
+  {
+    title: 'Loom',
+    sketch: 'loom',
+    images: [
+      '/creative_coding/Loom/kaleidoscope.webp',
+      '/creative_coding/Loom/quarter-turn.webp',
+      '/creative_coding/Loom/half-turn.webp'
+    ],
+    description: 'Draw a thread and a symmetry rule repeats it across the whole cloth. Inspired by research I worked on about symmetry in Cordillera textiles, but the patterns are random or yours, not traditional designs.'
   },
   {
     title: 'Voronoi',
     sketch: 'voronoi',
     images: ['/creative_coding/Voronoi.png'],
     description: 'A plane split into cells, each holding the points nearest to its own seed. Materials scientists use the same geometry to model the grains in a metal.'
-  },
-  {
-    title: 'SigilCraft',
-    sketch: 'sigils',
-    images: [
-      '/creative_coding/Runes/DifferentColorRunes1202.png',
-      '/creative_coding/Runes/DifferentColorRunes4158.png',
-      '/creative_coding/Runes/DifferentColorRunes5632.png'
-    ],
-    description: 'Signs inspired by runes, reinterpreting these ancient symbols as black-and-white patterns in a modern digital context.'
-  },
-  {
-    title: 'FloraWeave',
-    sketch: 'flora',
-    images: [
-      '/creative_coding/Flowers/flowers1590372371741.png',
-      '/creative_coding/Flowers/screen-0310.png'
-    ],
-    description: 'A generative art project exploring the organic complexity of floral patterns, developed through unique algorithmic processes that mimic the randomness and beauty found in nature.'
   }
 ];
