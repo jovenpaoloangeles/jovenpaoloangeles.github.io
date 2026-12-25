@@ -130,16 +130,6 @@
 /* Not where text sits on a solid or dark surface: there the halo only blurs it. */
 .see-through :is(.bg-primary, .text-white, dialog, [role="dialog"]) { text-shadow: none; }
 
-/* A headline word that breaks up into dots like the background's: solid on the left, dots on the right.
-   It stays inline, or the comma after it could wrap to the next line. */
-.dissolve {
-  -webkit-mask: linear-gradient(90deg, #000 30%, transparent 85%), radial-gradient(circle, #000 0.034em, transparent 0.044em) 0 0 / 0.085em 0.085em;
-  mask: linear-gradient(90deg, #000 30%, transparent 85%), radial-gradient(circle, #000 0.034em, transparent 0.044em) 0 0 / 0.085em 0.085em;
-  /* Room for the letters' tails, which the mask would cut at this line height. */
-  padding-bottom: 0.2em;
-}
-.see-through .dissolve { text-shadow: none; }
-
 /* Eases in over the 4rem of padding above a tile's title, so light pictures show no edge.
    The title always sits on at least 60% black, however tall the caption grows. */
 .caption-shade { background: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.08) 1rem, rgb(0 0 0 / 0.25) 2rem, rgb(0 0 0 / 0.45) 3rem, rgb(0 0 0 / 0.6) 4rem, rgb(0 0 0 / 0.85)); }

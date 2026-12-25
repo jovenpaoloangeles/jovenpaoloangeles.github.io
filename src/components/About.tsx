@@ -11,7 +11,6 @@ import { HomeLab } from './HomeLab';
 import { plainButton, primaryButton } from './PeakChart';
 
 const textLink = 'font-medium text-foreground underline underline-offset-4 hover:no-underline';
-const HEADLINE = { strong: 'font-extrabold', dotted: 'dissolve font-extrabold' };
 const GITHUB = 'https://github.com/jovenpaoloangeles';
 
 const Section = ({ id, title, children }: { id: string; title: string; children: ReactNode }) => (
@@ -31,12 +30,10 @@ export function About() {
       viewport={{ once: true }}
       className="text-muted-foreground sm:p-2"
     >
-      <h2 className="text-balance font-display text-[length:var(--step-display)] font-normal leading-none tracking-tight text-foreground">
-        {ABOUT_INTRO.headline.map(({ text, look }) => (
-          <span key={text} className={look && HEADLINE[look]}>{text}</span>
-        ))}
+      <h2 className="max-w-[24ch] text-balance font-display text-[length:var(--step-h2)] font-medium leading-[1.12] tracking-tight text-foreground sm:max-w-[30ch]">
+        {ABOUT_INTRO.headline}
       </h2>
-      <p className="mt-6 max-w-[56ch] text-lg leading-relaxed">{ABOUT_INTRO.text}</p>
+      <p className="mt-4 max-w-[62ch] leading-relaxed">{ABOUT_INTRO.text}</p>
       <div className="mt-6 flex flex-wrap gap-3">
         <a href="/Angeles_CV.pdf" download="Joven-Paolo-Angeles-Academic-CV.pdf" className={`inline-flex items-center gap-2 ${primaryButton}`}>
           <Download className="h-4 w-4" aria-hidden="true" /> Download CV

@@ -13,7 +13,7 @@ import { TECHSTACK_DOMAINS, toolsByDomain } from './techstack';
 const section = (title: string, lines: string[]) => `## ${title}\n${lines.join('\n')}`;
 
 const aboutText = (): string[] => [
-  ABOUT_INTRO.headline.map((part) => part.text).join(''),
+  ABOUT_INTRO.headline,
   ABOUT_INTRO.text,
   ...ABOUT_DOORS.map((d) => `- ${d.title}: ${d.text}`),
   `- His path: ${ABOUT_PATH.text} ${ABOUT_PATH.stops.map((p) => `${p.when} ${p.title}: ${p.text}`).join(' ')}`,

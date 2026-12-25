@@ -2,15 +2,7 @@
 // `npm run chat:knowledge` after a change.
 
 export const ABOUT_INTRO = {
-  /** Joined, these read as one sentence. `strong` is heavy; `dotted` is heavy and breaks up into dots. */
-  headline: [
-    { text: 'I build AI that helps scientists run ' },
-    { text: 'fewer ', look: 'strong' },
-    { text: 'experiments', look: 'dotted' },
-    { text: ', and AI systems that ' },
-    { text: 'government teams', look: 'strong' },
-    { text: ' can use.' },
-  ] satisfies { text: string; look?: 'strong' | 'dotted' }[],
+  headline: 'I build AI that helps scientists run fewer experiments, and AI systems that government teams can use.',
   text: 'I am a Senior AI Engineer at DOST-ASTI, working on DOST-NAIRA, and a PhD candidate in Materials Science at the University of the Philippines.',
 };
 
