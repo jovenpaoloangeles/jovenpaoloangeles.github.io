@@ -127,24 +127,9 @@ export const CREATIVE_GALLERIES: Gallery[] = [
     description: 'This project dives into the world of textures, creating intricate patterns and surfaces through generative algorithms that mimic various tactile experiences.'
   },
   {
-    title: 'Drift Cycle',
-    images: [
-      '/creative_coding/Waveclock/waveclock1590457783786.png',
-      '/creative_coding/Waveclock/waveclock1590458552313.png',
-      '/creative_coding/Waveclock/waveclock1590458572198.png'
-    ],
-    description: 'A time-based visual art piece that illustrates the passage of time through oscillating wave patterns, providing a visual rhythm that mirrors the concept of a clock.'
-  },
-  {
-    title: 'Mondrian',
-    images: [
-      '/creative_coding/Mondrian/829.png',
-      '/creative_coding/Mondrian/935.png',
-      '/creative_coding/Mondrian/1551.png',
-      '/creative_coding/Mondrian/5225.png',
-      '/creative_coding/Mondrian/9965.png'
-    ],
-    description: 'Inspired by Piet Mondrian, this series transforms his geometric abstraction style into a digital form, using randomized algorithms to generate dynamic compositions that honor his iconic approach.'
+    title: 'Voronoi',
+    images: ['/creative_coding/Voronoi.png'],
+    description: 'A plane split into cells, each holding the points nearest to its own seed. Materials scientists use the same geometry to model the grains in a metal.'
   },
   {
     title: 'SigilCraft',

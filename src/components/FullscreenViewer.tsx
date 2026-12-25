@@ -57,12 +57,16 @@ export function FullscreenViewer({ state, onChange }: FullscreenViewerProps) {
           <button type="button" onClick={() => onChange(null)} className={`${controlClass} right-4 top-4`} aria-label="Close viewer">
             <X className="h-6 w-6" />
           </button>
-          <button type="button" onClick={() => step(-1)} className={`${controlClass} left-4 top-1/2 -translate-y-1/2`} aria-label="Previous image">
-            ←
-          </button>
-          <button type="button" onClick={() => step(1)} className={`${controlClass} right-4 top-1/2 -translate-y-1/2`} aria-label="Next image">
-            →
-          </button>
+          {state.images.length > 1 && (
+            <>
+              <button type="button" onClick={() => step(-1)} className={`${controlClass} left-4 top-1/2 -translate-y-1/2`} aria-label="Previous image">
+                ←
+              </button>
+              <button type="button" onClick={() => step(1)} className={`${controlClass} right-4 top-1/2 -translate-y-1/2`} aria-label="Next image">
+                →
+              </button>
+            </>
+          )}
           <img
             key={state.index}
             src={imageVariant(state.images[state.index], 'large')}
@@ -73,7 +77,7 @@ export function FullscreenViewer({ state, onChange }: FullscreenViewerProps) {
           {/* Touch screens have no hover, so this is where they read about the gallery. */}
           <div className="max-w-xl px-6 text-center text-sm text-gray-300">
             <p className="font-semibold text-white">
-              {state.title} <span className="font-normal text-gray-300">· {state.index + 1} of {state.images.length}</span>
+              {state.title}{state.images.length > 1 && <span className="font-normal text-gray-300"> · {state.index + 1} of {state.images.length}</span>}
             </p>
             <p className="mt-1">{state.description}</p>
           </div>

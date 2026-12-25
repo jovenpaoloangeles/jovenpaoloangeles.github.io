@@ -95,8 +95,7 @@ export const KNOWLEDGE = [
   "",
   "## Creative coding",
   "- Skin of Code: This project dives into the world of textures, creating intricate patterns and surfaces through generative algorithms that mimic various tactile experiences.",
-  "- Drift Cycle: A time-based visual art piece that illustrates the passage of time through oscillating wave patterns, providing a visual rhythm that mirrors the concept of a clock.",
-  "- Mondrian: Inspired by Piet Mondrian, this series transforms his geometric abstraction style into a digital form, using randomized algorithms to generate dynamic compositions that honor his iconic approach.",
+  "- Voronoi: A plane split into cells, each holding the points nearest to its own seed. Materials scientists use the same geometry to model the grains in a metal.",
   "- SigilCraft: Signs inspired by runes, reinterpreting these ancient symbols as black-and-white patterns in a modern digital context.",
   "- FloraWeave: A generative art project exploring the organic complexity of floral patterns, developed through unique algorithmic processes that mimic the randomness and beauty found in nature.",
   "",
@@ -188,8 +187,7 @@ export const KNOWLEDGE = [
   "- [[card:gallery:series]] Series",
   "- [[card:gallery:street]] Street",
   "- [[card:gallery:skin-of-code]] Skin of Code",
-  "- [[card:gallery:drift-cycle]] Drift Cycle",
-  "- [[card:gallery:mondrian]] Mondrian",
+  "- [[card:gallery:voronoi]] Voronoi",
   "- [[card:gallery:sigilcraft]] SigilCraft",
   "- [[card:gallery:floraweave]] FloraWeave"
 ].join("\n");
