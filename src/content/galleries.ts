@@ -149,9 +149,14 @@ export const CREATIVE_GALLERIES: Gallery[] = [
     description: 'Draw a thread and a symmetry rule repeats it across the whole cloth. Inspired by research I worked on about symmetry in Cordillera textiles, but the patterns are random or yours, not traditional designs.'
   },
   {
-    title: 'Voronoi',
-    sketch: 'voronoi',
-    images: ['/creative_coding/Voronoi.png'],
-    description: 'A plane split into cells, each holding the points nearest to its own seed. Materials scientists use the same geometry to model the grains in a metal.'
+    title: 'Grains',
+    sketch: 'grains',
+    images: [
+      '/creative_coding/Grains/growing.webp',
+      '/creative_coding/Grains/solid.webp',
+      '/creative_coding/Grains/hot.webp',
+      '/creative_coding/Grains/settled.webp'
+    ],
+    description: 'Crystals grow in molten metal until they touch, and the walls between them form a Voronoi pattern. Heat the metal and large grains swallow the small ones, by the rule John von Neumann found for real metals.'
   }
 ];

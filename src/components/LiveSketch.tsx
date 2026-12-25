@@ -6,7 +6,7 @@ const PIECES = {
   faces: lazy(() => import('./sketches/Faces')),
   sers: lazy(() => import('./sketches/Sers')),
   loom: lazy(() => import('./sketches/Loom')),
-  voronoi: lazy(() => import('./sketches/Voronoi')),
+  grains: lazy(() => import('./sketches/Grains')),
 };
 export type SketchId = keyof typeof PIECES;
 

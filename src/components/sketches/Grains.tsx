@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { anneal, cellOf, isSolid, scatter, settle, type Cell, type Grain, type Point } from '@/lib/grains';
+import { anneal, cellOf, isSolid, scatter, settle, type Box, type Cell, type Grain, type Point } from '@/lib/grains';
 import { Button, Caption } from './controls';
 import { ease, fit, position, stageClass, startLoop, type Loop } from './stage';
 
@@ -45,6 +45,7 @@ export default function Grains() {
 
     const isHot = () => now === 'hot';
     const unit = () => Math.sqrt((size.w * size.h) / 75); // about one grain across
+    const margin = () => unit() * 1.2; // the block of metal is a little larger than the view
     const go = (next: Phase) => {
       now = next;
       settled = 0;
@@ -61,9 +62,9 @@ export default function Grains() {
       clock = 0;
       front = 0;
       const { w, h } = size;
-      const margin = unit() * 1.2;
-      const count = Math.round(((w + 2 * margin) * (h + 2 * margin)) / unit() ** 2);
-      scatter(count, w, h, margin, seed++).forEach(add);
+      const edge = margin();
+      const count = Math.round(((w + 2 * edge) * (h + 2 * edge)) / unit() ** 2);
+      scatter(count, w, h, edge, seed++).forEach(add);
       go('melt');
     };
     act.current.go = (next) => {
@@ -97,6 +98,7 @@ export default function Grains() {
       cells.forEach((cell, i) => {
         if (!cell) return;
         const { outline, center, area } = cell;
+        if (outline.every((q) => q.x < 0) || outline.every((q) => q.x > w) || outline.every((q) => q.y < 0) || outline.every((q) => q.y > h)) return; // out of view
         const g = grains[i];
         const trace = (k: number) => {
           outline.forEach((p, n) => {
@@ -165,7 +167,8 @@ export default function Grains() {
         size = { w, h };
         if (first) start();
       }
-      const far = Math.hypot(w, h) * 2;
+      const edge = margin();
+      const block: Box = { left: -edge, top: -edge, right: w + edge, bottom: h + edge };
       if (now === 'melt' && grains.length) {
         // Steady at first, then faster, so a melt with few crystals does not take a minute.
         const step = still ? 1 : dt;
@@ -178,18 +181,19 @@ export default function Grains() {
       }
       if (now === 'hot') {
         // Small steps, so no grain can vanish and leave its neighbors behind.
-        for (let left = Math.min(dt, still ? 6 : dt); left > 0 && grains.length > FEWEST; left -= 0.03) {
-          grains = anneal(grains, far, unit() ** 2 * 0.17, Math.min(0.03, left)) as typeof grains;
+        // On a slow device the metal heats more slowly instead of stuttering.
+        for (let left = still ? 6 : Math.min(dt, 0.05); left > 0 && grains.length > FEWEST; left -= 0.03) {
+          grains = anneal(grains, block, unit() ** 2 * 0.17, Math.min(0.03, left)) as typeof grains;
         }
         if (grains.length <= FEWEST || still) go('solid');
       }
       if (now === 'settling') {
-        for (let k = 0; k < (still ? 40 : 1); k++) grains = settle(grains, grains.map((_, i) => cellOf(grains, i, far)), still ? 0.3 : dt) as typeof grains;
+        for (let k = 0; k < (still ? 40 : 1); k++) grains = settle(grains, block, still ? 0.1 : dt) as typeof grains;
         settled += dt;
         if (settled > 3) go('solid');
       }
       warmth = ease(warmth, isHot() ? 1 : 0, dt, 3);
-      cells = grains.map((g, i) => cellOf(grains, i, now === 'melt' ? Math.sqrt(g.weight) : far));
+      cells = grains.map((g, i) => cellOf(grains, i, now === 'melt' ? Math.sqrt(g.weight) : block));
       const at = draw(dpr);
       const cell = at >= 0 ? cells[at] : null;
       const note = !cell || !cell.closed || now === 'melt' ? '' : `${cell.sides} neighbors: ${cell.sides > 6 ? 'grows' : cell.sides < 6 ? 'shrinks' : 'holds its size'} when hot`;

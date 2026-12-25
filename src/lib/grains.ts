@@ -18,30 +18,41 @@ export interface Cell {
   outline: (Point & { edge: number })[];
   /** Neighbors it shares a wall with. */
   sides: number;
-  /** No part of the outline is still growing or cut off by the edge. */
+  /** No part of the outline is still growing or on the edge of the block. */
   closed: boolean;
   area: number;
   center: Point;
 }
 
 const ARC = 40;
-/** The space of grains[i]: a circle of `reach` around it, cut by the wall to every other grain. */
-export function cellOf(grains: Grain[], i: number, reach: number): Cell | null {
+let walls = new Float64Array(256); // kept between calls, which come thousands of times a second
+export interface Box { left: number; top: number; right: number; bottom: number }
+/** The space of grains[i], cut by the wall to every other grain. In a melt it starts as a circle with a radius, in solid metal as the whole block. */
+export function cellOf(grains: Grain[], i: number, space: number | Box): Cell | null {
   const g = grains[i];
-  let corners = Array.from({ length: ARC }, (_, k) => ({
-    x: g.x + reach * Math.cos((k / ARC) * 2 * Math.PI),
-    y: g.y + reach * Math.sin((k / ARC) * 2 * Math.PI),
-    edge: -1,
-  }));
-  let far = reach;
-  const others = grains.flatMap((o, k) => {
-    if (k === i) return [];
+  let corners = typeof space === 'number'
+    ? Array.from({ length: ARC }, (_, k) => ({
+      x: g.x + space * Math.cos((k / ARC) * 2 * Math.PI),
+      y: g.y + space * Math.sin((k / ARC) * 2 * Math.PI),
+      edge: -1,
+    }))
+    : [[space.left, space.top], [space.right, space.top], [space.right, space.bottom], [space.left, space.bottom]].map(([x, y]) => ({ x, y, edge: -1 }));
+  let far = Math.max(...corners.map((p) => Math.hypot(p.x - g.x, p.y - g.y)));
+  // How far the wall to each other grain stands from this grain's middle.
+  if (walls.length < grains.length) walls = new Float64Array(grains.length * 2);
+  for (let k = 0; k < grains.length; k++) {
+    const o = grains[k];
     const d = Math.hypot(o.x - g.x, o.y - g.y) || 1e-6;
-    // How far the wall between the two stands from this grain's middle.
-    return [{ k, d, wall: (d * d + g.weight - o.weight) / (2 * d) }];
-  }).sort((a, b) => a.wall - b.wall);
-  for (const { k, d, wall } of others) {
+    walls[k] = k === i ? Infinity : (d * d + g.weight - o.weight) / (2 * d);
+  }
+  for (;;) {
+    // Nearest wall first. Only a dozen or so matter, so finding them one by one beats sorting them all.
+    let k = 0;
+    for (let n = 1; n < grains.length; n++) if (walls[n] < walls[k]) k = n;
+    const wall = walls[k];
     if (wall >= far) break; // nor can any after it reach the cell
+    walls[k] = Infinity;
+    const d = Math.hypot(grains[k].x - g.x, grains[k].y - g.y) || 1e-6;
     const nx = (grains[k].x - g.x) / d;
     const ny = (grains[k].y - g.y) / d;
     const over = (p: Point) => (p.x - g.x) * nx + (p.y - g.y) * ny - wall;
@@ -125,10 +136,10 @@ function give(grains: Grain[], g: Grain, { outline }: Cell): number {
  * proportion to its number of neighbors minus six, so few-sided grains shrink
  * and vanish while many-sided ones grow. `speed` is an area per second.
  */
-export function anneal(grains: Grain[], reach: number, speed: number, dt: number): Grain[] {
+export function anneal(grains: Grain[], block: Box, speed: number, dt: number): Grain[] {
   const pace = Math.min(1, dt * 0.7);
   let next = grains.flatMap((g, i): Grain[] => {
-    const cell = cellOf(grains, i, reach);
+    const cell = cellOf(grains, i, block);
     if (!cell) return [];
     if (!cell.closed) return [{ ...g, goal: undefined }];
     const goal = (g.goal ?? cell.area) + (cell.sides - 6) * speed * dt;
@@ -140,7 +151,7 @@ export function anneal(grains: Grain[], reach: number, speed: number, dt: number
   for (let round = 0; round < 4; round++) {
     const from = next;
     next = from.map((g, i) => {
-      const cell = g.goal ? cellOf(from, i, reach) : null;
+      const cell = g.goal ? cellOf(from, i, block) : null;
       if (!cell?.closed) return g;
       return { ...g, weight: g.weight + (0.7 * (g.goal! - cell.area)) / Math.max(give(from, g, cell), 0.2) };
     });
@@ -149,12 +160,11 @@ export function anneal(grains: Grain[], reach: number, speed: number, dt: number
 }
 
 /** Evens the grains out towards a honeycomb. */
-export function settle(grains: Grain[], cells: (Cell | null)[], dt: number): Grain[] {
+export function settle(grains: Grain[], block: Box, dt: number): Grain[] {
   const mean = grains.reduce((s, g) => s + g.weight, 0) / (grains.length || 1);
   const pace = Math.min(1, dt * 3);
   return grains.map((g, i) => {
-    const cell = cells[i];
-    const to = cell?.closed ? cell.center : g;
+    const to = cellOf(grains, i, block)?.center ?? g;
     return { ...g, goal: undefined, x: g.x + (to.x - g.x) * pace, y: g.y + (to.y - g.y) * pace, weight: g.weight + (mean - g.weight) * pace };
   });
 }

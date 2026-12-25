@@ -50,6 +50,7 @@ Creative Coding tiles with a `sketch` get a Play button. `LiveSketch.tsx` is the
 - **Faces**: `public/sketches/faces.json` is built by `scripts/build-faces.mjs`. A person looked at every drawing; do the same before adding more. The CC BY credit must stay.
 - **Hot Spots** (`src/lib/sers.ts`): a real quasi-static solution for coupled gold shapes, checked in the tests against perfect metal and a separate boundary-element code. The shader repeats `unwrap()` and `fieldAt()`; change them together.
 - **Loom** (`src/lib/loom.ts`): never add real Cordillera designs.
+- **Grains** (`src/lib/grains.ts`): grains are cells of a weighted Voronoi diagram, so walls stay straight. Heating sets each area by von Neumann's rule (neighbors minus six); `goal` keeps small errors from adding up.
 
 ### Dotted Background
 
