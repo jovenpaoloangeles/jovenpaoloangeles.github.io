@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Award, Check, ChevronDown, Copy, ExternalLink } from 'lucide-react';
+import { Award, ChevronDown } from 'lucide-react';
 import { reveal } from '@/lib/motion';
 import { showTab } from '@/lib/show-tab';
 import { useAsync } from '@/hooks/useAsync';
@@ -8,12 +8,11 @@ import {
   loadResearchContent,
   visiblePublications,
   type Certification,
-  type PeerReviewedPublication,
   type ResearchConference,
   type ResearchBook,
   type ResearchExperience,
 } from '@/lib/content';
-import { focusRing, plainButton, primaryButton } from './PeakChart';
+import { focusRing, plainButton } from './PeakChart';
 import { Section, textLink } from './Section';
 
 const FIRST_TALKS = 6;
@@ -24,31 +23,6 @@ const Authors = ({ names }: { names: string }) => (
     {names.split(ME).map((part, i) => (ME.test(part) ? <strong key={i} className="font-semibold text-foreground">{part}</strong> : part))}
   </p>
 );
-
-const cite = (p: PeerReviewedPublication) =>
-  `${p.authors}, “${p.title},” ${p.journal}, vol. ${p.volume}, no. ${p.issue}, p. ${p.pages}, ${p.month} ${p.year}. ${p.doi}`;
-
-function CopyCitation({ text }: { text: string }) {
-  const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle');
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(text);
-      setState('copied');
-    } catch {
-      setState('failed');
-    }
-  };
-  return (
-    <>
-      <button type="button" onClick={copy} className={`inline-flex items-center gap-2 ${plainButton}`}>
-        {state === 'copied' ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
-        <span aria-live="polite">{state === 'copied' ? 'Copied' : 'Copy citation'}</span>
-      </button>
-      {/* No clipboard access: show the text, ready to select. */}
-      {state === 'failed' && <p role="alert" className="w-full select-all text-sm text-foreground">{text}</p>}
-    </>
-  );
-}
 
 function Manuscripts({ title, papers }: { title: string; papers: { title: string; authors: string; journal: string }[] }) {
   if (!papers.length) return null;
@@ -71,36 +45,32 @@ function Manuscripts({ title, papers }: { title: string; papers: { title: string
 const publicationsTitle = (papers: ReturnType<typeof visiblePublications>) =>
   Object.values(papers).some((group) => group.length) ? 'Publications' : 'Book';
 
-export function Publications({ papers, books }: { papers: ReturnType<typeof visiblePublications>; books: ResearchBook[] }) {
+function Publications({ papers, books }: { papers: ReturnType<typeof visiblePublications>; books: ResearchBook[] }) {
   const { peerReviewed, submitted, inPreparation } = papers;
   return (
     <Section id="research-publications" title={publicationsTitle(papers)}>
-      {peerReviewed.map((p) => (
-        <article key={p.doi} className="mt-5 rounded-lg border border-muted-foreground/40 bg-card p-5">
-          <h4 className="text-lg font-medium leading-snug text-foreground">{p.title}</h4>
-          <Authors names={p.authors} />
-          <p className="mt-1 text-sm"><em>{p.journal}</em> {p.volume}({p.issue}), {p.pages}, {p.month} {p.year}</p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <a href={p.doi} target="_blank" rel="noopener noreferrer" className={`inline-flex items-center gap-2 ${primaryButton}`}>
-              <ExternalLink className="h-4 w-4" aria-hidden="true" /> Read the paper
-            </a>
-            <CopyCitation text={cite(p)} />
-          </div>
-        </article>
-      ))}
-      {books.map((b) => (
-        <article key={b.url} className={peerReviewed.length ? 'mt-8' : 'mt-5'}>
-          {peerReviewed.length > 0 && <p className="mb-3 text-sm font-medium text-foreground">Book</p>}
-          <h4 className="font-medium leading-snug text-foreground">{b.title}</h4>
-          <p className="mt-1 text-sm">{b.publisher}, {b.year}. My role: {b.roles.join(', ')}.</p>
-          <p className="mt-1 max-w-[70ch] text-sm leading-relaxed">{b.description}</p>
-          <details className="mt-1 text-sm">
-            <summary className={`cursor-pointer rounded py-1 text-foreground ${focusRing}`}>{b.authors.split(/, (?:and )?/).length} authors</summary>
-            <Authors names={b.authors} />
-          </details>
-          <a href={b.url} target="_blank" rel="noopener noreferrer" className={`mt-1 inline-block text-sm ${textLink}`}>See the book</a>
-        </article>
-      ))}
+      <ul className="mt-5 space-y-7">
+        {peerReviewed.map((p) => (
+          <li key={p.doi}>
+            <h4 className="font-medium leading-snug text-foreground">{p.title}</h4>
+            <Authors names={p.authors} />
+            <p className="mt-0.5 text-sm"><em>{p.journal}</em> {p.volume}({p.issue}), {p.pages}, {p.month} {p.year}</p>
+            <a href={p.doi} target="_blank" rel="noopener noreferrer" className={`mt-1 inline-block text-sm ${textLink}`}>Read the paper</a>
+          </li>
+        ))}
+        {books.map((b) => (
+          <li key={b.url}>
+            <h4 className="font-medium leading-snug text-foreground">{b.title}</h4>
+            <p className="mt-1 text-sm">Book, {b.publisher}, {b.year}. My role: {b.roles.join(', ')}.</p>
+            <p className="mt-1 max-w-[70ch] text-sm leading-relaxed">{b.description}</p>
+            <details className="mt-1 text-sm">
+              <summary className={`cursor-pointer rounded py-1 text-foreground ${focusRing}`}>{b.authors.split(/, (?:and )?/).length} authors</summary>
+              <Authors names={b.authors} />
+            </details>
+            <a href={b.url} target="_blank" rel="noopener noreferrer" className={`mt-1 inline-block text-sm ${textLink}`}>See the book</a>
+          </li>
+        ))}
+      </ul>
       {submitted.length + inPreparation.length > 0 && (
         <div className="mt-8 grid gap-8 md:grid-cols-2 md:gap-10">
           <Manuscripts title="Submitted" papers={submitted} />
@@ -159,13 +129,16 @@ function Talks({ talks }: { talks: ResearchConference[] }) {
 const summary = `flex cursor-pointer list-none items-start gap-3 rounded py-4 [&::-webkit-details-marker]:hidden ${focusRing}`;
 const Arrow = () => <ChevronDown className="mt-1 h-4 w-4 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" />;
 
-const Job = ({ job }: { job: ResearchExperience }) => (
-  <details className="group border-t border-muted-foreground/30">
+const placeOf = (job: ResearchExperience) => [job.organization, job.project].filter(Boolean).join(' · ');
+
+/** `nested`: under a heading that already names the place. */
+const Job = ({ job, nested = false }: { job: ResearchExperience; nested?: boolean }) => (
+  <details className={`group ${nested ? '' : 'border-t border-muted-foreground/30'}`}>
     <summary className={summary}>
       <span className="grid min-w-0 flex-1 gap-x-6 sm:grid-cols-[1fr_auto]">
         <span className="font-medium text-foreground">{job.title}</span>
         <span className="order-last text-sm tabular-nums sm:order-none sm:max-w-[16rem] sm:text-right">{job.dateRange}</span>
-        <span className="text-sm sm:col-span-2">{job.organization}{job.project && ` · ${job.project}`}</span>
+        {!nested && <span className="text-sm sm:col-span-2">{placeOf(job)}</span>}
       </span>
       <Arrow />
     </summary>
@@ -176,6 +149,32 @@ const Job = ({ job }: { job: ResearchExperience }) => (
     </div>
   </details>
 );
+
+/** Several roles in one project, newest first: one heading, then a line that joins the roles. */
+const Roles = ({ jobs }: { jobs: ResearchExperience[] }) => (
+  <div className="border-t border-muted-foreground/30 pb-2 pt-4">
+    <p className="font-medium text-foreground">{jobs[0].project}</p>
+    <p className="text-sm">{jobs[0].organization} · {jobs[jobs.length - 1].dateRange.split(' - ')[0]} - {jobs[0].dateRange.split(' - ')[1]}</p>
+    <ol className="ml-1 mt-2">
+      {jobs.map((job, i) => (
+        <li key={job.dateRange} className="relative pl-6">
+          <span aria-hidden="true" className={`absolute left-0 w-px bg-muted-foreground/50 ${i === 0 ? 'top-7' : 'top-0'} ${i === jobs.length - 1 ? 'h-7' : 'bottom-0'}`} />
+          <span aria-hidden="true" className="absolute -left-1 top-6 h-[9px] w-[9px] rounded-full bg-primary" />
+          <Job job={job} nested />
+        </li>
+      ))}
+    </ol>
+  </div>
+);
+
+/** Neighboring jobs at the same place, together. */
+const byPlace = (jobs: ResearchExperience[]) =>
+  jobs.reduce<ResearchExperience[][]>((places, job) => {
+    const last = places[places.length - 1];
+    if (last && placeOf(last[0]) === placeOf(job)) last.push(job);
+    else places.push([job]);
+    return places;
+  }, []);
 
 const JOB_GROUPS = [
   { id: 'ai', title: 'AI and data' },
@@ -253,7 +252,9 @@ export function Research() {
         {JOB_GROUPS.map((group) => (
           <div key={group.id} className="mt-6 border-b border-muted-foreground/30">
             <h4 className="pb-3 text-sm font-medium text-foreground">{group.title}</h4>
-            {experiences.filter((job) => job.group === group.id).map((job) => <Job key={job.title + job.dateRange} job={job} />)}
+            {byPlace(experiences.filter((job) => job.group === group.id)).map((jobs) => (
+              jobs.length > 1 ? <Roles key={jobs[0].dateRange} jobs={jobs} /> : <Job key={jobs[0].dateRange} job={jobs[0]} />
+            ))}
           </div>
         ))}
       </Section>

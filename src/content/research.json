@@ -1,8 +1,9 @@
 {
   "experiences": [
     {
-      "title": "Senior AI Engineer, DOST-NAIRA",
+      "title": "Senior AI Engineer",
       "organization": "DOST Advanced Science and Technology Institute",
+      "project": "DOST-NAIRA",
       "group": "ai",
       "dateRange": "October 2026 - Present",
       "keyAchievements": "Work with stakeholders to turn their needs into AI systems they can use.",
@@ -14,8 +15,9 @@
       ]
     },
     {
-      "title": "Senior AI Engineer, PROPEL",
+      "title": "Senior AI Engineer",
       "organization": "DOST Advanced Science and Technology Institute",
+      "project": "PROPEL Program",
       "group": "ai",
       "dateRange": "August 2025 - October 2026",
       "keyAchievements": "Spearheaded the development of JuanaKnow, a chatbot of Department of Science and Technology for IP licensing, startup funding, and technology transfer.",
@@ -28,7 +30,8 @@
     },
     {
       "title": "Data Scientist",
-      "organization": "DOST PROPEL Program",
+      "organization": "DOST Advanced Science and Technology Institute",
+      "project": "PROPEL Program",
       "group": "ai",
       "dateRange": "March 2025 - July 2025",
       "keyAchievements": "Developed data engineering and data modeling pipelines for public-sector documents.",
@@ -260,7 +263,7 @@
     }
   ],
   "publications": {
-    "hidden": ["peerReviewed", "submitted", "inPreparation"],
+    "hidden": ["submitted", "inPreparation"],
     "peerReviewed": [
       {
         "title": "Fabrication of plasma-reduced silver coupled with titanium dioxide nanoparticles for visible light-driven photocatalysis",

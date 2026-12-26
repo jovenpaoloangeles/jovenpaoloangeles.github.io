@@ -41,7 +41,7 @@ The words live in `src/content/about.ts`; the chat reads them too. Change `ABOUT
 
 ### Research Tab
 
-`Research.tsx` leads with the thesis question, then talks, publications, experience and certifications, all from `research.json`. The owner hid all papers and manuscripts for now (`publications.hidden`), from the site, the chat's site text and the `<noscript>` summary; ask before showing them again. Awards on talks and paper numbers come from the CV. The "First author" filter reads the author list; it does not say who presented. Certificate numbers are shown on purpose.
+`Research.tsx` leads with the thesis question, then talks, publications, experience and certifications, all from `research.json`. The owner hid the unpublished manuscripts for now (`publications.hidden`); ask before showing them again. He wants the journal article shown but not highlighted, since he is not its first author. Neighboring jobs with the same organization and project share one heading. Awards on talks and paper numbers come from the CV. The "First author" filter reads the author list; it does not say who presented. Certificate numbers are shown on purpose.
 
 ### Gallery Images
 

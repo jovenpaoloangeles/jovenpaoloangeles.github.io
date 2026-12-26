@@ -1,8 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, it, vi } from 'vitest';
-import { loadResearchContent, visiblePublications } from '@/lib/content';
-import { Publications, Research } from '../Research';
+import { Research } from '../Research';
 
 beforeEach(() => {
   vi.stubGlobal('matchMedia', () => ({ matches: false, addListener() {}, addEventListener() {} }));
@@ -18,19 +17,16 @@ it('shows awards on talks, and filters to first-author ones', async () => {
   expect(screen.getByText('Best Scientific Presentation Award')).toBeInTheDocument();
 });
 
-it('shows every talk on request, and none of the hidden papers', async () => {
+it('shows every talk on request, and none of the hidden manuscripts', async () => {
   render(<Research />);
   await userEvent.click(await screen.findByRole('button', { name: 'Show all 17' }));
   expect(screen.getByText(/Spray-Pyrolized Zinc Oxide/)).toBeInTheDocument();
-  expect(screen.queryByText(/Fabrication of plasma-reduced silver/)).toBeNull();
   expect(screen.queryByText('Submitted')).toBeNull();
   expect(screen.queryByText('In preparation')).toBeNull();
 });
 
-it('copies a citation when papers are shown', async () => {
-  const user = userEvent.setup();
-  const { publications, books } = await loadResearchContent();
-  render(<Publications papers={visiblePublications({ ...publications, hidden: [] })} books={books} />);
-  await user.click(screen.getByRole('button', { name: 'Copy citation' }));
-  expect(await navigator.clipboard.readText()).toContain('10.1116/6.0002510');
+it('puts two roles in one program under one heading', async () => {
+  render(<Research />);
+  expect(await screen.findAllByText('PROPEL Program')).toHaveLength(1);
+  expect(screen.getByText(/March 2025 - October 2026/)).toBeInTheDocument();
 });
