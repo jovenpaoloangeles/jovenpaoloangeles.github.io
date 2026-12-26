@@ -109,7 +109,7 @@ export function Experience() {
         Senior AI Engineer with 10+ years in research and development
       </h2>
       <p className="mt-4 max-w-[62ch] leading-relaxed">
-        I build AI systems for government at the DOST Advanced Science and Technology Institute. Before that, I worked in materials science labs in the Philippines and Japan.
+        I build AI systems for government at the DOST Advanced Science and Technology Institute. Before that, I worked in materials science laboratories.
       </p>
       <div className="mt-6 flex flex-wrap gap-3">
         <a href="/Angeles_CV.pdf" download="Joven-Paolo-Angeles-Academic-CV.pdf" className={`inline-flex items-center gap-2 ${primaryButton}`}>
