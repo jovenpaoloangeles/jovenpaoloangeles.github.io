@@ -59,6 +59,9 @@ export function About() {
             </li>
           ))}
         </ol>
+        <a href="#experience" onClick={() => showTab('experience')} className={`mt-6 inline-flex items-center gap-1.5 py-1 text-sm ${textLink}`}>
+          See my work experience <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </a>
       </Section>
 
       <Section id="about-game" title="Try the idea behind my research">

@@ -29,7 +29,7 @@ export function buildKnowledge(): string {
   const tools = toolsByDomain();
   return [
     section('About', aboutText()),
-    section('Work and research experience', research.experiences.map((e) =>
+    section('Work and research experience (Experience tab)', research.experiences.map((e) =>
       [`- ${e.title}, ${[e.project, e.organization].filter(Boolean).join(', ')} (${e.dateRange})`, e.keyAchievements ?? (e.details ? '' : 'The website does not describe his duties in this role yet'), e.techniques && `Techniques: ${e.techniques}`, ...(e.details ?? [])]
         .filter(Boolean).join(' | '))),
     section('Peer-reviewed publications', pubs.peerReviewed.map((p) =>
@@ -40,7 +40,7 @@ export function buildKnowledge(): string {
       `- "${c.title}", ${c.authors}, ${c.venue}, ${c.date}${c.award ? `. ${c.award}` : ''}`)),
     section('Books', research.books.map((b) =>
       `- "${b.title}", ${b.publisher} ${b.year}, role: ${b.roles.join(', ')}. ${b.description} ${b.url}`)),
-    section('Certifications', research.certifications.map((c) =>
+    section('Certifications (Experience tab)', research.certifications.map((c) =>
       `- ${c.title}${c.courses ? `, ${c.details}: ${c.courses.map((x) => `${x.name} (${x.date})`).join('; ')}` : ''}`)),
     section('Projects', [
       ...PROJECTS.map((p) =>

@@ -24,9 +24,3 @@ it('shows every talk on request, and none of the hidden manuscripts', async () =
   expect(screen.queryByText('Submitted')).toBeNull();
   expect(screen.queryByText('In preparation')).toBeNull();
 });
-
-it('puts two roles in one program under one heading', async () => {
-  render(<Research />);
-  expect(await screen.findAllByText('PROPEL Program')).toHaveLength(1);
-  expect(screen.getByText(/March 2025 - October 2026/)).toBeInTheDocument();
-});

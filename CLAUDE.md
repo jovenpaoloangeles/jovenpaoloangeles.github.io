@@ -25,7 +25,7 @@ Deployment is automatic via GitHub Actions on push to `main` (see `.github/workf
 
 ### Tab-Based Navigation
 
-`App.tsx` drives the entire layout with 8 tab sections (`#about`, `#recent-activities`, `#research`, `#tech-stack`, `#projects`, `#creative-coding`, `#photography`, `#awards`). URL hash and active tab are kept in sync bidirectionally. Keyboard navigation (arrow keys, Home, End) is wired via ARIA `tablist`/`tabpanel`.
+`App.tsx` drives the entire layout with 9 tab sections (`#about`, `#experience`, `#research`, `#recent-activities`, `#tech-stack`, `#projects`, `#creative-coding`, `#photography`, `#awards`). URL hash and active tab are kept in sync bidirectionally. Keyboard navigation (arrow keys, Home, End) is wired via ARIA `tablist`/`tabpanel`.
 
 ### Content Layer
 
@@ -41,7 +41,11 @@ The words live in `src/content/about.ts`; the chat reads them too. Change `ABOUT
 
 ### Research Tab
 
-`Research.tsx` leads with the thesis question, then talks, publications, experience and certifications, all from `research.json`. The owner hid the unpublished manuscripts for now (`publications.hidden`); ask before showing them again. He wants the journal article shown but not highlighted, since he is not its first author. Neighboring jobs with the same organization and project share one heading. Awards on talks and paper numbers come from the CV. The "First author" filter reads the author list; it does not say who presented. Certificate numbers are shown on purpose.
+`Research.tsx` leads with the thesis question, then publications and talks, from `research.json`. The owner hid the unpublished manuscripts for now (`publications.hidden`); ask before showing them again. He wants the journal article shown but not highlighted, since he is not its first author. Awards on talks and paper numbers come from the CV. The "First author" filter reads the author list; it does not say who presented.
+
+### Experience Tab
+
+`Experience.tsx` holds jobs and certifications (also from `research.json`) and is second in the tab order, because the owner wants recruiters to find it. Neighboring jobs with the same organization and project share one heading. Certificate numbers are shown on purpose.
 
 ### Gallery Images
 

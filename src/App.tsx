@@ -9,6 +9,9 @@ import { About } from './components/About';
 const Research = lazy(() =>
   import('./components/Research').then((m) => ({ default: m.Research }))
 );
+const Experience = lazy(() =>
+  import('./components/Experience').then((m) => ({ default: m.Experience }))
+);
 const TechStack = lazy(() =>
   import('./components/TechStack').then((m) => ({ default: m.TechStack }))
 );
@@ -55,8 +58,10 @@ function TabFallback() {
 // Adding a section = adding one entry here.
 const TABS = [
   { value: 'about', label: 'About', Panel: About },
-  { value: 'recent-activities', label: 'Recent Activities', Panel: RecentActivities },
+  { value: 'experience', label: 'Experience', Panel: Experience },
   { value: 'research', label: 'Research', Panel: Research },
+  // Short, so all nine tabs fit on a wide screen.
+  { value: 'recent-activities', label: 'Activities', Panel: RecentActivities },
   { value: 'tech-stack', label: 'Tech Stack', Panel: TechStack },
   { value: 'projects', label: 'Projects', Panel: Projects },
   { value: 'creative-coding', label: 'Creative Coding', Panel: CreativeCoding },
@@ -201,7 +206,7 @@ function App() {
                       aria-controls={`panel-${tab.value}`}
                       tabIndex={activeTab === tab.value ? 0 : -1}
                       onClick={() => handleTabClick(tab.value)}
-                      className={`px-4 py-3 text-sm font-medium whitespace-nowrap focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary ${
+                      className={`px-3.5 py-3 text-sm font-medium whitespace-nowrap focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary ${
                         activeTab === tab.value
                           ? 'border-b-2 border-primary text-primary'
                           : 'text-muted-foreground hover:text-foreground hover:border-muted'
