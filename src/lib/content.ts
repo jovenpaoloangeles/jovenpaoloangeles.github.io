@@ -60,6 +60,8 @@ export interface InPreparationPublication {
 }
 
 export interface Publications {
+  /** Groups the owner does not want shown for now. Take a name out to show that group again. */
+  hidden: string[];
   peerReviewed: PeerReviewedPublication[];
   submitted: SubmittedPublication[];
   inPreparation: InPreparationPublication[];
@@ -81,9 +83,16 @@ export interface ResearchContent {
   experiences: ResearchExperience[];
   conferences: ResearchConference[];
   books: ResearchBook[];
-  publications?: Publications;
+  publications: Publications;
   certifications?: Certification[];
 }
+
+/** The publications without the hidden groups. The site and the chat both use this. */
+export const visiblePublications = ({ hidden, ...p }: Publications) => ({
+  peerReviewed: hidden.includes('peerReviewed') ? [] : p.peerReviewed,
+  submitted: hidden.includes('submitted') ? [] : p.submitted,
+  inPreparation: hidden.includes('inPreparation') ? [] : p.inPreparation,
+});
 
 type ActivityRecord = Omit<Activity, 'timestamp'> & { timestamp: string };
 

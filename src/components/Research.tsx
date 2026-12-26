@@ -6,10 +6,11 @@ import { showTab } from '@/lib/show-tab';
 import { useAsync } from '@/hooks/useAsync';
 import {
   loadResearchContent,
+  visiblePublications,
   type Certification,
   type PeerReviewedPublication,
   type ResearchConference,
-  type ResearchContent,
+  type ResearchBook,
   type ResearchExperience,
 } from '@/lib/content';
 import { focusRing, plainButton, primaryButton } from './PeakChart';
@@ -67,10 +68,14 @@ function Manuscripts({ title, papers }: { title: string; papers: { title: string
   );
 }
 
-function Publications({ publications, books }: Pick<ResearchContent, 'publications' | 'books'>) {
+const publicationsTitle = (papers: ReturnType<typeof visiblePublications>) =>
+  Object.values(papers).some((group) => group.length) ? 'Publications' : 'Book';
+
+export function Publications({ papers, books }: { papers: ReturnType<typeof visiblePublications>; books: ResearchBook[] }) {
+  const { peerReviewed, submitted, inPreparation } = papers;
   return (
-    <Section id="research-publications" title="Publications">
-      {publications?.peerReviewed.map((p) => (
+    <Section id="research-publications" title={publicationsTitle(papers)}>
+      {peerReviewed.map((p) => (
         <article key={p.doi} className="mt-5 rounded-lg border border-muted-foreground/40 bg-card p-5">
           <h4 className="text-lg font-medium leading-snug text-foreground">{p.title}</h4>
           <Authors names={p.authors} />
@@ -84,9 +89,9 @@ function Publications({ publications, books }: Pick<ResearchContent, 'publicatio
         </article>
       ))}
       {books.map((b) => (
-        <article key={b.url} className="mt-8">
-          <h4 className="text-sm font-medium text-foreground">Book</h4>
-          <p className="mt-3 font-medium leading-snug text-foreground">{b.title}</p>
+        <article key={b.url} className={peerReviewed.length ? 'mt-8' : 'mt-5'}>
+          {peerReviewed.length > 0 && <p className="mb-3 text-sm font-medium text-foreground">Book</p>}
+          <h4 className="font-medium leading-snug text-foreground">{b.title}</h4>
           <p className="mt-1 text-sm">{b.publisher}, {b.year}. My role: {b.roles.join(', ')}.</p>
           <p className="mt-1 max-w-[70ch] text-sm leading-relaxed">{b.description}</p>
           <details className="mt-1 text-sm">
@@ -96,10 +101,10 @@ function Publications({ publications, books }: Pick<ResearchContent, 'publicatio
           <a href={b.url} target="_blank" rel="noopener noreferrer" className={`mt-1 inline-block text-sm ${textLink}`}>See the book</a>
         </article>
       ))}
-      {publications && (
+      {submitted.length + inPreparation.length > 0 && (
         <div className="mt-8 grid gap-8 md:grid-cols-2 md:gap-10">
-          <Manuscripts title="Submitted" papers={publications.submitted} />
-          <Manuscripts title="In preparation" papers={publications.inPreparation} />
+          <Manuscripts title="Submitted" papers={submitted} />
+          <Manuscripts title="In preparation" papers={inPreparation} />
         </div>
       )}
     </Section>
@@ -212,11 +217,12 @@ export function Research() {
     return <p className="text-destructive">Unable to load research content. Please try again later.</p>;
   }
 
-  const { publications, books, conferences, experiences, certifications = [] } = research.data;
+  const papers = visiblePublications(research.data.publications);
+  const { books, conferences, experiences, certifications = [] } = research.data;
   const contents = [
-    // Published work only; the manuscripts are listed but not counted.
-    ['research-publications', 'Publications', (publications?.peerReviewed.length ?? 0) + books.length],
     ['research-talks', 'Papers and talks', conferences.length],
+    // Published work only; the manuscripts are listed but not counted.
+    ['research-publications', publicationsTitle(papers), papers.peerReviewed.length + books.length],
     ['research-experience', 'Experience', experiences.length],
     ['research-certifications', 'Certifications', certifications.length],
   ] as const;
@@ -240,8 +246,8 @@ export function Research() {
         ))}
       </nav>
 
-      <Publications publications={publications} books={books} />
       <Talks talks={conferences} />
+      <Publications papers={papers} books={books} />
 
       <Section id="research-experience" title="Experience">
         {JOB_GROUPS.map((group) => (

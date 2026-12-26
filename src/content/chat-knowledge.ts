@@ -5,12 +5,13 @@ import { CHAT_CARDS } from './chat-cards';
 import { CREATIVE_GALLERIES, PHOTO_GALLERIES } from './galleries';
 import { PROJECTS } from './projects';
 import research from './research.json';
+import { visiblePublications } from '@/lib/content';
 import { TECHSTACK_DOMAINS, toolsByDomain } from './techstack';
 
 // Turns the site's content into the text the chat answers from. Only
 // scripts/build-chat-knowledge.mjs imports this; it is not in the site bundle.
 
-const section = (title: string, lines: string[]) => `## ${title}\n${lines.join('\n')}`;
+const section = (title: string, lines: string[]) => (lines.length ? `## ${title}\n${lines.join('\n')}` : '');
 
 const aboutText = (): string[] => [
   ABOUT_INTRO.headline,
@@ -24,7 +25,7 @@ const aboutText = (): string[] => [
 ];
 
 export function buildKnowledge(): string {
-  const { publications: pubs } = research;
+  const pubs = visiblePublications(research.publications);
   const tools = toolsByDomain();
   return [
     section('About', aboutText()),
@@ -60,5 +61,5 @@ export function buildKnowledge(): string {
       .sort((a, b) => b.timestamp.localeCompare(a.timestamp))
       .map((a) => `- ${a.timestamp.slice(0, 7)}: ${a.title}. ${a.content}`)),
     section('Cards you can show', CHAT_CARDS.map((c) => `- [[card:${c.id}]] ${c.title}`)),
-  ].join('\n\n');
+  ].filter(Boolean).join('\n\n');
 }

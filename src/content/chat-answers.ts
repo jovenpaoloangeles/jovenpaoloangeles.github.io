@@ -27,7 +27,7 @@ export const CHAT_ANSWERS: readonly ChatAnswer[] = [
     answer:
       'His PhD thesis is on a Bayesian optimization framework for accelerated nanoparticle synthesis. ' +
       'The goal is to reach the material you want with fewer experiments, so research costs less time and money. ' +
-      'The [Research tab](#research) lists his publications and conference talks.',
+      'The [Research tab](#research) lists his conference papers and talks.',
   },
   {
     question: 'What has he built?',

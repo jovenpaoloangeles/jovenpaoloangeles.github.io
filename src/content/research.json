@@ -260,6 +260,7 @@
     }
   ],
   "publications": {
+    "hidden": ["peerReviewed", "submitted", "inPreparation"],
     "peerReviewed": [
       {
         "title": "Fabrication of plasma-reduced silver coupled with titanium dioxide nanoparticles for visible light-driven photocatalysis",
