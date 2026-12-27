@@ -77,6 +77,26 @@ export const PROJECTS: Project[] = [
     media: { src: '/projects/xrd-analyzer.webp', alt: 'XRD Analyzer marking the peaks of a simulated diffraction pattern', kind: 'screenshot' },
   },
   {
+    title: 'Raman Analyzer',
+    group: 'personal',
+    url: 'https://jovenpaoloangeles.github.io/raman-analyzer/',
+    description:
+      'Upload a Raman spectrum to remove its background and cosmic rays, fit its peaks, and measure defects in graphene. It also works out SERS enhancement factors. Runs in your browser.',
+    stack: 'TypeScript · React · SVG · Vite',
+    ctaLabel: 'Launch analyzer',
+    media: { src: '/projects/raman-analyzer.webp', alt: 'Raman Analyzer with fitted peaks on a simulated spectrum of graphene on silicon', kind: 'screenshot' },
+  },
+  {
+    title: 'UV–Vis Analyzer',
+    group: 'personal',
+    url: 'https://jovenpaoloangeles.github.io/uvvis-analyzer/',
+    description:
+      'Upload a UV–Vis spectrum to find the size of gold or silver nanoparticles with Mie theory, or a band gap with a Tauc plot. It also builds calibration lines. Runs in your browser.',
+    stack: 'TypeScript · React · SVG · Vite',
+    ctaLabel: 'Launch analyzer',
+    media: { src: '/projects/uvvis-analyzer.webp', alt: 'UV–Vis Analyzer fitting Mie theory to a simulated spectrum of gold nanoparticles', kind: 'screenshot' },
+  },
+  {
     title: 'ChunkingExpress',
     group: 'personal',
     url: 'https://huggingface.co/spaces/jovenpaolo/ChunkingExpress',
