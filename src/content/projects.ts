@@ -71,10 +71,10 @@ export const PROJECTS: Project[] = [
     group: 'personal',
     url: 'https://jovenpaoloangeles.github.io/xrd-analyzer/',
     description:
-      'Upload X-ray diffraction data to plot it, find its peaks, and compare it with a reference pattern. It also has Rietveld refinement. Used in materials characterization coursework.',
+      'Upload X-ray diffraction data to plot it, measure its peaks and crystallite sizes, and compare it with a reference pattern. It also has Rietveld refinement. Used in materials characterization coursework.',
     stack: 'TypeScript · React · Plotly.js · MUI',
     ctaLabel: 'Launch analyzer',
-    media: { src: '/projects/xrd-analyzer.webp', alt: 'XRD Analyzer marking the peaks of a simulated diffraction pattern', kind: 'screenshot' },
+    media: { src: '/projects/xrd-analyzer.webp', alt: 'XRD Analyzer with a calculated pattern fitted to simulated quartz data', kind: 'screenshot' },
   },
   {
     title: 'Raman Analyzer',
