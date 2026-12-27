@@ -21,7 +21,7 @@ describe('GalleryTile', () => {
   });
 
   it('opens on the image it is showing', () => {
-    expect(open()).toHaveBeenCalledWith(1);
+    expect(open()).toHaveBeenCalledWith(1, expect.any(HTMLElement));
   });
 
   it('offers Play only when there is a live version', () => {
@@ -41,7 +41,7 @@ describe('GalleryTile', () => {
     render(<GalleryTile title="Street" description="" images={['/a.webp', '/b.webp']} index={0} paused onOpen={onOpen} />);
     act(() => { vi.advanceTimersByTime(20000); });
     fireEvent.click(screen.getByRole('button', { name: /open the street gallery/i }));
-    expect(onOpen).toHaveBeenCalledWith(0);
+    expect(onOpen).toHaveBeenCalledWith(0, expect.any(HTMLElement));
   });
 
   it('loads one picture ahead, not the whole gallery', () => {
@@ -51,8 +51,22 @@ describe('GalleryTile', () => {
     expect(container.querySelectorAll('img')).toHaveLength(3);
   });
 
+  it('previews every picture once when pointed at, then rests on the first', async () => {
+    vi.stubGlobal('Image', class { src = ''; decode = () => Promise.resolve(); });
+    const onOpen = vi.fn();
+    const { container } = render(<GalleryTile title="Street" description="" images={['/a.webp', '/b.webp']} index={0} preview onOpen={onOpen} />);
+    fireEvent.pointerEnter(container.firstElementChild!, { pointerType: 'mouse' });
+    await act(async () => { await vi.advanceTimersByTimeAsync(100); });
+    const openButton = screen.getByRole('button', { name: /open the street gallery/i });
+    fireEvent.click(openButton);
+    expect(onOpen).toHaveBeenLastCalledWith(1, expect.any(HTMLElement));
+    await act(async () => { await vi.advanceTimersByTimeAsync(2000); });
+    fireEvent.click(openButton);
+    expect(onOpen).toHaveBeenLastCalledWith(0, expect.any(HTMLElement));
+  });
+
   it('holds still under reduced motion', () => {
     vi.stubGlobal('matchMedia', () => ({ matches: true }));
-    expect(open()).toHaveBeenCalledWith(0);
+    expect(open()).toHaveBeenCalledWith(0, expect.any(HTMLElement));
   });
 });

@@ -1,4 +1,4 @@
-import { local, mono, type IconSpec, type ToolLevel } from './icons';
+import { ink, local, mono, type IconSpec, type ToolLevel } from './icons';
 
 export interface Domain {
   id: string;
@@ -56,7 +56,7 @@ const RAW = [
     tools: [
       { id: 'python', name: 'Python', level: 'sig', role: 'Scientific computing, data analysis, ML & backend', icon: local('icons/python.svg'), also: ['d2', 'd4'] },
       { id: 'jupyter', name: 'JupyterLab', level: 'sig', role: 'Interactive computing environment', icon: local('icons/jupyter.svg') },
-      { id: 'pandas', name: 'Pandas', level: 'sig', role: 'Data manipulation & analysis', icon: local('icons/pandas.svg') },
+      { id: 'pandas', name: 'Pandas', level: 'sig', role: 'Data manipulation & analysis', icon: ink('icons/pandas.svg') },
       { id: 'numpy', name: 'NumPy', level: 'sig', role: 'Numerical arrays & linear algebra', icon: local('icons/numpy-original.svg')},
       { id: 'matlab', name: 'MATLAB', level: 'sup', role: 'Engineering & numerical computing', icon: local('icons/matlab.png') },
       { id: 'r', name: 'R', level: 'sup', role: 'Statistical analysis & visualization', icon: local('icons/r.svg') },
@@ -71,7 +71,7 @@ const RAW = [
     tools: [
       { id: 'pytorch', name: 'PyTorch', level: 'sig', role: 'Deep learning framework & tensors', icon: local('icons/pytorch.svg'), also: ['d1', 'd3'] },
       { id: 'botorch', name: 'BoTorch', level: 'sig', role: 'Bayesian optimization research', icon: local('icons/botorch.png'), parent: 'gpytorch' },
-      { id: 'scikitlearn', name: 'scikit-learn', level: 'sig', role: 'Machine learning, feature engineering & evaluation', icon: local('icons/scikitlearn-original.svg'), also: ['d1'] },
+      { id: 'scikitlearn', name: 'scikit-learn', level: 'sig', role: 'Machine learning, feature engineering & evaluation', icon: local('icons/scikitlearn.svg'), also: ['d1'] },
       { id: 'mlflow', name: 'MLflow', level: 'sig', role: 'End-to-end ML lifecycle management', icon: local('icons/mlflow.svg') },
       { id: 'gpytorch', name: 'GPyTorch', level: 'sup', role: 'Gaussian processes on PyTorch', icon: mono('GP'), parent: 'pytorch' },
       { id: 'ax', name: 'Ax', level: 'sup', role: 'Adaptive experimentation platform', icon: local('icons/ax.svg') },
@@ -79,7 +79,7 @@ const RAW = [
       { id: 'cuda', name: 'CUDA', level: 'sup', role: 'NVIDIA GPU computing', icon: local('icons/cuda.svg') },
       { id: 'diffusers', name: 'Diffusers', level: 'sup', role: 'Generative image pipelines & LoRA fine-tuning', icon: local('icons/diffusers.svg'), also: ['d3'] },
       { id: 'shap', name: 'SHAP', level: 'sup', role: 'Model interpretability & explainable AI', icon: local('icons/shap.png'), parent: 'scikitlearn'},
-      { id: 'optuna', name: 'Optuna', level: 'sup', role: 'Hyperparameter optimization framework', icon: local('icons/optuna.svg')},
+      { id: 'optuna', name: 'Optuna', level: 'sup', role: 'Hyperparameter optimization framework', icon: ink('icons/optuna.svg')},
     ],
   },
   { id: 'd3', num: '03', name: 'LLMs & Generative AI', short: 'LLMs & GenAI',
@@ -87,16 +87,16 @@ const RAW = [
     tools: [
       { id: 'agno', name: 'Agno', level: 'sig', role: 'Multi-agent framework & runtime', icon: local('icons/agno.jpeg') },
       { id: 'claude', name: 'Claude', level: 'sig', role: 'Anthropic LLM API & ecosystem', icon: local('icons/claude-color.svg')},
-      { id: 'openai', name: 'OpenAI', level: 'sig', role: 'LLM API provider', icon: local('icons/openai.png') },
+      { id: 'openai', name: 'OpenAI', level: 'sig', role: 'LLM API provider', icon: ink('icons/openai.svg') },
       { id: 'gemini', name: 'Gemini', level: 'sig', role: 'Google generative models', icon: local('icons/gemini-color.svg') },
       { id: 'huggingface', name: 'Hugging Face', level: 'sig', role: 'Model hub & transformers', icon: local('icons/huggingface-color.svg') },
       { id: 'langchain', name: 'LangChain', level: 'sup', role: 'Framework for LLM applications', icon: local('icons/langchain-color.svg') },
       { id: 'chromadb', name: 'ChromaDB', level: 'sup', role: 'Embedding database for RAG', icon: local('icons/chromadb.png') },
       { id: 'claudecode', name: 'Claude Code', level: 'sup', role: 'CLI agent for Claude', icon: local('icons/claudecode.svg'), parent: 'claude'},
       { id: 'bedrock', name: 'AWS Bedrock', level: 'sup', role: 'Serverless LLM orchestration & deployment', icon: local('icons/bedrock-color.svg'), parent: 'claude'},
-      { id: 'ollama', name: 'Ollama', level: 'sup', role: 'Local LLM orchestration', icon: local('icons/ollama.png') },
-      { id: 'zai', name: 'Z.ai', level: 'chip', role: 'LLM API provider', icon: local('icons/zai.svg')},
-      { id: 'openrouter', name: 'OpenRouter', level: 'sup', role: 'Unified API across LLMs', icon: local('icons/openrouter.png') },
+      { id: 'ollama', name: 'Ollama', level: 'sup', role: 'Local LLM orchestration', icon: ink('icons/ollama.svg') },
+      { id: 'zai', name: 'Z.ai', level: 'chip', role: 'LLM API provider', icon: ink('icons/zai.svg')},
+      { id: 'openrouter', name: 'OpenRouter', level: 'sup', role: 'Unified API across LLMs', icon: ink('icons/openrouter.svg') },
       { id: 'unsloth', name: 'Unsloth', level: 'sup', role: 'Fast LLM fine-tuning', icon: local('icons/unsloth.png'), parent: 'huggingface' },
       { id: 'vllm', name: 'vLLM', level: 'chip', role: 'High-throughput inference', icon: local('icons/vllm-color.svg'), parent: 'huggingface' },
     ],
@@ -111,7 +111,7 @@ const RAW = [
       { id: 'streamlit', name: 'Streamlit', level: 'sup', role: 'Data apps in Python', icon: local('icons/streamlit.svg') },
       { id: 'nodejs', name: 'Node.js', level: 'sup', role: 'JavaScript runtime', icon: local('icons/nodejs.svg') },
       { id: 'n8n', name: 'n8n', level: 'sup', role: 'Workflow automation', icon: local('icons/n8n.svg') },
-      { id: 'flask', name: 'Flask', level: 'chip', role: 'Lightweight web framework', icon: local('icons/flask.svg') },
+      { id: 'flask', name: 'Flask', level: 'chip', role: 'Lightweight web framework', icon: ink('icons/flask.svg') },
     ],
   },
   { id: 'd5', num: '05', name: 'Data & Infrastructure', short: 'Data & Infra',
@@ -121,13 +121,13 @@ const RAW = [
       { id: 'docker', name: 'Docker', level: 'sig', role: 'Containerization & deployment', icon: local('icons/docker.svg'), also: ['d4'] },
       { id: 'githubactions', name: 'GitHub Actions', level: 'sig', role: 'CI/CD workflows', icon: local('icons/githubactions.svg') },
       { id: 'gitlab', name: 'GitLab CI', level: 'sig', role: 'CI/CD pipelines & automated runners', icon: local('icons/gitlab-original.svg') },
-      { id: 'ubuntu', name: 'Ubuntu Server', level: 'sig', role: 'Linux environment for infrastructure & microservices', icon: local('icons/ubuntu-original.svg') },
+      { id: 'ubuntu', name: 'Ubuntu Server', level: 'sig', role: 'Linux environment for infrastructure & microservices', icon: local('icons/ubuntu.svg') },
       { id: 'supabase', name: 'Supabase', level: 'sig', role: 'Postgres, storage, auth & edge functions', icon: local('icons/supabase-original.svg'), also: ['d3'] },
       { id: 'pgvector', name: 'pgvector', level: 'sup', role: 'Vector search inside Postgres', icon: mono('pg'), parent: 'postgresql' },
       { id: 'redis', name: 'Redis', level: 'sup', role: 'In-memory data structure store & cache', icon: local('icons/redis.svg')},
       { id: 'kubernetes', name: 'Kubernetes', level: 'sup', role: 'Automating deployment, scaling & management of containerized apps', icon: local('icons/kubernetes-original.svg'), parent: 'docker' },
       { id: 'nginx', name: 'Nginx', level: 'sup', role: 'Reverse proxy', icon: local('icons/nginx.svg') },
-      { id: 'vercel', name: 'Vercel', level: 'sup', role: 'Frontend deployment', icon: local('icons/vercel.png') },
+      { id: 'vercel', name: 'Vercel', level: 'sup', role: 'Frontend deployment', icon: ink('icons/vercel.svg') },
       { id: 'prometheus', name: 'Prometheus', level: 'chip', role: 'Metrics & monitoring', icon: local('icons/prometheus.svg') },
       { id: 'opentelemetry', name: 'OpenTelemetry', level: 'chip', role: 'Observability framework', icon: local('icons/opentelemetry.svg') },
       { id: 'openlit', name: 'OpenLit', level: 'chip', role: 'OTel-native LLM observability', icon: local('icons/openlit.png'), parent: 'opentelemetry' },
@@ -138,7 +138,7 @@ const RAW = [
   { id: 'd6', num: '06', name: 'Creative Coding & Visualization', short: 'Creative',
     role: 'Generative art, simulations and interactive visual essays.',
     tools: [
-      { id: 'comfyui', name: 'ComfyUI', level: 'sig', role: 'Node-based graphical interface for stable diffusion pipelines', icon: local('icons/comfyui-color.svg')},
+      { id: 'comfyui', name: 'ComfyUI', level: 'sig', role: 'Node-based graphical interface for stable diffusion pipelines', icon: ink('icons/comfyui.svg')},
       { id: 'p5js', name: 'p5.js', level: 'sig', role: 'Creative coding in JavaScript', icon: local('icons/p5js.svg') },
       { id: 'opencv', name: 'OpenCV', level: 'sup', role: 'Real-time computer vision & image processing algorithms', icon: local('icons/opencv-original.svg'), also: ['d1'] },
       { id: 'processing', name: 'Processing', level: 'sup', role: 'Visual arts & creative coding', icon: local('icons/processing.svg') },

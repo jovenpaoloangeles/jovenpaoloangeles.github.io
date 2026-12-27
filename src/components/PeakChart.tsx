@@ -1,13 +1,15 @@
-import type { CSSProperties, MouseEvent, ReactNode } from 'react';
+import type { CSSProperties, MouseEvent, ReactNode, SVGProps } from 'react';
 import type { Guess } from '@/lib/peak-game';
 
 export const focusRing = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';
-export const primaryButton = `rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 ${focusRing}`;
-export const plainButton = `rounded-md border border-muted-foreground/40 px-3 py-2 text-sm font-medium text-foreground hover:bg-muted aria-disabled:cursor-not-allowed aria-disabled:opacity-50 ${focusRing}`;
+/** Buttons give a little when pressed. */
+const press = 'transition-transform duration-150 motion-safe:active:scale-[0.97] motion-safe:aria-disabled:active:scale-100';
+export const primaryButton = `${press} rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 ${focusRing}`;
+export const plainButton = `${press} rounded-md border border-muted-foreground/40 px-3 py-2 text-sm font-medium text-foreground hover:bg-muted aria-disabled:cursor-not-allowed aria-disabled:opacity-50 ${focusRing}`;
 
 // Shape tells the players apart, not shade: circle = you, diamond = algorithm.
-const YouMark = () => <circle r="5" className="fill-card stroke-foreground" strokeWidth="2" />;
-const AlgorithmMark = () => <path d="M0-7L7 0 0 7-7 0Z" className="fill-foreground stroke-card" strokeWidth="1.5" />;
+const YouMark = () => <circle r="5" className="mark-drop fill-card stroke-foreground" strokeWidth="2" />;
+const AlgorithmMark = () => <path d="M0-7L7 0 0 7-7 0Z" className="mark-drop fill-foreground stroke-card" strokeWidth="1.5" />;
 
 /** Puts each value above its dot, or in the nearest spot clear of the dots and `others`. The table has them all. */
 function placeLabels(guesses: Guess[], others: Guess[]) {
@@ -52,10 +54,9 @@ const smooth = (ys: number[]) => ys.slice(1).reduce((d, y, i) => {
   return `${d}C${i + 1 / 3} ${100 - before} ${i + 2 / 3} ${100 - after} ${i + 1} ${100 - y}`;
 }, `M0 ${100 - ys[0]}`);
 
-/** One faint curve. It bends to its new shape where the browser can animate `d`, and jumps elsewhere. */
-function PossibleCurve({ ys }: { ys: number[] }) {
-  const d = `M${points(ys)}`;
-  return <path d={d} style={{ d: `path("${d}")` } as CSSProperties} className="motion-safe:transition-[d] motion-safe:duration-700" strokeOpacity="0.3" vectorEffect="non-scaling-stroke" />;
+/** A path that bends to its new shape where the browser can animate `d`, and jumps elsewhere. */
+function Bending({ d, className = '', ...props }: SVGProps<SVGPathElement> & { d: string }) {
+  return <path d={d} style={{ d: `path("${d}")` } as CSSProperties} className={`motion-safe:transition-[d] motion-safe:duration-700 ${className}`} {...props} />;
 }
 
 const stretched = { viewBox: '0 0 100 100', preserveAspectRatio: 'none', width: '100%', height: '100%' };
@@ -81,15 +82,15 @@ export function PeakChart({ label, you, algorithm = [], curves, belief, truth, g
           </g>
         ))}
         <svg {...stretched} className="fill-none stroke-foreground">
-          {curves?.map((ys, i) => <PossibleCurve key={i} ys={ys} />)}
+          {curves?.map((ys, i) => <Bending key={i} d={`M${points(ys)}`} strokeOpacity="0.3" vectorEffect="non-scaling-stroke" />)}
           {belief && (
-            <polygon
-              points={`${points(belief.mean.map((m, x) => clamp(m + belief.sd[x])))} ${points(belief.mean.map((m, x) => clamp(m - belief.sd[x]))).split(' ').reverse().join(' ')}`}
+            <Bending
+              d={`M${points(belief.mean.map((m, x) => clamp(m + belief.sd[x])))} ${points(belief.mean.map((m, x) => clamp(m - belief.sd[x]))).split(' ').reverse().join(' ')}Z`}
               className="fill-foreground stroke-none" fillOpacity="0.13"
             />
           )}
-          {truth && <path d={smooth(truth)} strokeWidth="2" vectorEffect="non-scaling-stroke" />}
-          {belief && <path d={smooth(belief.mean.map(clamp))} strokeWidth="2" strokeDasharray="5 4" vectorEffect="non-scaling-stroke" className={truth ? 'stroke-muted-foreground' : ''} />}
+          {truth && <path d={smooth(truth)} className="curve-reveal" strokeWidth="2" vectorEffect="non-scaling-stroke" />}
+          {belief && <Bending d={smooth(belief.mean.map(clamp))} strokeWidth="2" strokeDasharray="5 4" vectorEffect="non-scaling-stroke" className={truth ? 'stroke-muted-foreground' : ''} />}
         </svg>
         {markers.map((m) => (
           <g key={m.text}>

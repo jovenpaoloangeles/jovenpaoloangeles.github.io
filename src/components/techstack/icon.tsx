@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { iconSrc, monogram, type Tool } from '@/content/techstack';
+import { iconDarkSrc, iconSrc, monogram, type Tool } from '@/content/techstack';
 import { cn } from '@/lib/utils';
 
 export function TechIcon({
@@ -13,6 +13,7 @@ export function TechIcon({
 }) {
   const [broken, setBroken] = useState(false);
   const src = iconSrc(tool);
+  const dark = iconDarkSrc(tool);
   const mg = monogram(tool);
   const box = { width: size, height: size };
 
@@ -32,13 +33,17 @@ export function TechIcon({
   }
   return (
     <span className={cn('inline-flex items-center justify-center', className)} style={box}>
-      <img
-        src={src}
-        alt=""
-        loading="lazy"
-        onError={() => setBroken(true)}
-        style={{ width: size, height: size, objectFit: 'contain' }}
-      />
+      {[src, dark].filter(Boolean).map((file, i) => (
+        <img
+          key={file}
+          src={file}
+          alt=""
+          loading="lazy"
+          onError={() => setBroken(true)}
+          className={i ? 'hidden dark:block' : dark && 'dark:hidden'}
+          style={{ width: size, height: size, objectFit: 'contain' }}
+        />
+      ))}
     </span>
   );
 }

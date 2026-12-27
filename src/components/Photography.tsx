@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Camera, Pause, Play } from 'lucide-react';
+import { ApertureIcon, PauseIcon, PlayIcon } from '@/components/icons';
 import { GalleryTile } from './GalleryTile';
 import { FullscreenViewer, type ViewerState } from './FullscreenViewer';
 import { PHOTO_GALLERIES } from '@/content/galleries';
@@ -19,8 +19,8 @@ export function Photography() {
       className="space-y-8"
     >
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <Camera className="w-5 h-5 text-primary" />
+        <div className="act-host flex items-center gap-3">
+          <ApertureIcon className="act-turn w-5 h-5 text-primary" />
           <h2 className="font-display tracking-tight leading-[1.05] text-[length:var(--step-h2)] text-foreground">Photography Portfolio</h2>
         </div>
         {/* Under reduced motion the tiles never move, so there is nothing to pause. */}
@@ -31,7 +31,7 @@ export function Photography() {
           title={paused ? 'Play slideshows' : 'Pause slideshows'}
           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:hidden"
         >
-          {paused ? <Play className="h-4 w-4" aria-hidden /> : <Pause className="h-4 w-4" aria-hidden />}
+          {paused ? <PlayIcon className="h-4 w-4" aria-hidden /> : <PauseIcon className="h-4 w-4" aria-hidden />}
         </button>
       </div>
 
@@ -41,8 +41,9 @@ export function Photography() {
             key={category.title}
             {...category}
             index={categoryIndex}
-            paused={paused}
-            onOpen={(index) => setViewer({ ...category, index })}
+            // Still behind the open picture, so it shrinks back onto itself.
+            paused={paused || viewer !== null}
+            onOpen={(index, tile) => setViewer({ ...category, index, from: { tile, index } })}
           />
         ))}
       </div>

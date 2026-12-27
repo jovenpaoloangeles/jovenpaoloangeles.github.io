@@ -1,23 +1,26 @@
-import { motion } from 'framer-motion';
-import { ChevronDown, Download, Mail } from 'lucide-react';
+import { useRef } from 'react';
+import { motion, useInView } from 'framer-motion';
+import { CaretDownIcon, DownloadSimpleIcon, EnvelopeSimpleIcon } from '@/components/icons';
 import { reveal } from '@/lib/motion';
 import { useAsync } from '@/hooks/useAsync';
 import { loadResearchContent, type Certification, type ResearchExperience } from '@/lib/content';
 import { focusRing, plainButton, primaryButton } from './PeakChart';
+import { Fold } from './Fold';
 import { Section } from './Section';
+import { Skeleton } from './Skeleton';
 
 /** The newest jobs start open, so a recruiter sees what he does now without a click. */
 const OPEN_JOBS = 2;
 
 const summary = `flex cursor-pointer list-none items-start gap-3 rounded py-4 [&::-webkit-details-marker]:hidden ${focusRing}`;
-const Arrow = () => <ChevronDown className="mt-1 h-4 w-4 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" />;
+const Arrow = () => <CaretDownIcon className="mt-1 h-4 w-4 shrink-0 transition-transform group-open:rotate-180 group-data-[closing]:!rotate-0 motion-reduce:transition-none" aria-hidden="true" />;
 
 const placeOf = (job: ResearchExperience) => [job.organization, job.project].filter(Boolean).join(' · ');
 
 /** `nested`: under a heading that already names the place. */
 const Job = ({ job, nested = false, open }: { job: ResearchExperience; nested?: boolean; open: boolean }) => (
-  <details open={open} className={`group ${nested ? '' : 'border-t border-muted-foreground/30'}`}>
-    <summary className={summary}>
+  <Fold open={open} className={nested ? '' : 'border-t border-muted-foreground/30'} summaryClass={summary} summary={
+    <>
       <span className="grid min-w-0 flex-1 gap-x-6 sm:grid-cols-[1fr_auto]">
         <span className="font-medium text-foreground">{job.title}</span>
         <span className="order-last text-sm tabular-nums sm:order-none sm:max-w-[16rem] sm:text-right">{job.dateRange}</span>
@@ -26,30 +29,35 @@ const Job = ({ job, nested = false, open }: { job: ResearchExperience; nested?: 
         {job.keyAchievements && <span className="order-last mt-2 text-sm leading-relaxed text-foreground sm:order-none sm:col-span-2">{job.keyAchievements}</span>}
       </span>
       <Arrow />
-    </summary>
+    </>
+  }>
     <div className="space-y-3 pb-5 pr-7 text-sm leading-relaxed">
       {job.details && <ul className="list-disc space-y-1 pl-5">{job.details.map((d) => <li key={d}>{d}</li>)}</ul>}
       {job.techniques && <p><span className="font-medium text-foreground">Methods:</span> {job.techniques}</p>}
     </div>
-  </details>
+  </Fold>
 );
 
 /** Several roles in one project, newest first: one heading, then a line that joins the roles. */
-const Roles = ({ jobs, isOpen }: { jobs: ResearchExperience[]; isOpen: (job: ResearchExperience) => boolean }) => (
-  <div className="border-t border-muted-foreground/30 pb-2 pt-4">
+const Roles = ({ jobs, isOpen }: { jobs: ResearchExperience[]; isOpen: (job: ResearchExperience) => boolean }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const seen = useInView(ref, { once: true, amount: 0.3 });
+  return (
+  <div ref={ref} className={`border-t border-muted-foreground/30 pb-2 pt-4 ${seen ? 'career-in' : ''}`}>
     <p className="font-medium text-foreground">{jobs[0].project}</p>
     <p className="text-sm">{jobs[0].organization} · {jobs[jobs.length - 1].dateRange.split(' - ')[0]} - {jobs[0].dateRange.split(' - ')[1]}</p>
     <ol className="ml-1 mt-2">
       {jobs.map((job, i) => (
         <li key={job.dateRange} className="relative pl-6">
-          <span aria-hidden="true" className={`absolute left-0 w-px bg-muted-foreground/50 ${i === 0 ? 'top-7' : 'top-0'} ${i === jobs.length - 1 ? 'h-7' : 'bottom-0'}`} />
-          <span aria-hidden="true" className="absolute -left-1 top-6 h-[9px] w-[9px] rounded-full bg-primary" />
+          <span aria-hidden="true" style={{ animationDelay: `${i * 350}ms` }} className={`career-line absolute left-0 w-px bg-muted-foreground/50 ${i === 0 ? 'top-7' : 'top-0'} ${i === jobs.length - 1 ? 'h-7' : 'bottom-0'}`} />
+          <span aria-hidden="true" style={{ animationDelay: `${i * 350}ms` }} className="career-stop absolute -left-1 top-6 h-[9px] w-[9px] rounded-full bg-primary" />
           <Job job={job} nested open={isOpen(job)} />
         </li>
       ))}
     </ol>
   </div>
-);
+  );
+};
 
 /** Neighboring jobs at the same place, together. */
 const byPlace = (jobs: ResearchExperience[]) =>
@@ -74,12 +82,13 @@ const Certificate = ({ certification: { title, details, courses } }: { certifica
   );
   if (!courses) return <div className="border-t border-muted-foreground/30 py-4">{heading}</div>;
   return (
-    <details className="group border-t border-muted-foreground/30">
-      <summary className={summary}>
+    <Fold className="border-t border-muted-foreground/30" summaryClass={summary} summary={
+      <>
         {heading}
         <span className="shrink-0 text-sm">{courses.length} courses</span>
         <Arrow />
-      </summary>
+      </>
+    }>
       <ul className="grid gap-x-8 gap-y-3 pb-5 text-sm sm:grid-cols-2">
         {courses.map((c) => (
           <li key={c.license}>
@@ -88,14 +97,14 @@ const Certificate = ({ certification: { title, details, courses } }: { certifica
           </li>
         ))}
       </ul>
-    </details>
+    </Fold>
   );
 };
 
 export function Experience() {
   const research = useAsync(loadResearchContent);
 
-  if (research.status === 'loading') return <p className="text-muted-foreground">Loading work experience…</p>;
+  if (research.status === 'loading') return <Skeleton label="Loading work experience…" />;
   if (research.status === 'error') {
     return <p className="text-destructive">Unable to load work experience. Please try again later.</p>;
   }
@@ -113,10 +122,10 @@ export function Experience() {
       </p>
       <div className="mt-6 flex flex-wrap gap-3">
         <a href="/Angeles_CV.pdf" download="Joven-Paolo-Angeles-Academic-CV.pdf" className={`inline-flex items-center gap-2 ${primaryButton}`}>
-          <Download className="h-4 w-4" aria-hidden="true" /> Download CV
+          <DownloadSimpleIcon className="act-drop h-4 w-4" aria-hidden="true" /> Download CV
         </a>
         <a href="mailto:jovenpaoloangeles@gmail.com" className={`inline-flex items-center gap-2 ${plainButton}`}>
-          <Mail className="h-4 w-4" aria-hidden="true" /> Email me
+          <EnvelopeSimpleIcon className="act-lift h-4 w-4" aria-hidden="true" /> Email me
         </a>
       </div>
 

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown } from 'lucide-react';
+import { CaretDownIcon } from '@/components/icons';
 import { TECHSTACK_DOMAINS, TECHSTACK_TOOLS, type Tool, type ToolLevel } from '@/content/techstack';
 import { TechIcon } from './icon';
 import { cn } from '@/lib/utils';
@@ -66,7 +66,7 @@ export function TechStackList() {
                 <h3 className="text-base font-semibold leading-tight text-foreground">{d.name}</h3>
                 <p className="text-sm text-muted-foreground">{d.role}</p>
               </div>
-              <ChevronDown
+              <CaretDownIcon
                 className={cn('shrink-0 h-4 w-4 text-muted-foreground transition-transform duration-200', isOpen && 'rotate-180')}
               />
             </button>
@@ -81,7 +81,7 @@ export function TechStackList() {
                   transition={{ duration: 0.2, ease: 'easeInOut' }}
                   className="overflow-hidden"
                 >
-                  <div className="space-y-3 px-4 pb-4">
+                  <div className="stack-cards space-y-3 px-4 pb-4">
                     {group('sig').length > 0 && (
                       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                         {group('sig').map((t) => (

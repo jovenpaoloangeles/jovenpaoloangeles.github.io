@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import {
   TECHSTACK_DOMAINS, TECHSTACK_TOOLS, TECHSTACK_TECH_LINKS, TECHSTACK_CENTER,
-  domainById, toolsByDomain, neighborsOf, iconSrc, monogram,
+  domainById, toolsByDomain, neighborsOf, iconDarkSrc, iconSrc, monogram,
 } from '@/content/techstack';
 
 describe('techstack data', () => {
@@ -23,7 +23,7 @@ describe('techstack data', () => {
     for (const t of TECHSTACK_TOOLS) {
       expect(['sig', 'sup', 'chip']).toContain(t.level);
       expect(Array.isArray(t.icon)).toBe(true);
-      expect(['local', 'mono']).toContain(t.icon[0]);
+      expect(['local', 'ink', 'mono']).toContain(t.icon[0]);
     }
   });
 
@@ -60,7 +60,7 @@ describe('techstack data', () => {
   });
 
   it('every icon file exists in public/', () => {
-    const missing = TECHSTACK_TOOLS.map(iconSrc).filter((src) => src && !existsSync(`public${src}`));
+    const missing = TECHSTACK_TOOLS.flatMap((t) => [iconSrc(t), iconDarkSrc(t)]).filter((src) => src && !existsSync(`public${src}`));
     expect(missing).toEqual([]);
   });
 

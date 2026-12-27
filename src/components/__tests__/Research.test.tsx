@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { Research } from '../Research';
@@ -13,7 +13,7 @@ it('shows awards on talks, and filters to first-author ones', async () => {
   expect(await screen.findByText('Best Scientific Poster')).toBeInTheDocument();
   expect(screen.getByText(/Investigation of water/)).toBeInTheDocument();
   await userEvent.click(screen.getByLabelText('Only where I am first author'));
-  expect(screen.queryByText(/Investigation of water/)).toBeNull();
+  await waitFor(() => expect(screen.queryByText(/Investigation of water/)).toBeNull()); // it folds away first
   expect(screen.getByText('Best Scientific Presentation Award')).toBeInTheDocument();
 });
 

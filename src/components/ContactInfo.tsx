@@ -1,27 +1,30 @@
-import { useState } from 'react';
-import { Mail, Github, Instagram } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { EnvelopeSimpleIcon, GithubLogoIcon, InstagramLogoIcon } from '@/components/icons';
 import { Badge } from './ui/Badge';
 
 export function ContactInfo() {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const partRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
+  // The line under the address grows to the end of the part pointed at: handle, handle, whole email.
+  const reached = hoveredId ? partRefs.current[hoveredId] : null;
 
   const contactParts = [
     {
       id: 'instagram',
       text: 'jovenpaolo',
-      icon: Instagram,
+      icon: InstagramLogoIcon,
       href: 'https://www.instagram.com/jovenpaolo/',
     },
     {
       id: 'github',
       text: 'angeles',
-      icon: Github,
+      icon: GithubLogoIcon,
       href: 'https://github.com/jovenpaoloangeles',
     },
     {
       id: 'email',
       text: '@gmail.com',
-      icon: Mail,
+      icon: EnvelopeSimpleIcon,
       href: 'mailto:jovenpaoloangeles@gmail.com',
     },
   ];
@@ -66,9 +69,13 @@ export function ContactInfo() {
           onMouseLeave={() => setHoveredId(null)}
         >
           <HoverIcon />
+          <span aria-hidden="true" className="absolute -bottom-1 left-0 h-0.5 bg-gold transition-[width] duration-300 motion-reduce:transition-none" style={{ width: reached ? reached.offsetLeft + reached.offsetWidth : 0 }} />
           {contactParts.map((part) => (
             <a
               key={part.id}
+              ref={(node) => { partRefs.current[part.id] = node; }}
+              onFocus={() => setHoveredId(part.id)}
+              onBlur={() => setHoveredId(null)}
               href={part.href}
               target="_blank"
               rel="noopener noreferrer"

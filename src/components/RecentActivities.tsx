@@ -1,12 +1,13 @@
 import { useMemo, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
-import { Search, ChevronLeft, ChevronRight } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { MagnifyingGlassIcon, CaretLeftIcon, CaretRightIcon } from '@/components/icons';
 import { Input } from './ui/input';
 import { ActivityCard } from './ActivityCard';
 import { Activity } from './types';
 import { loadActivities } from '@/lib/content';
 import { reveal } from '@/lib/motion';
 import { useAsync } from '@/hooks/useAsync';
+import { Skeleton } from './Skeleton';
 
 const ITEMS_PER_PAGE = 5;
 
@@ -14,6 +15,8 @@ export function RecentActivities() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedType, setSelectedType] = useState<Activity['type'][number] | 'all'>('all');
   const [currentPage, setCurrentPage] = useState(1);
+  // Which side the next cards come from: 1 right, -1 left, 0 when searching or filtering.
+  const [side, setSide] = useState(0);
   const topRef = useRef<HTMLDivElement>(null);
 
   const loaded = useAsync(loadActivities);
@@ -41,6 +44,7 @@ export function RecentActivities() {
   );
 
   const handlePageChange = (page: number) => {
+    setSide(Math.sign(page - currentPage));
     setCurrentPage(page);
     topRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
@@ -58,18 +62,17 @@ export function RecentActivities() {
         <h2 className="font-display tracking-tight leading-[1.05] text-[length:var(--step-h2)] text-foreground">Recent Activities</h2>
       </div>
 
-      {status !== 'success' && (
+      {status === 'loading' && <Skeleton label="Loading activities…" />}
+      {status === 'error' && (
         <div className="p-4 rounded-md border border-dashed border-border text-sm text-muted-foreground">
-          {status === 'loading'
-            ? 'Loading activities…'
-            : 'Unable to load activities. Please try again later.'}
+          Unable to load activities. Please try again later.
         </div>
       )}
       <div className="space-y-4">
         <div className="flex flex-col gap-4 sm:flex-row">
           <div className="flex-1">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
+            <div className="act-host relative">
+              <MagnifyingGlassIcon className="act-look absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
               <Input
                 type="text"
                 placeholder="Search activities..."
@@ -77,6 +80,7 @@ export function RecentActivities() {
                 value={searchQuery}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
                   setSearchQuery(e.target.value);
+                  setSide(0);
                   setCurrentPage(1); // Reset to first page on search
                 }}
                 className="pl-10"
@@ -88,6 +92,7 @@ export function RecentActivities() {
             value={selectedType}
             onChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
               setSelectedType(e.target.value as Activity['type'][number] | 'all');
+              setSide(0);
               setCurrentPage(1); // Reset to first page on filter change
             }}
             disabled={status !== 'success'}
@@ -107,13 +112,16 @@ export function RecentActivities() {
           </div>
         ) : status === 'success' ? (
           <>
-            <div className="space-y-4">
+            <div className="relative space-y-4 overflow-x-clip">
+              <AnimatePresence mode="popLayout" custom={side}>
               {paginatedActivities.map((activity) => (
                 <ActivityCard
                   key={`${activity.timestamp.toISOString()}-${activity.title}`}
                   activity={activity}
+                  side={side}
                 />
               ))}
+              </AnimatePresence>
             </div>
             
             {totalPages > 1 && (
@@ -124,7 +132,7 @@ export function RecentActivities() {
                   aria-label="Previous page"
                   className="inline-flex items-center justify-center rounded-md p-3 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
                 >
-                  <ChevronLeft className="w-4 h-4" />
+                  <CaretLeftIcon className="w-4 h-4" />
                 </button>
                 
                 <div className="flex flex-wrap justify-center gap-2">
@@ -151,7 +159,7 @@ export function RecentActivities() {
                   aria-label="Next page"
                   className="inline-flex items-center justify-center rounded-md p-3 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
                 >
-                  <ChevronRight className="w-4 h-4" />
+                  <CaretRightIcon className="w-4 h-4" />
                 </button>
               </div>
             )}

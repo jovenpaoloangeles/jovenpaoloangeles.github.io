@@ -1,10 +1,12 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
-import { Sun, Moon } from 'lucide-react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
+import { flushSync } from 'react-dom';
+import { motion, MotionConfig } from 'framer-motion';
+import { SunIcon, MoonIcon } from '@/components/icons';
 import { StippleBackground } from './components/StippleBackground';
 import { Background, Header } from './components/Header';
 import { useTheme } from './hooks/useTheme';
-import { reveal } from '@/lib/motion';
+import { LogoLoader } from './components/LogoLoader';
+import { EASE, reducedMotion, reveal } from '@/lib/motion';
 import { About } from './components/About';
 const Research = lazy(() =>
   import('./components/Research').then((m) => ({ default: m.Research }))
@@ -47,7 +49,7 @@ function TabFallback() {
   // Full height, so a link from the chat can scroll the tab to the top while it loads.
   return (
     <div className="flex min-h-screen items-start justify-center py-12">
-      <div className="h-5 w-5 animate-spin rounded-full border-2 border-muted-foreground border-t-transparent" />
+      <LogoLoader />
     </div>
   );
 }
@@ -83,8 +85,15 @@ const getTabFromHash = (): TabValue => {
   return isTab(hash) ? hash : DEFAULT_TAB;
 };
 
+/** The open tab, and which side it lies on from the last one: 1 right, -1 left, 0 on arrival. */
+type Place = { tab: TabValue; side: -1 | 0 | 1 };
+const indexOfTab = (value: TabValue) => TABS.findIndex((tab) => tab.value === value);
+
 function App() {
-  const [activeTab, setActiveTab] = useState<TabValue>(getTabFromHash);
+  const [{ tab: activeTab, side }, setPlace] = useState<Place>(() => ({ tab: getTabFromHash(), side: 0 }));
+  const setActiveTab = useCallback((tab: TabValue) => {
+    setPlace((now) => (now.tab === tab ? now : { tab, side: indexOfTab(tab) > indexOfTab(now.tab) ? 1 : -1 }));
+  }, []);
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const tabListRef = useRef<HTMLDivElement>(null);
   const [canScrollRight, setCanScrollRight] = useState(false);
@@ -110,13 +119,12 @@ function App() {
 
   useEffect(() => {
     const handleHashChange = () => {
-      const nextTab = getTabFromHash();
-      setActiveTab((current) => (current === nextTab ? current : nextTab));
+      setActiveTab(getTabFromHash());
     };
 
     window.addEventListener('hashchange', handleHashChange);
     return () => window.removeEventListener('hashchange', handleHashChange);
-  }, []);
+  }, [setActiveTab]);
 
   useEffect(() => {
     if (typeof window === 'undefined') {
@@ -170,10 +178,27 @@ function App() {
     tabRefs.current[value]?.focus();
   };
 
+  // The new theme opens as a circle from the button. Browsers without view transitions just switch.
+  const switchTheme = (event: MouseEvent<HTMLButtonElement>) => {
+    if (!document.startViewTransition || reducedMotion()) return toggleTheme();
+    const box = event.currentTarget.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+    const reach = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+    const root = document.documentElement;
+    root.classList.add('theme-wipe');
+    const change = document.startViewTransition(() => flushSync(toggleTheme));
+    change.ready.then(() => root.animate(
+      { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${reach}px at ${x}px ${y}px)`] },
+      { duration: 450, easing: EASE, pseudoElement: '::view-transition-new(root)' },
+    )).catch(() => {}); // skipped, for example by a second press
+    change.finished.finally(() => root.classList.remove('theme-wipe'));
+  };
+
   return (
-    <>
+    <MotionConfig reducedMotion="user">
     <main className="min-h-screen w-full max-w-full overflow-x-hidden bg-background">
-      <StippleBackground theme={theme} />
+      <StippleBackground theme={theme} tab={activeTab} />
       <div className="container relative see-through px-4 py-12 mx-auto">
         <motion.div
           variants={reveal}
@@ -187,7 +212,8 @@ function App() {
             <div className="bg-card rounded-lg shadow-sm">
               <div className="border-b border-border">
                 <div className="relative">
-                  <div
+                  <motion.div
+                    layoutScroll
                     ref={tabListRef}
                     className="flex overflow-x-auto scrollbar-none"
                     role="tablist"
@@ -206,26 +232,29 @@ function App() {
                       aria-controls={`panel-${tab.value}`}
                       tabIndex={activeTab === tab.value ? 0 : -1}
                       onClick={() => handleTabClick(tab.value)}
-                      className={`px-3.5 py-3 text-sm font-medium whitespace-nowrap focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary ${
+                      className={`relative px-3.5 py-3 text-sm font-medium whitespace-nowrap focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary ${
                         activeTab === tab.value
-                          ? 'border-b-2 border-primary text-primary'
-                          : 'text-muted-foreground hover:text-foreground hover:border-muted'
+                          ? 'text-primary'
+                          : 'text-muted-foreground hover:text-foreground'
                       }`}
                     >
                       {tab.label}
+                      {activeTab === tab.value && (
+                        <motion.span layoutId="tab-line" transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }} aria-hidden="true" className="absolute inset-x-0 bottom-0 h-0.5 bg-primary" />
+                      )}
                     </button>
                   ))}
                   <button
-                    onClick={toggleTheme}
+                    onClick={switchTheme}
                     aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
                     className="ml-auto px-3.5 py-3 text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary"
                   >
-                    {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+                    {theme === 'dark' ? <SunIcon className="act-spin w-4 h-4" /> : <MoonIcon className="act-shake w-4 h-4" />}
                   </button>
                   {canScrollRight && (
                     <div className="pointer-events-none absolute right-0 top-0 h-full w-8 bg-gradient-to-l from-background to-transparent" />
                   )}
-                </div>
+                </motion.div>
               </div>
               </div>
               {TABS.map((tab) => (
@@ -239,9 +268,11 @@ function App() {
                   className="p-6"
                 >
                   {activeTab === tab.value && (
-                    <Suspense fallback={<TabFallback />}>
-                      <tab.Panel />
-                    </Suspense>
+                    <motion.div initial={side !== 0 && { opacity: 0, x: 24 * side }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
+                      <Suspense fallback={<TabFallback />}>
+                        <tab.Panel />
+                      </Suspense>
+                    </motion.div>
                   )}
                 </div>
               ))}
@@ -254,7 +285,7 @@ function App() {
     <Suspense fallback={null}>
       <ChatbotWidget />
     </Suspense>
-    </>
+    </MotionConfig>
   );
 }
 

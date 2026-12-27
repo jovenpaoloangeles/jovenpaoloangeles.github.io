@@ -1,8 +1,9 @@
-import { MapPin } from 'lucide-react';
+import { MapPinIcon } from '@/components/icons';
 import { ContactInfo } from './ContactInfo';
 import { ResearchInterests } from './ResearchInterests';
 import { Education } from './Education';
 import { ProfileCarousel } from './ProfileCarousel';
+import { useReducedMotion } from 'framer-motion';
 import { TypeAnimation } from 'react-type-animation';
 
 export function Header() {
@@ -13,25 +14,28 @@ export function Header() {
     'Creative Coder',
     'AI Engineer'
   ];
-  const sequence = roles.flatMap((role) => [role, 5000]);
+  // One quick pass that rests on the last role: nothing here moves for more than about 5 seconds.
+  const sequence = roles.flatMap((role) => [role, 500]);
+  const still = useReducedMotion();
 
   return (
     <div className="bg-card rounded-lg shadow-sm p-6">
       <div className="text-center">
         <ProfileCarousel />
         <h1 className="font-display font-medium tracking-tight leading-[1.05] text-3xl text-foreground">Joven Paolo Angeles</h1>
-        <TypeAnimation
+        {still ? <p aria-hidden="true" className="text-lg text-muted-foreground mt-1">{roles[roles.length - 1]}</p> : <TypeAnimation
           sequence={sequence}
           wrapper="p"
-          speed={50}
+          speed={80}
+          deletionSpeed={90}
+          cursor={false} // it would blink forever
           className="text-lg text-muted-foreground mt-1"
-          repeat={Infinity}
           aria-hidden="true"
           role="presentation"
-        />
+        />}
         <p className="sr-only">{roles.join(', ')}</p>
         <div className="flex items-center justify-center gap-2 mt-2">
-          <MapPin className="w-4 h-4 text-primary shrink-0" />
+          <MapPinIcon className="w-4 h-4 text-primary shrink-0" />
           <span className="text-sm text-muted-foreground">DOST Advanced Science and Technology Institute, Quezon City, Philippines</span>
         </div>
       </div>

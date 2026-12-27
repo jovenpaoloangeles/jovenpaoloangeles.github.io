@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { GraduationCap, Trophy, Camera } from 'lucide-react';
+import { GraduationCapIcon, TrophyIcon, CameraIcon } from '@/components/icons';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './ui/accordion';
 import { AWARDS } from '@/content/awards';
 import { reveal } from '@/lib/motion';
@@ -19,7 +19,7 @@ export function Awards() {
         <AccordionItem value="academic" className="border rounded-lg">
           <AccordionTrigger className="px-4 py-3 hover:no-underline">
             <div className="flex items-center gap-2">
-              <Trophy className="w-5 h-5 text-foreground" />
+              <TrophyIcon className="act-cheer w-5 h-5 text-foreground" />
               <span className="font-medium text-foreground">Academic Awards</span>
             </div>
           </AccordionTrigger>
@@ -28,7 +28,7 @@ export function Awards() {
               {AWARDS.academic.map((award, index) => (
                 <div key={index} className="bg-muted p-4 rounded-lg">
                   <div className="flex items-start gap-3">
-                    <GraduationCap className="w-5 h-5 text-foreground mt-1" />
+                    <GraduationCapIcon className="w-5 h-5 text-foreground mt-1" />
                     <div>
                       <h4 className="font-medium text-foreground">{award.title}</h4>
                       <p className="text-sm text-muted-foreground">{award.organization}</p>
@@ -54,7 +54,7 @@ export function Awards() {
         <AccordionItem value="photography" className="border rounded-lg">
           <AccordionTrigger className="px-4 py-3 hover:no-underline">
             <div className="flex items-center gap-2">
-              <Camera className="w-5 h-5 text-foreground" />
+              <CameraIcon className="act-cheer w-5 h-5 text-foreground" />
               <span className="font-medium text-foreground">Photography Awards</span>
             </div>
           </AccordionTrigger>

@@ -1,11 +1,36 @@
-import { useEffect, useRef } from 'react';
-import { X } from 'lucide-react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { XIcon } from '@/components/icons';
 import { imageVariant } from '@/lib/images';
+import { EASE, reducedMotion } from '@/lib/motion';
 import type { Gallery } from '@/content/galleries';
 
 // The viewer's whole state: closed (null) or open on one image of a gallery.
 // A single value makes "open with no gallery" unrepresentable.
-export type ViewerState = (Gallery & { index: number }) | null;
+export type ViewerState = (Gallery & {
+  index: number;
+  /** The tile it was opened from, and on which picture: the picture grows out of the tile and shrinks back. */
+  from?: { tile: HTMLElement; index: number };
+}) | null;
+
+interface Box { left: number; top: number; width: number; height: number }
+
+/** The picture at `at` seen as the tile shows it: cropped to fill, and centered. */
+const asTile = (tile: DOMRect, at: Box) => {
+  const scale = Math.max(tile.width / at.width, tile.height / at.height);
+  const x = tile.left + tile.width / 2 - (at.left + at.width / 2);
+  const y = tile.top + tile.height / 2 - (at.top + at.height / 2);
+  const cropX = Math.max(0, (at.width - tile.width / scale) / 2);
+  const cropY = Math.max(0, (at.height - tile.height / scale) / 2);
+  return { transform: `translate(${x}px, ${y}px) scale(${scale})`, clipPath: `inset(${cropY}px ${cropX}px round ${12 / scale}px)` };
+};
+const FULL = { transform: 'none', clipPath: 'inset(0px 0px round 0px)' };
+
+/** The tile's own copy of the picture: already loaded, so it can stand in and give the shape. */
+const tilePicture = (state: ViewerState) =>
+  state?.from && state.from.index === state.index
+    ? [...state.from.tile.querySelectorAll('img')].find((img) =>
+        img.naturalWidth > 0 && (['thumbs', 'large'] as const).some((size) => img.getAttribute('src') === imageVariant(state.images[state.index], size)))
+    : undefined;
 
 interface FullscreenViewerProps {
   state: ViewerState;
@@ -19,6 +44,12 @@ export function FullscreenViewer({ state, onChange }: FullscreenViewerProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
   const isOpen = state !== null;
+  const imgRef = useRef<HTMLImageElement>(null);
+  /** The picture and where it last was, for the way back: by then the dialog has closed. */
+  const last = useRef<{ state: ViewerState; box: Box } | null>(null);
+  /** Which way the visitor last moved: 1 next, -1 previous, 0 just opened. */
+  const [way, setWay] = useState(0);
+  const standIn = tilePicture(state);
 
   // The native dialog traps focus, closes on Escape and returns focus to the
   // opener. It stays mounted while closed, because removing it skips that return.
@@ -27,6 +58,50 @@ export function FullscreenViewer({ state, onChange }: FullscreenViewerProps) {
     if (!dialog) return;
     if (isOpen && !dialog.open) dialog.showModal();
     else if (!isOpen && dialog.open) dialog.close();
+    if (!isOpen) return setWay(0);
+    // Grow out of the tile.
+    const img = imgRef.current;
+    const tile = last.current?.state?.from?.tile;
+    if (!img?.offsetWidth || !tile || !img.style.aspectRatio || reducedMotion()) return;
+    const box = { left: img.offsetLeft, top: img.offsetTop, width: img.offsetWidth, height: img.offsetHeight };
+    const timing = { duration: 420, easing: EASE };
+    img.animate([asTile(tile.getBoundingClientRect(), box), FULL], timing);
+    dialog.animate({ backgroundColor: ['rgb(0 0 0 / 0)', 'rgb(0 0 0 / 0.9)'] }, timing);
+  }, [isOpen]);
+
+  // Remember the picture's place. Offsets ignore the animation's transform.
+  useLayoutEffect(() => {
+    if (state) last.current = { state, box: last.current?.box ?? { left: 0, top: 0, width: 0, height: 0 } };
+  }, [state]);
+  useEffect(() => {
+    const img = imgRef.current;
+    if (!img) return;
+    const watch = new ResizeObserver(() => {
+      if (last.current && img.offsetWidth) last.current.box = { left: img.offsetLeft, top: img.offsetTop, width: img.offsetWidth, height: img.offsetHeight };
+    });
+    watch.observe(img);
+    return () => watch.disconnect();
+  }, [state?.index, isOpen]);
+
+  // Shrink back onto the tile, as a copy above the page, if it still shows the same picture.
+  useEffect(() => {
+    if (!isOpen) return;
+    return () => {
+      const { state: was, box } = last.current ?? {};
+      last.current = null;
+      const tile = was?.from?.tile;
+      if (!was || !box?.width || !tile?.isConnected || was.from?.index !== was.index || reducedMotion()) return;
+      const copy = new Image();
+      copy.src = imageVariant(was.images[was.index], 'large');
+      copy.alt = '';
+      Object.assign(copy.style, {
+        position: 'fixed', left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px`, maxWidth: 'none', zIndex: '60', pointerEvents: 'none',
+      });
+      document.body.append(copy);
+      if (!copy.animate) return copy.remove();
+      const run = copy.animate([FULL, asTile(tile.getBoundingClientRect(), box)], { duration: 320, easing: EASE });
+      run.onfinish = run.oncancel = () => copy.remove();
+    };
   }, [isOpen]);
 
   // Opening adds a history entry, so the browser's Back closes the picture instead of leaving the tab.
@@ -45,6 +120,7 @@ export function FullscreenViewer({ state, onChange }: FullscreenViewerProps) {
   const step = (delta: number) => {
     if (!state) return;
     const n = state.images.length;
+    setWay(delta);
     onChange({ ...state, index: (state.index + delta + n) % n });
   };
 
@@ -93,13 +169,20 @@ export function FullscreenViewer({ state, onChange }: FullscreenViewerProps) {
       {state && (
         <>
           <button type="button" onClick={() => onChange(null)} className={`${controlClass} absolute right-4 top-4`} aria-label="Close viewer">
-            <X className="h-6 w-6" />
+            <XIcon className="h-6 w-6" />
           </button>
           <img
+            ref={imgRef}
             key={state.index}
             src={imageVariant(state.images[state.index], 'large')}
             alt={`${state.title}, image ${state.index + 1} of ${state.images.length}`}
-            className="max-h-[min(78vh,calc(100dvh-9rem))] max-w-full object-contain sm:max-w-[calc(100vw-9rem)] animate-in fade-in duration-200 motion-reduce:animate-none"
+            // With a stand-in the final size is known before the large file arrives.
+            style={standIn && ({
+              '--ratio': standIn.naturalWidth / standIn.naturalHeight,
+              aspectRatio: `${standIn.naturalWidth} / ${standIn.naturalHeight}`,
+              background: `url("${standIn.src}") center / cover`,
+            } as CSSProperties)}
+            className={`max-h-[min(78vh,calc(100dvh-9rem))] max-w-full object-contain sm:max-w-[calc(100vw-9rem)] ${standIn ? 'viewer-sized' : `animate-in fade-in duration-300 motion-reduce:animate-none ${way > 0 ? 'slide-in-from-right-12' : way < 0 ? 'slide-in-from-left-12' : ''}`}`}
             decoding="async"
             onLoad={preloadNeighbors}
           />

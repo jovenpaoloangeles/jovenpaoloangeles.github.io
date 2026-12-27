@@ -18,3 +18,9 @@ export const revealContainer: Variants = {
   hidden: {},
   show: { transition: { staggerChildren: 0.05 } },
 };
+
+/** The site's one easing curve, for CSS and element.animate(). */
+export const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+
+export const reducedMotion = () =>
+  typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;

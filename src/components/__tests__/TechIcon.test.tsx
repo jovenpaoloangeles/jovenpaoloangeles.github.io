@@ -13,6 +13,12 @@ describe('TechIcon', () => {
     expect(img!.style.width).toBe('20px');
   });
 
+  it('brings a file per theme for a one-color logo', () => {
+    const openai = TECHSTACK_TOOLS.find(t => t.id === 'openai')!;
+    const { container } = render(<TechIcon tool={openai} />);
+    expect([...container.querySelectorAll('img')].map((img) => img.getAttribute('src'))).toEqual(['/icons/openai.svg', '/icons/openai-dark.svg']);
+  });
+
   it('renders a monogram span for a mono tool (no img)', () => {
     const gp = TECHSTACK_TOOLS.find(t => t.id === 'gpytorch')!;
     const { container } = render(<TechIcon tool={gp} size={20} />);

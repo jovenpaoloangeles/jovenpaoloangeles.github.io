@@ -1,5 +1,6 @@
-import { motion } from 'framer-motion';
-import { ArrowRight, Download, Mail } from 'lucide-react';
+import { cloneElement, useRef } from 'react';
+import { motion, useInView } from 'framer-motion';
+import { ArrowRightIcon, DownloadSimpleIcon, EnvelopeSimpleIcon } from '@/components/icons';
 import { GitHubCalendar } from 'react-github-calendar';
 import { ABOUT_CONTACT, ABOUT_DOORS, ABOUT_HOME_LAB, ABOUT_INTRO, ABOUT_NOW, ABOUT_PATH } from '@/content/about';
 import { useTheme } from '@/hooks/useTheme';
@@ -12,8 +13,12 @@ import { plainButton, primaryButton } from './PeakChart';
 
 const GITHUB = 'https://github.com/jovenpaoloangeles';
 
+const DAY_MS = 86_400_000;
+
 export function About() {
   const { theme } = useTheme();
+  const calendar = useRef<HTMLDivElement>(null);
+  const calendarSeen = useInView(calendar, { once: true, amount: 0.4 });
   return (
     <motion.div
       variants={reveal}
@@ -28,10 +33,10 @@ export function About() {
       <p className="mt-4 max-w-[62ch] leading-relaxed">{ABOUT_INTRO.text}</p>
       <div className="mt-6 flex flex-wrap gap-3">
         <a href="/Angeles_CV.pdf" download="Joven-Paolo-Angeles-Academic-CV.pdf" className={`inline-flex items-center gap-2 ${primaryButton}`}>
-          <Download className="h-4 w-4" aria-hidden="true" /> Download CV
+          <DownloadSimpleIcon className="act-drop h-4 w-4" aria-hidden="true" /> Download CV
         </a>
         <a href="mailto:jovenpaoloangeles@gmail.com" className={`inline-flex items-center gap-2 ${plainButton}`}>
-          <Mail className="h-4 w-4" aria-hidden="true" /> Email me
+          <EnvelopeSimpleIcon className="act-lift h-4 w-4" aria-hidden="true" /> Email me
         </a>
       </div>
 
@@ -41,7 +46,7 @@ export function About() {
             <h3 id={`door-${door.tab}`} className="font-display text-xl font-medium tracking-tight text-foreground">{door.title}</h3>
             <p className="mb-4 mt-2 text-sm leading-relaxed">{door.text}</p>
             <a href={`#${door.tab}`} onClick={() => showTab(door.tab)} className={`mt-auto inline-flex items-center gap-1.5 self-start py-1 text-sm ${textLink}`}>
-              {door.link} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              {door.link} <ArrowRightIcon className="act-nudge h-4 w-4" aria-hidden="true" />
             </a>
           </section>
         ))}
@@ -60,7 +65,7 @@ export function About() {
           ))}
         </ol>
         <a href="#experience" onClick={() => showTab('experience')} className={`mt-6 inline-flex items-center gap-1.5 py-1 text-sm ${textLink}`}>
-          See my work experience <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          See my work experience <ArrowRightIcon className="act-nudge h-4 w-4" aria-hidden="true" />
         </a>
       </Section>
 
@@ -81,13 +86,17 @@ export function About() {
       </Section>
 
       <Section id="about-github" title="Code, day by day">
-        <div className="mt-4 overflow-x-auto text-foreground" tabIndex={0} role="region" aria-label="GitHub contributions, scrolls sideways">
+        <div ref={calendar} className={`mt-4 overflow-x-auto text-foreground ${calendarSeen ? 'calendar-in' : ''}`} tabIndex={0} role="region" aria-label="GitHub contributions, scrolls sideways">
           <GitHubCalendar
             username="jovenpaoloangeles"
             blockSize={10}
             blockMargin={4}
             fontSize={12}
             colorScheme={theme}
+            // Weeks arrive from left to right.
+            renderBlock={(block, { date }) => cloneElement(block, {
+              style: { ...block.props.style, animationDelay: `${Math.max(0, 53 - (Date.now() - Date.parse(date)) / (7 * DAY_MS)) * 16}ms` },
+            })}
             errorMessage="The GitHub calendar is not loading right now."
           />
         </div>

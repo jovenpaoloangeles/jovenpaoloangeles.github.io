@@ -1,14 +1,16 @@
 import { useEffect, useRef } from 'react';
-import { terrainDots } from '@/lib/terrain';
+import { RIPPLE_S, terrainDots } from '@/lib/terrain';
 
 const FRAME_MS = 33;
 // Drift stops this long after the last cursor movement: no battery use at rest,
 // and nothing keeps moving behind the text for more than 5 seconds (WCAG 2.2.2).
 const REST_MS = 4000;
 
-/** Decorative dotted hills behind the page. A still picture under reduced motion. */
-export function StippleBackground({ theme }: { theme: string }) {
+/** Decorative dotted hills behind the page. A change of `tab` sends one ripple through them. A still picture under reduced motion. */
+export function StippleBackground({ theme, tab }: { theme: string; tab: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const rippleRef = useRef<() => void>(() => {});
+  const lastTab = useRef(tab);
 
   useEffect(() => {
     const canvas = ref.current;
@@ -21,6 +23,7 @@ export function StippleBackground({ theme }: { theme: string }) {
     let last = 0;
     let time = 0;
     let restAt = performance.now() + REST_MS;
+    let ripple: { x: number; y: number; from: number } | null = null;
 
     const draw = () => {
       const { innerWidth: w, innerHeight: h } = window;
@@ -32,7 +35,9 @@ export function StippleBackground({ theme }: { theme: string }) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
       ctx.fillStyle = getComputedStyle(canvas).color;
-      for (const d of terrainDots(w, h, time, pointer)) {
+      const age = ripple ? (performance.now() - ripple.from) / 1000 : RIPPLE_S;
+      if (age >= RIPPLE_S) ripple = null;
+      for (const d of terrainDots(w, h, time, pointer, ripple ? { ...ripple, age } : undefined)) {
         ctx.globalAlpha = d.alpha;
         ctx.fillRect(d.x, d.y, d.size, d.size);
       }
@@ -51,10 +56,16 @@ export function StippleBackground({ theme }: { theme: string }) {
         pointer.glow += (target.glow - pointer.glow) * 0.25;
         draw();
       }
-      if (!still && (now < restAt || pointer.strength > 0.01)) raf = requestAnimationFrame(frame);
+      if (!still && (now < restAt || pointer.strength > 0.01 || ripple)) raf = requestAnimationFrame(frame);
     };
     const wake = () => {
       raf ||= requestAnimationFrame(frame);
+    };
+    rippleRef.current = () => {
+      if (still) return;
+      const from = document.querySelector('[role="tab"][aria-selected="true"]')?.getBoundingClientRect();
+      ripple = { x: from ? from.left + from.width / 2 : window.innerWidth / 2, y: Math.max(0, from?.bottom ?? 0), from: performance.now() };
+      wake();
     };
     const onMove = (e: PointerEvent) => {
       if (still || document.querySelector('dialog[open]')) return; // hidden behind the dialog
@@ -81,6 +92,12 @@ export function StippleBackground({ theme }: { theme: string }) {
       document.documentElement.removeEventListener('pointerleave', onLeave);
     };
   }, [theme]);
+
+  useEffect(() => {
+    if (lastTab.current === tab) return;
+    lastTab.current = tab;
+    rippleRef.current();
+  }, [tab]);
 
   return <canvas ref={ref} aria-hidden="true" className="pointer-events-none fixed inset-0 h-full w-full text-foreground" />;
 }

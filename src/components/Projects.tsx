@@ -18,6 +18,7 @@ const ProjectCard: React.FC<{ project: Project }> = ({ project }) => {
         isWork && 'sm:flex-row sm:gap-6 sm:p-6'
       )}
     >
+      <div className={cn('shrink-0 self-start overflow-hidden rounded-md border border-border', isWork ? 'w-full sm:w-56' : 'w-full')}>
       <img
         src={media.src}
         alt={media.alt}
@@ -26,11 +27,11 @@ const ProjectCard: React.FC<{ project: Project }> = ({ project }) => {
         loading="lazy"
         decoding="async"
         className={cn(
-          'aspect-[16/10] w-full rounded-md border border-border',
-          media.kind === 'logo' ? 'bg-white object-contain p-6' : 'object-cover object-top',
-          isWork && 'sm:w-56 sm:shrink-0 sm:self-start'
+          'aspect-[16/10] w-full',
+          media.kind === 'logo' ? 'bg-white object-contain p-6' : 'object-cover object-top transition-transform duration-500 motion-safe:group-hover:scale-105 motion-safe:group-focus-visible:scale-105'
         )}
       />
+      </div>
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <h4 id={headingId} className={cn('font-bold leading-snug', isWork ? 'text-xl' : 'text-lg')}>{title}</h4>
         <p className="text-sm leading-relaxed text-muted-foreground">{description}</p>
@@ -41,7 +42,7 @@ const ProjectCard: React.FC<{ project: Project }> = ({ project }) => {
           </dl>
         )}
         <span className="mt-auto text-sm font-semibold text-primary underline-offset-4 group-hover:underline">
-          {ctaLabel} <span aria-hidden>→</span>
+          {ctaLabel} <span aria-hidden className="inline-block transition-transform duration-200 motion-safe:group-hover:translate-x-1">→</span>
         </span>
       </div>
     </a>

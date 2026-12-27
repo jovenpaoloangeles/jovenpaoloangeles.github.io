@@ -49,7 +49,7 @@ The words live in `src/content/about.ts`; the chat reads them too. Change `ABOUT
 
 ### Gallery Images
 
-Originals sit in `public/photography` and `public/creative_coding`, but the site never loads them: `imageVariant()` (`src/lib/images.ts`) maps to `thumbs/` (720px, tiles) and `large/` (2000px, viewer). `FullscreenViewer` is a native `<dialog>`; keep it mounted while closed so focus returns to the tile. While open it holds one extra history entry, so Back closes it instead of leaving the tab. Tiles load one picture ahead of their slideshow, not the whole gallery. Tile captions are hover/focus-only by the owner's choice.
+Originals sit in `public/photography` and `public/creative_coding`, but the site never loads them: `imageVariant()` (`src/lib/images.ts`) maps to `thumbs/` (720px, tiles) and `large/` (2000px, viewer). `FullscreenViewer` is a native `<dialog>`; keep it mounted while closed so focus returns to the tile. While open it holds one extra history entry, so Back closes it instead of leaving the tab. Tiles load one picture ahead of their slideshow, not the whole gallery. Tile captions are hover/focus-only by the owner's choice. Creative Coding tiles (`preview`) step through their pictures once on hover, or on touch screens when they come into view; only then do they load the whole gallery.
 
 ### Projects Tab
 
@@ -67,7 +67,7 @@ Creative Coding tiles with a `sketch` get a Play button. `LiveSketch.tsx` is the
 
 ### Dotted Background
 
-`StippleBackground.tsx` draws moving dotted hills on a fixed canvas behind the page; the math is in `src/lib/terrain.ts`. It rests 4 seconds after the last cursor movement and is a still picture under reduced motion. Dots darken near the cursor only outside the cards. Card opacity and the text halo are the `.see-through` rules in `index.css`.
+`StippleBackground.tsx` draws moving dotted hills on a fixed canvas behind the page; the math is in `src/lib/terrain.ts`. It rests 4 seconds after the last cursor movement or tab change and is a still picture under reduced motion. Dots darken near the cursor only outside the cards. Card opacity and the text halo are the `.see-through` rules in `index.css`.
 
 ### Find the Peak Game
 
@@ -92,7 +92,8 @@ Key implementation details:
 - **Semantic zooming**: tools hide below `showOnlyDomains`; tool labels show at ≥ `showToolLabels`, counter-scaled via the `--ts-k` CSS var to a constant on-screen size
 - **Accessibility**: nodes are focusable buttons with `aria-label` + `<title>`; Enter/Space selects, Escape closes
 - **Reduced motion**: `reheat()` runs the simulation to rest synchronously under `prefers-reduced-motion`
-- **Spotlight dimming**: CSS-based opacity transitions on `.ts-node.dimmed` and `.ts-link.dimmed`
+- **Entrance**: each node's drawing sits in an inner `.ts-body` group, which the entrance animates; the simulation moves the outer node
+- **Spotlight**: gold `.ts-flow` lines run from the selected node to its neighbors, over the plain links. Dimming is CSS-based opacity transitions on `.ts-node.dimmed` and `.ts-link.dimmed`
 
 ### AI Chatbot
 
@@ -118,9 +119,19 @@ Multi-step UI state is modelled as a single discriminated union, never as parall
 - Path alias `@` maps to `./src` (configured in both `vite.config.ts` and `tsconfig.app.json`)
 - shadcn-style ui primitives are styled with Tailwind classes composed via `cn()`
 
-### Tech Stack Icons
+### Icons
 
-All icons are local files in `public/icons/` (`local()`), with `mono()` text as the fallback. A test fails if a referenced file is missing.
+Interface icons are Phosphor, Regular weight. Import them from `src/components/icons.ts`, never from the package's index, which pulls in every icon. Classes such as `act-drop` (`index.css`) make an icon move when its button, link or `.act-host` is hovered; the icon must be a direct child.
+
+Tech logos are local files in `public/icons/`: `local()` for one file, `ink()` for a one-color logo with a light and a `-dark` file (black logos vanish on dark cards), and `mono()` text as the fallback. A test fails if a referenced file is missing.
+
+### Motion
+
+Rules the owner agreed to: nothing loops or keeps moving for more than about 5 seconds unless the visitor causes it, everything respects reduced motion, and the resting state is the plain style. `MotionConfig reducedMotion="user"` in `App.tsx` covers framer-motion; CSS animations sit in one `prefers-reduced-motion: no-preference` block at the end of `index.css`; `element.animate()` calls check `reducedMotion()` (`src/lib/motion.ts`). Gold (`--gold`, the favicon's dot) marks the one thing to look at in an animation.
+- `RecipeSearch.tsx` (Research) is an illustration, not his data; keep the caption saying so.
+- The theme button wipes with a view transition, tab changes send one ripple through the hills, and `Fold.tsx` is a `<details>` that eases.
+- `FullscreenViewer` grows from the tile passed in `from` and shrinks back onto it if the picture is unchanged, so galleries pause while it is open.
+- He turned down an animated career path, a halftone portrait and a slow drift on photos.
 
 ### SEO
 

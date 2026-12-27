@@ -1,6 +1,10 @@
 export interface Dot { x: number; y: number; alpha: number; size: number }
 export interface Pointer { x: number; y: number; /** 0 (away) to 1 (present) */ strength: number; /** how much nearby dots darken, 0 to 1 */ glow: number }
 
+/** One ring running outwards from a point. `age` is in seconds. */
+export interface Ripple { x: number; y: number; age: number }
+export const RIPPLE_S = 1.8;
+
 const RADIUS = 120; // px the cursor reaches
 const PUSH = 30; // px a dot moves at most
 
@@ -21,11 +25,13 @@ const height = (x: number, z: number, t: number) =>
   0.11 * Math.sin(x * 21 - z * 12 - t * 1.7) +
   0.07 * Math.cos(x * 6 + z * 26 + t * 1.1);
 
-/** Dots of the landscape for a w × h canvas at time t, pushed away from the pointer. */
-export function terrainDots(w: number, h: number, t: number, pointer: Pointer): Dot[] {
+/** Dots of the landscape for a w × h canvas at time t, pushed away from the pointer and lifted by a passing ripple. */
+export function terrainDots(w: number, h: number, t: number, pointer: Pointer, ripple?: Ripple): Dot[] {
   const cols = Math.min(270, Math.round(w / 5.5));
   const rows = 84;
   const dots: Dot[] = [];
+  const front = ripple ? (ripple.age / RIPPLE_S) * Math.hypot(w, h) : 0;
+  const fade = ripple ? Math.max(0, 1 - ripple.age / RIPPLE_S) : 0;
   for (let r = 0; r < rows; r++) {
     const z = r / (rows - 1);
     for (let c = 0; c <= cols; c++) {
@@ -43,7 +49,12 @@ export function terrainDots(w: number, h: number, t: number, pointer: Pointer): 
         x += (dx / d) * push;
         y += (dy / d) * push;
       }
-      dots.push({ x, y, alpha: Math.min(0.95, 0.12 + 0.5 * Math.max(0, up) + 0.45 * near * pointer.glow), size: 1.1 + 0.4 * z + near * pointer.glow });
+      let lift = 0;
+      if (ripple && fade > 0) {
+        lift = fade * Math.exp(-(((Math.hypot(x - ripple.x, y - ripple.y) - front) / 70) ** 2));
+        y -= 14 * lift;
+      }
+      dots.push({ x, y, alpha: Math.min(0.95, 0.12 + 0.5 * Math.max(0, up) + 0.45 * near * pointer.glow + 0.2 * lift), size: 1.1 + 0.4 * z + near * pointer.glow });
     }
   }
   return dots;

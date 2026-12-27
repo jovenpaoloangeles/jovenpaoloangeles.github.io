@@ -1,6 +1,5 @@
 import { forwardRef, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { X } from 'lucide-react';
-import { Minus, Plus } from 'lucide-react';
+import { XIcon, MinusIcon, PlusIcon } from '@/components/icons';
 import {
   select,
   forceSimulation,
@@ -21,7 +20,7 @@ import type {
 } from 'd3';
 import {
   TECHSTACK_DOMAINS, TECHSTACK_TOOLS, TECHSTACK_TECH_LINKS, TECHSTACK_CENTER,
-  domainById, iconSrc, monogram, neighborsOf, type Tool,
+  domainById, iconDarkSrc, iconSrc, monogram, neighborsOf, type Tool,
 } from '@/content/techstack';
 import {
   TILE_SIZES, NODE_RADII, COLLISION_PADDING, BOUNDARY_PADDING,
@@ -130,6 +129,23 @@ const graphStyles = `
   .ts-hidden {
     opacity: 0 !important;
   }
+
+  .ts-flow line {
+    stroke: hsl(var(--gold));
+    stroke-width: 2;
+    stroke-linecap: round;
+    pointer-events: none;
+  }
+
+  /* On arrival: you, then the six fields, then their tools, each from where it belongs. */
+  @media (prefers-reduced-motion: no-preference) {
+    .ts-body { animation: ts-bloom .6s cubic-bezier(.22, 1, .36, 1) backwards; }
+    .ts-links { animation: ts-appear .8s 1s backwards; }
+    .ts-flow line { stroke-dasharray: 1; animation: ts-run .5s ease-out backwards; }
+  }
+  @keyframes ts-bloom { from { opacity: 0; transform: translate(var(--from-x, 0), var(--from-y, 0)) scale(.2); } }
+  @keyframes ts-appear { from { opacity: 0; } }
+  @keyframes ts-run { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 `;
 
 export function TechStackGraph() {
@@ -319,6 +335,15 @@ export function TechStackGraph() {
       .selectAll('line').data(links).join('line')
       .attr('class', (l) => 'ts-link ' + l.kind);
 
+    // Lines that light up from the selected node to its neighbors, over the plain links.
+    const flowG = root.append('g').attr('class', 'ts-flow');
+    let flows: { line: SVGLineElement; from: SimNode; to: SimNode }[] = [];
+    const placeFlows = () => {
+      for (const { line, from, to } of flows) {
+        select(line).attr('x1', from.x!).attr('y1', from.y!).attr('x2', to.x!).attr('y2', to.y!);
+      }
+    };
+
     const nodeG = root.append('g').attr('class', 'ts-nodes')
       .selectAll('g').data(nodes, (n) => (n as SimNode).id).join('g')
       .attr('class', (n) => 'ts-node ts-' + n.kind)
@@ -332,8 +357,19 @@ export function TechStackGraph() {
     // Native hover tooltip — tool tiles are icon-only at default zoom.
     nodeG.append('title').text((n) => n.label);
 
+    // The drawing sits in its own group: the simulation moves the node, the entrance moves this.
+    const byId = new Map(nodes.map((n) => [n.id, n]));
+    const bodyG = nodeG.append('g').attr('class', 'ts-body').each(function (n, i) {
+      const from = n.kind === 'tool' ? byId.get(n.tool!.domainId)! : center;
+      const delay = n.kind === 'center' ? 0 : n.kind === 'domain' ? 200 + i * 60 : 700 + (i - domNodes.length) * 9;
+      select(this)
+        .style('--from-x', `${from.x! - n.x!}px`).style('--from-y', `${from.y! - n.y!}px`)
+        .style('animation-delay', `${delay}ms`);
+    });
+
     // Spotlight dimming effect
     const activateSpotlight = (nodeId: string) => {
+      clearFlows();
       const connected = new Set<string>();
       connected.add(nodeId);
 
@@ -355,15 +391,27 @@ export function TechStackGraph() {
         const tgtId = endId(l.target);
         return srcId !== nodeId && tgtId !== nodeId;
       });
+
+      const node = byId.get(nodeId)!;
+      flows = [...connected].filter((id) => id !== nodeId).map((id, i) => ({
+        from: node, to: byId.get(id)!,
+        line: flowG.append('line').attr('pathLength', 1).style('animation-delay', `${i * 40}ms`).node()!,
+      }));
+      placeFlows();
+    };
+    const clearFlows = () => {
+      flowG.selectAll('*').remove();
+      flows = [];
     };
 
     const clearSpotlight = () => {
+      clearFlows();
       nodeG.classed('dimmed', false);
       linkSel.classed('dimmed', false);
     };
 
     // tile background
-    nodeG.append('rect')
+    bodyG.append('rect')
       .attr('class', 'ts-tile')
       .attr('rx', (n) => (n.kind === 'center' ? 999 : 8))
       .each(function (n) {
@@ -372,7 +420,7 @@ export function TechStackGraph() {
       });
 
     // icon or monogram or avatar
-    nodeG.each(function (n) {
+    bodyG.each(function (n) {
       const g = select(this);
       const s = nodeTile(n);
       if (n.kind === 'center') {
@@ -383,14 +431,17 @@ export function TechStackGraph() {
           .attr('preserveAspectRatio', 'xMidYMid slice')
           .attr('clip-path', 'url(#ts-me-clip)');
       } else if (n.tool && iconSrc(n.tool)) {
-        g.append('image')
-          .attr('href', iconSrc(n.tool))
+        const dark = iconDarkSrc(n.tool);
+        // One-color logos bring a file per theme, and CSS shows the right one.
+        g.selectAll('image').data([iconSrc(n.tool), dark].filter(Boolean)).join('image')
+          .attr('href', (file) => file)
+          .attr('class', (file) => (!dark ? null : file === dark ? 'hidden dark:block' : 'dark:hidden'))
           .attr('width', s * 0.6).attr('height', s * 0.6)
           .attr('x', -s * 0.3).attr('y', -s * 0.3)
           .attr('preserveAspectRatio', 'xMidYMid meet')
           .on('error', function () {
-            select(this).style('display', 'none');
-            g.append('text').attr('class', 'ts-mg').attr('text-anchor', 'middle').attr('dominant-baseline', 'central')
+            g.selectAll('image').remove();
+            if (g.select('.ts-mg').empty()) g.append('text').attr('class', 'ts-mg').attr('text-anchor', 'middle').attr('dominant-baseline', 'central')
               .attr('font-size', s * 0.32).text(monogram(n.tool!));
           });
       } else {
@@ -400,13 +451,13 @@ export function TechStackGraph() {
     });
 
     // domain labels (outside tile)
-    nodeG.filter((n) => n.kind === 'domain').append('text')
+    bodyG.filter((n) => n.kind === 'domain').append('text')
       .attr('class', 'ts-dom-label').attr('text-anchor', 'middle').attr('dominant-baseline', 'central')
       .attr('y', nodeTile({ kind: 'domain' } as SimNode) / 2 + 12)
       .text((n) => n.label);
 
     // tool names, shown only when zoomed in (see applySemanticZoom)
-    nodeG.filter((n) => n.kind === 'tool').append('text')
+    bodyG.filter((n) => n.kind === 'tool').append('text')
       .attr('class', 'ts-tool-label').attr('text-anchor', 'middle').attr('dominant-baseline', 'hanging')
       .attr('y', (n) => nodeTile(n) / 2 + 3)
       .text((n) => n.label);
@@ -539,6 +590,7 @@ export function TechStackGraph() {
         .classed('ts-hidden', overview)
         .attr('tabindex', overview ? -1 : 0); // hidden nodes leave the tab order
       linkSel.filter((l) => l.kind !== 'spoke').classed('ts-hidden', overview);
+      flowG.classed('ts-hidden', overview);
       root.classed('ts-labels-off', scale < ZOOM.semanticThresholds.showToolLabels);
     };
 
@@ -584,6 +636,7 @@ export function TechStackGraph() {
       linkSel
         .attr('x1', (l) => (l.source as SimNode).x!).attr('y1', (l) => (l.source as SimNode).y!)
         .attr('x2', (l) => (l.target as SimNode).x!).attr('y2', (l) => (l.target as SimNode).y!);
+      placeFlows();
 
       positionPopoverRef.current();
     });
@@ -617,11 +670,11 @@ export function TechStackGraph() {
         <div className="absolute right-2 top-2 flex flex-col overflow-hidden rounded-md border border-border bg-card">
           <button type="button" aria-label="Zoom in" onClick={() => zoomByRef.current(ZOOM.buttonStep)}
             className="p-2.5 text-muted-foreground hover:bg-muted hover:text-foreground">
-            <Plus className="h-4 w-4" />
+            <PlusIcon className="h-4 w-4" />
           </button>
           <button type="button" aria-label="Zoom out" onClick={() => zoomByRef.current(1 / ZOOM.buttonStep)}
             className="border-t border-border p-2.5 text-muted-foreground hover:bg-muted hover:text-foreground">
-            <Minus className="h-4 w-4" />
+            <MinusIcon className="h-4 w-4" />
           </button>
         </div>
       </div>
@@ -642,7 +695,7 @@ const Popover = forwardRef<HTMLDivElement, { id: string; onClose: () => void }>(
       <div className="mb-1 flex items-center justify-between">
         <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{tag}</span>
         <button type="button" aria-label="Close details" onClick={onClose} className="-m-1.5 p-1.5 text-muted-foreground hover:text-foreground">
-          <X className="h-3.5 w-3.5" />
+          <XIcon className="h-3.5 w-3.5" />
         </button>
       </div>
       <div className="text-sm font-semibold text-foreground">{title}</div>

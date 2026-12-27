@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { reducedMotion } from '@/lib/motion';
 
 const profileImages = [
   {
@@ -11,17 +12,20 @@ const profileImages = [
   }
 ];
 
+const SHOW_MS = 5000;
+
+/** The photo gives way to the drawing once, then comes back and stays. After that, point at it or tap it. */
 export function ProfileCarousel() {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentImageIndex((prevIndex) =>
-        prevIndex === profileImages.length - 1 ? 0 : prevIndex + 1
-      );
-    }, 5000);
-
-    return () => clearInterval(interval);
+    if (reducedMotion()) return;
+    const there = setTimeout(() => setCurrentImageIndex(1), SHOW_MS);
+    const back = setTimeout(() => setCurrentImageIndex(0), 2 * SHOW_MS);
+    return () => {
+      clearTimeout(there);
+      clearTimeout(back);
+    };
   }, []);
 
   return (
@@ -30,6 +34,8 @@ export function ProfileCarousel() {
       role="region"
       aria-label="Profile photo carousel"
       aria-roledescription="carousel"
+      onPointerEnter={() => setCurrentImageIndex(1)}
+      onPointerLeave={() => setCurrentImageIndex(0)}
     >
 
       {profileImages.map((image, index) => {

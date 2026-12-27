@@ -1,5 +1,6 @@
 import { Component, lazy, Suspense, useEffect, useRef, type ReactNode } from 'react';
-import { X } from 'lucide-react';
+import { XIcon } from '@/components/icons';
+import { EASE, reducedMotion } from '@/lib/motion';
 
 // Each piece downloads when it is first played.
 const PIECES = {
@@ -14,7 +15,7 @@ const FOLLOWS_THEME: Partial<Record<SketchId, true>> = { brain: true };
 export type SketchId = keyof typeof PIECES;
 
 /** Closed (null) or playing one piece. */
-export type LiveState = { title: string; sketch: SketchId } | null;
+export type LiveState = { title: string; sketch: SketchId; tile?: HTMLElement } | null;
 
 // Without this, a failed download (offline, or an old tab after a deploy) would blank the whole site.
 class Safe extends Component<{ children: ReactNode }> {
@@ -29,14 +30,25 @@ class Safe extends Component<{ children: ReactNode }> {
 export function LiveSketch({ state, onClose }: { state: LiveState; onClose: () => void }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const isOpen = state !== null;
+  const tile = state?.tile;
   const Piece = state && PIECES[state.sketch];
 
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
-    if (isOpen && !dialog.open) dialog.showModal();
+    if (isOpen && !dialog.open) {
+      dialog.showModal();
+      // Opens out of the tile it was played from.
+      if (tile && dialog.animate && !reducedMotion()) {
+        const { top, right, bottom, left } = tile.getBoundingClientRect();
+        dialog.animate(
+          { clipPath: [`inset(${Math.max(0, top)}px ${window.innerWidth - right}px ${Math.max(0, window.innerHeight - bottom)}px ${left}px round 12px)`, 'inset(0 round 0)'] },
+          { duration: 420, easing: EASE },
+        );
+      }
+    }
     else if (!isOpen && dialog.open) dialog.close();
-  }, [isOpen]);
+  }, [isOpen, tile]);
 
   return (
     <dialog
@@ -55,7 +67,7 @@ export function LiveSketch({ state, onClose }: { state: LiveState; onClose: () =
               aria-label="Close"
               className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-foreground/10 hover:bg-foreground/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <X className="h-6 w-6" />
+              <XIcon className="h-6 w-6" />
             </button>
           </div>
           <Safe key={state.sketch}>

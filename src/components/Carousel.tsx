@@ -8,9 +8,11 @@ interface CarouselProps {
   index: number;
   onIndexChange: React.Dispatch<React.SetStateAction<number>>;
   paused?: boolean;
+  /** Fades fast, for a preview. */
+  quick?: boolean;
 }
 
-const Carousel: React.FC<CarouselProps> = ({ images, size, index: currentImageIndex, onIndexChange, paused }) => {
+const Carousel: React.FC<CarouselProps> = ({ images, size, index: currentImageIndex, onIndexChange, paused, quick }) => {
   const carouselRef = useRef<HTMLDivElement | null>(null);
   const isVisible = useRef(true);
   // Pictures join the page one ahead of the slideshow, so a tile never downloads its whole gallery up front.
@@ -54,7 +56,7 @@ const Carousel: React.FC<CarouselProps> = ({ images, size, index: currentImageIn
       {images.slice(0, furthest + 2).map((image, index) => (
         <div
           key={index}
-          className={`absolute inset-0 transition-opacity duration-1000 ${
+          className={`absolute inset-0 transition-opacity ${quick ? 'duration-300' : 'duration-1000'} ${
             index === currentImageIndex ? 'opacity-100' : 'opacity-0'
           }`}
         >

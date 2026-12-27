@@ -29,10 +29,10 @@ export default defineConfig({
           if (id.includes('node_modules/framer-motion')) {
             return 'vendor-motion'
           }
-          // UI primitives — Radix UI + Lucide icons
+          // UI primitives — Radix UI + Phosphor icons
           if (
             id.includes('node_modules/@radix-ui') ||
-            id.includes('node_modules/lucide-react')
+            id.includes('node_modules/@phosphor-icons')
           ) {
             return 'vendor-ui'
           }

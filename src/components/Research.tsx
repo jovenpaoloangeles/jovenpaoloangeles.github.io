@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { Award } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { MedalIcon } from '@/components/icons';
 import { reveal } from '@/lib/motion';
 import { showTab } from '@/lib/show-tab';
 import { useAsync } from '@/hooks/useAsync';
@@ -11,7 +11,9 @@ import {
   type ResearchBook,
 } from '@/lib/content';
 import { focusRing, plainButton } from './PeakChart';
+import { RecipeSearch } from './RecipeSearch';
 import { Section, textLink } from './Section';
+import { Skeleton } from './Skeleton';
 
 const FIRST_TALKS = 6;
 const ME = /(J\. P\. D\. Angeles|J\. Angeles)/;
@@ -90,16 +92,25 @@ function Talks({ talks }: { talks: ResearchConference[] }) {
         Only where I am first author
       </label>
       <ol className="mt-3">
+        {/* Talks fold away and open up, so the ones that stay glide to their new place. */}
+        <AnimatePresence initial={false}>
         {shown.map((t, i) => {
           const newYear = i === 0 || yearOf(shown[i - 1]) !== yearOf(t);
           return (
-            <li key={t.title} className={`grid gap-x-6 py-3 sm:grid-cols-[3rem_1fr] ${newYear ? 'border-t border-muted-foreground/30' : ''}`}>
+            <motion.li
+              key={t.title}
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1, transition: { duration: 0.3, ease: [0.22, 1, 0.36, 1], delay: all && !firstAuthor ? Math.max(0, i - FIRST_TALKS) * 0.03 : 0 } }}
+              exit={{ height: 0, opacity: 0, transition: { duration: 0.25, ease: [0.22, 1, 0.36, 1] } }}
+              className="overflow-hidden"
+            >
+            <div className={`grid gap-x-6 py-3 sm:grid-cols-[3rem_1fr] ${newYear ? 'border-t border-muted-foreground/30' : ''}`}>
               <p className={`text-sm font-medium tabular-nums text-foreground ${newYear ? '' : 'sr-only sm:not-sr-only sm:invisible'}`}>{yearOf(t)}</p>
               <div className="min-w-0">
                 <p className="font-medium leading-snug text-foreground">{t.title}</p>
                 {t.award && (
                   <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-primary px-2.5 py-0.5 text-xs font-medium text-primary-foreground">
-                    <Award className="h-3.5 w-3.5" aria-hidden="true" /> {t.award}
+                    <MedalIcon className="h-3.5 w-3.5" aria-hidden="true" /> {t.award}
                   </p>
                 )}
                 <Authors names={t.authors} />
@@ -108,9 +119,11 @@ function Talks({ talks }: { talks: ResearchConference[] }) {
                   {t.reference && <> · <span className="whitespace-nowrap">Paper {t.reference}</span></>}
                 </p>
               </div>
-            </li>
+            </div>
+            </motion.li>
           );
         })}
+        </AnimatePresence>
       </ol>
       {matching.length > FIRST_TALKS && (
         <button type="button" aria-expanded={all} onClick={() => setAll(!all)} className={`mt-3 ${plainButton}`}>
@@ -124,7 +137,7 @@ function Talks({ talks }: { talks: ResearchConference[] }) {
 export function Research() {
   const research = useAsync(loadResearchContent);
 
-  if (research.status === 'loading') return <p className="text-muted-foreground">Loading research content…</p>;
+  if (research.status === 'loading') return <Skeleton label="Loading research content…" />;
   if (research.status === 'error') {
     return <p className="text-destructive">Unable to load research content. Please try again later.</p>;
   }
@@ -140,6 +153,7 @@ export function Research() {
       <p className="mt-4 max-w-[62ch] leading-relaxed">
         That is the question behind my PhD in Materials Science at the University of the Philippines. I use Bayesian optimization: an algorithm learns from each experiment and suggests the next one worth running.
       </p>
+      <RecipeSearch />
       <a href="#about" onClick={() => showTab('about', 'about-game')} className={`mt-4 inline-block ${textLink}`}>Try the idea in a short game</a>
 
       <Publications papers={papers} books={books} />

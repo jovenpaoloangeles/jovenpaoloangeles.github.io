@@ -137,6 +137,7 @@ describe('PeakLesson', () => {
 });
 
 it('opens inside its card, keeping focus and the game when closed', async () => {
+  vi.stubGlobal('IntersectionObserver', class { observe() {} unobserve() {} disconnect() {} });
   render(<GameCard />);
   await userEvent.click(screen.getByRole('button', { name: 'Learn and play' }));
   await userEvent.click(await screen.findByRole('button', { name: 'Skip to the game' }));

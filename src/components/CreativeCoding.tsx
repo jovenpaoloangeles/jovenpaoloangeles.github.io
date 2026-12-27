@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Code } from 'lucide-react';
+import { BezierCurveIcon } from '@/components/icons';
 import { GalleryTile } from './GalleryTile';
 import { FullscreenViewer, type ViewerState } from './FullscreenViewer';
 import { LiveSketch, type LiveState } from './LiveSketch';
@@ -21,7 +21,7 @@ export function CreativeCoding() {
     >
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <Code className="w-5 h-5 text-primary" />
+          <BezierCurveIcon className="w-5 h-5 text-primary" />
           <h2 className="font-display tracking-tight leading-[1.05] text-[length:var(--step-h2)] text-foreground">Creative Coding Portfolio</h2>
         </div>
       </div>
@@ -33,9 +33,11 @@ export function CreativeCoding() {
             key={project.title}
             {...project}
             index={projectIndex}
-            onOpen={(index) => setViewer({ ...project, index })}
+            preview
+            paused={viewer !== null || live !== null}
+            onOpen={(index, tile) => setViewer({ ...project, index, from: { tile, index } })}
             wide={projectIndex === 0 && CREATIVE_GALLERIES.length % 2 === 1}
-            onPlay={sketch && (() => setLive({ title: project.title, sketch }))}
+            onPlay={sketch && ((tile) => setLive({ title: project.title, sketch, tile }))}
           />
         ))}
       </div>

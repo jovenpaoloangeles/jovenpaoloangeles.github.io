@@ -8,7 +8,7 @@ import {
   type ComponentProps,
 } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { MessageCircle, X, Send, Trash2, Mail, Square, RotateCcw } from 'lucide-react';
+import { ChatCircleDotsIcon, XIcon, PaperPlaneTiltIcon, TrashIcon, EnvelopeSimpleIcon, StopIcon, ArrowCounterClockwiseIcon } from '@/components/icons';
 import { CHAT_ENDPOINT } from '@/lib/chat-config';
 import { splitReply } from '@/lib/chat-reply';
 import { CHAT_ANSWERS, instantAnswer } from '@/content/chat-answers';
@@ -361,7 +361,7 @@ export function ChatbotWidget() {
               exit={{ rotate: 90, opacity: 0 }}
               transition={{ duration: 0.15 }}
             >
-              <X className="h-6 w-6" />
+              <XIcon className="h-6 w-6" />
             </motion.div>
           ) : (
             <motion.div
@@ -371,7 +371,7 @@ export function ChatbotWidget() {
               exit={{ rotate: -90, opacity: 0 }}
               transition={{ duration: 0.15 }}
             >
-              <MessageCircle className="h-6 w-6" />
+              <ChatCircleDotsIcon className="h-6 w-6" />
             </motion.div>
           )}
         </AnimatePresence>
@@ -381,17 +381,18 @@ export function ChatbotWidget() {
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, x: 100 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: 100 }}
-            transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-            className="fixed bottom-24 right-6 z-50 flex h-[500px] w-[350px] flex-col overflow-hidden rounded-lg border border-border bg-card shadow-xl sm:w-[400px] lg:bottom-6 lg:right-24 lg:h-[600px] lg:w-[25vw] lg:min-w-[350px] lg:max-w-[450px]"
+            // Grows out of the round button: above it on phones, beside it on wide screens.
+            initial={{ opacity: 0, scale: 0.1 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.1, transition: { duration: 0.18 } }}
+            transition={{ type: 'spring', damping: 26, stiffness: 300 }}
+            className="origin-[calc(100%-1.75rem)_calc(100%+2.5rem)] lg:origin-[calc(100%+2.75rem)_calc(100%-1.75rem)] fixed bottom-24 right-6 z-50 flex h-[500px] w-[350px] flex-col overflow-hidden rounded-lg border border-border bg-card shadow-xl sm:w-[400px] lg:bottom-6 lg:right-24 lg:h-[600px] lg:w-[25vw] lg:min-w-[350px] lg:max-w-[450px]"
           >
             {/* Header */}
             <div className="flex items-center justify-between border-b border-border bg-muted/50 px-4 py-3">
               <div className="flex items-center gap-2">
                 <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10">
-                  <MessageCircle className="h-4 w-4 text-primary" />
+                  <ChatCircleDotsIcon className="h-4 w-4 text-primary" />
                 </div>
                 <div>
                   <h3 className="whitespace-nowrap text-sm font-semibold text-foreground">Ask about Joven</h3>
@@ -403,7 +404,7 @@ export function ChatbotWidget() {
                   aria-pressed={contactDraft !== null}
                   className="flex items-center gap-1 whitespace-nowrap rounded p-1.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground"
                 >
-                  <Mail className="h-4 w-4" />
+                  <EnvelopeSimpleIcon className="act-lift h-4 w-4" />
                   Message him
                 </button>
                 {messages.length > 0 && (
@@ -414,7 +415,7 @@ export function ChatbotWidget() {
                     title="Clear chat history"
                     aria-label="Clear chat history"
                   >
-                    <Trash2 className="h-4 w-4" />
+                    <TrashIcon className="act-shake h-4 w-4" />
                   </button>
                 )}
                 <button
@@ -422,7 +423,7 @@ export function ChatbotWidget() {
                   className="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
                   aria-label="Close chat"
                 >
-                  <X className="h-4 w-4" />
+                  <XIcon className="h-4 w-4" />
                 </button>
               </div>
             </div>
@@ -435,7 +436,7 @@ export function ChatbotWidget() {
             <div className="flex-1 overflow-y-auto p-4">
               {messages.length === 0 ? (
                 <div className="flex h-full flex-col items-center justify-center text-center text-muted-foreground">
-                  <MessageCircle className="mb-2 h-8 w-8" />
+                  <ChatCircleDotsIcon className="mb-2 h-8 w-8" />
                   <p className="text-sm">Ask me anything about Joven!</p>
                   <p className="mt-1 text-xs">Research, projects, photography, or how to collaborate.</p>
                   <div className="mt-4 flex flex-wrap justify-center gap-2">
@@ -454,8 +455,11 @@ export function ChatbotWidget() {
               ) : (
                 <div className="space-y-4">
                   {messages.map((message) => (
-                    <div
+                    <motion.div
                       key={message.id}
+                      initial={{ opacity: 0, y: 12 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.25 }}
                       className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
                     >
                       <div
@@ -542,7 +546,7 @@ export function ChatbotWidget() {
                                 onClick={() => setContactDraft(messages[messages.indexOf(message) - 1]?.content ?? '')}
                                 className="mt-2 flex items-center gap-1.5 rounded text-xs font-semibold underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                               >
-                                <Mail className="h-3.5 w-3.5" />
+                                <EnvelopeSimpleIcon className="act-lift h-3.5 w-3.5" />
                                 Ask Joven directly
                               </button>
                             )}
@@ -556,7 +560,7 @@ export function ChatbotWidget() {
                           {message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                         </p>
                       </div>
-                    </div>
+                    </motion.div>
                   ))}
                   {status.kind === 'sending' && (
                     <div className="flex justify-start">
@@ -589,7 +593,7 @@ export function ChatbotWidget() {
                 onClick={handleRetry}
                 className="flex items-center justify-center gap-1.5 border-t border-border py-2 text-xs font-medium text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
               >
-                <RotateCcw className="h-3.5 w-3.5" />
+                <ArrowCounterClockwiseIcon className="act-back h-3.5 w-3.5" />
                 Try again
               </button>
             )}
@@ -615,7 +619,7 @@ export function ChatbotWidget() {
                     className="flex h-10 w-10 items-center justify-center rounded-md bg-primary text-primary-foreground hover:bg-primary/90"
                     aria-label="Stop answering"
                   >
-                    <Square className="h-4 w-4 fill-current" />
+                    <StopIcon weight="fill" className="h-4 w-4" />
                   </button>
                 ) : (
                   <button
@@ -624,7 +628,7 @@ export function ChatbotWidget() {
                     className="flex h-10 w-10 items-center justify-center rounded-md bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
                     aria-label="Send message"
                   >
-                    <Send className="h-4 w-4" />
+                    <PaperPlaneTiltIcon className="act-fly h-4 w-4" />
                   </button>
                 )}
               </div>

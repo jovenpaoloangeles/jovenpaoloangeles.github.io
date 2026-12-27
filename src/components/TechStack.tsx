@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Network, List } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { GraphIcon, ListBulletsIcon } from '@/components/icons';
 import { TechStackList } from './techstack/TechStackList';
 import { TechStackGraph } from './techstack/TechStackGraph';
 import { cn } from '@/lib/utils';
@@ -11,6 +12,11 @@ function readView(): View {
   if (typeof window === 'undefined') return 'graph';
   return localStorage.getItem(KEY) === 'list' ? 'list' : 'graph';
 }
+
+/** Slides between the two views. */
+const Thumb = () => (
+  <motion.span layoutId="stack-view" transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }} aria-hidden="true" className="absolute inset-0 rounded-[calc(var(--radius)-2px)] bg-primary" />
+);
 
 export function TechStack() {
   const [view, setView] = useState<View>(readView);
@@ -30,11 +36,12 @@ export function TechStack() {
             aria-pressed={view === 'graph'}
             onClick={() => setView('graph')}
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-[calc(var(--radius)-2px)] px-2.5 py-2.5 text-xs font-medium transition-colors',
-              view === 'graph' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
+              'relative inline-flex items-center gap-1.5 rounded-[calc(var(--radius)-2px)] px-2.5 py-2.5 text-xs font-medium transition-colors',
+              view === 'graph' ? 'text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
             )}
           >
-            <Network className="h-3.5 w-3.5" /> Graph
+            {view === 'graph' && <Thumb />}
+            <GraphIcon className="relative h-3.5 w-3.5" /> <span className="relative">Graph</span>
           </button>
           <button
             type="button"
@@ -42,11 +49,12 @@ export function TechStack() {
             aria-pressed={view === 'list'}
             onClick={() => setView('list')}
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-[calc(var(--radius)-2px)] px-2.5 py-2.5 text-xs font-medium transition-colors',
-              view === 'list' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
+              'relative inline-flex items-center gap-1.5 rounded-[calc(var(--radius)-2px)] px-2.5 py-2.5 text-xs font-medium transition-colors',
+              view === 'list' ? 'text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
             )}
           >
-            <List className="h-3.5 w-3.5" /> List
+            {view === 'list' && <Thumb />}
+            <ListBulletsIcon className="relative h-3.5 w-3.5" /> <span className="relative">List</span>
           </button>
         </div>
       </div>
