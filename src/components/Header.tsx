@@ -2,7 +2,7 @@ import { MapPinIcon } from '@/components/icons';
 import { ContactInfo } from './ContactInfo';
 import { ResearchInterests } from './ResearchInterests';
 import { Education } from './Education';
-import { ProfileCarousel } from './ProfileCarousel';
+import { Portrait } from './Portrait';
 import { useReducedMotion } from 'framer-motion';
 import { TypeAnimation } from 'react-type-animation';
 
@@ -21,7 +21,7 @@ export function Header() {
   return (
     <div className="bg-card rounded-lg shadow-sm p-6">
       <div className="text-center">
-        <ProfileCarousel />
+        <Portrait />
         <h1 className="font-display font-medium tracking-tight leading-[1.05] text-3xl text-foreground">Joven Paolo Angeles</h1>
         {still ? <p aria-hidden="true" className="text-lg text-muted-foreground mt-1">{roles[roles.length - 1]}</p> : <TypeAnimation
           sequence={sequence}

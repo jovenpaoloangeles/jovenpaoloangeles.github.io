@@ -5,8 +5,9 @@ const FRAME_MS = 33;
 // Drift stops this long after the last cursor movement: no battery use at rest,
 // and nothing keeps moving behind the text for more than 5 seconds (WCAG 2.2.2).
 const REST_MS = 4000;
+const MAX_RIPPLES = 4;
 
-/** Decorative dotted hills behind the page. A change of `tab` sends one ripple through them. A still picture under reduced motion. */
+/** Decorative dotted hills behind the page. A change of `tab`, or a click on the page itself, sends a ripple through them. A still picture under reduced motion. */
 export function StippleBackground({ theme, tab }: { theme: string; tab: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const rippleRef = useRef<() => void>(() => {});
@@ -23,7 +24,7 @@ export function StippleBackground({ theme, tab }: { theme: string; tab: string }
     let last = 0;
     let time = 0;
     let restAt = performance.now() + REST_MS;
-    let ripple: { x: number; y: number; from: number } | null = null;
+    let ripples: { x: number; y: number; from: number }[] = [];
 
     const draw = () => {
       const { innerWidth: w, innerHeight: h } = window;
@@ -35,9 +36,9 @@ export function StippleBackground({ theme, tab }: { theme: string; tab: string }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
       ctx.fillStyle = getComputedStyle(canvas).color;
-      const age = ripple ? (performance.now() - ripple.from) / 1000 : RIPPLE_S;
-      if (age >= RIPPLE_S) ripple = null;
-      for (const d of terrainDots(w, h, time, pointer, ripple ? { ...ripple, age } : undefined)) {
+      const now = performance.now();
+      ripples = ripples.filter((r) => now - r.from < RIPPLE_S * 1000);
+      for (const d of terrainDots(w, h, time, pointer, ripples.map((r) => ({ x: r.x, y: r.y, age: (now - r.from) / 1000 })))) {
         ctx.globalAlpha = d.alpha;
         ctx.fillRect(d.x, d.y, d.size, d.size);
       }
@@ -56,16 +57,23 @@ export function StippleBackground({ theme, tab }: { theme: string; tab: string }
         pointer.glow += (target.glow - pointer.glow) * 0.25;
         draw();
       }
-      if (!still && (now < restAt || pointer.strength > 0.01 || ripple)) raf = requestAnimationFrame(frame);
+      if (!still && (now < restAt || pointer.strength > 0.01 || ripples.length)) raf = requestAnimationFrame(frame);
     };
     const wake = () => {
       raf ||= requestAnimationFrame(frame);
     };
-    rippleRef.current = () => {
+    const send = (x: number, y: number) => {
       if (still) return;
-      const from = document.querySelector('[role="tab"][aria-selected="true"]')?.getBoundingClientRect();
-      ripple = { x: from ? from.left + from.width / 2 : window.innerWidth / 2, y: Math.max(0, from?.bottom ?? 0), from: performance.now() };
+      ripples = [...ripples, { x, y, from: performance.now() }].slice(-MAX_RIPPLES);
       wake();
+    };
+    rippleRef.current = () => {
+      const from = document.querySelector('[role="tab"][aria-selected="true"]')?.getBoundingClientRect();
+      send(from ? from.left + from.width / 2 : window.innerWidth / 2, Math.max(0, from?.bottom ?? 0));
+    };
+    // Only the background: not the cards, the chat or a dialog.
+    const onClick = (e: MouseEvent) => {
+      if (!(e.target as Element).closest('.bg-card, a, button, input, dialog')) send(e.clientX, e.clientY);
     };
     const onMove = (e: PointerEvent) => {
       if (still || document.querySelector('dialog[open]')) return; // hidden behind the dialog
@@ -83,11 +91,13 @@ export function StippleBackground({ theme, tab }: { theme: string; tab: string }
 
     wake();
     window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('click', onClick);
     window.addEventListener('resize', wake);
     document.documentElement.addEventListener('pointerleave', onLeave);
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('click', onClick);
       window.removeEventListener('resize', wake);
       document.documentElement.removeEventListener('pointerleave', onLeave);
     };

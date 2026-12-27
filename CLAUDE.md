@@ -67,7 +67,7 @@ Creative Coding tiles with a `sketch` get a Play button. `LiveSketch.tsx` is the
 
 ### Dotted Background
 
-`StippleBackground.tsx` draws moving dotted hills on a fixed canvas behind the page; the math is in `src/lib/terrain.ts`. It rests 4 seconds after the last cursor movement or tab change and is a still picture under reduced motion. Dots darken near the cursor only outside the cards. Card opacity and the text halo are the `.see-through` rules in `index.css`.
+`StippleBackground.tsx` draws moving dotted hills on a fixed canvas behind the page; the math is in `src/lib/terrain.ts`. It rests 4 seconds after the last cursor movement, tab change or click on the background and is a still picture under reduced motion. Dots darken near the cursor only outside the cards. Card opacity and the text halo are the `.see-through` rules in `index.css`.
 
 ### Find the Peak Game
 
@@ -110,6 +110,7 @@ Multi-step UI state is modelled as a single discriminated union, never as parall
 - `TABS` in `App.tsx` — tab states (with their `Panel`) and transitions, typed as `TabValue`
 - `Game` in `PeakGame.tsx` — `guessing → stepping ⇄ autoplay → guessing`
 - `Lesson` in `PeakLesson.tsx` — `prior → update ⇄ band ⇄ next`
+- `View` in `Portrait.tsx` — `waiting → entrance → photo ⇄ lines`
 - `Gesture` and the selection machine in `TechStackGraph.tsx` — see the TechStack Graph section
 
 ### Styling
@@ -129,8 +130,9 @@ Tech logos are local files in `public/icons/`: `local()` for one file, `ink()` f
 
 Rules the owner agreed to: nothing loops or keeps moving for more than about 5 seconds unless the visitor causes it, everything respects reduced motion, and the resting state is the plain style. `MotionConfig reducedMotion="user"` in `App.tsx` covers framer-motion; CSS animations sit in one `prefers-reduced-motion: no-preference` block at the end of `index.css`; `element.animate()` calls check `reducedMotion()` (`src/lib/motion.ts`). Gold (`--gold`, the favicon's dot) marks the one thing to look at in an animation.
 - `RecipeSearch.tsx` (Research) is an illustration, not his data; keep the caption saying so.
-- The theme button wipes with a view transition, tab changes send one ripple through the hills, and `Fold.tsx` is a `<details>` that eases.
+- The theme button wipes with a view transition, tab changes and clicks on the background send a ripple through the hills, and `Fold.tsx` is a `<details>` that eases.
 - `FullscreenViewer` grows from the tile passed in `from` and shrinks back onto it if the picture is unchanged, so galleries pause while it is open.
+- `Portrait.tsx` shows his photo and the portrait he coded from it: lines that wave more often where the photo is darker. `scripts/build-portrait.mjs` draws them from the photo, with wave lengths measured from his original artwork (`profileart.png`, which the site no longer loads because it stops short of the circle's top and bottom), and `src/lib/portrait.ts` winds them up from flat. Keep that technique: it is his, and it stands for his creative coding.
 - He turned down an animated career path, a halftone portrait and a slow drift on photos.
 
 ### SEO
